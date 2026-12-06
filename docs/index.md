@@ -13,6 +13,38 @@ game in `.qv` source files. The compiler, `qvc`, turns them into game
 files that run on the original interpreters, including Sierra's DOS
 interpreter on vintage PCs.
 
+### Example
+
+This is the game from chapter 2 of the
+[tutorial](https://github.com/questive-tools/questive/blob/main/docs/tutorial/README.md),
+[A Room of Your Own](https://github.com/questive-tools/questive/blob/main/docs/tutorial/02-a-room-of-your-own/README.md):
+a beach with a picture and a message.
+
+<pre class="sh_questive">// Chapter 2 of the tutorial: the first room of the island adventure.
+
+object ego {
+    location = beach;
+}
+
+picture beach_picture {
+    file = "art/beach.agp";
+}
+
+room beach {
+    picture = beach_picture;
+
+    on enter {
+        print("You are on a sandy beach on Gull Island. Above you, the old lighthouse stands on its headland.");
+        quit();
+    }
+}
+</pre>
+
+Compiled with `qvc island.qv -o island`, it runs on Sierra's original AGI
+interpreter:
+
+![The chapter 2 game running on Sierra's AGI interpreter: a beach with the sea on the left, a lighthouse on a green headland on the right and a rowing boat on the sand, with the message "You are on a sandy beach on Gull Island. Above you, the old lighthouse stands on its headland." in a window over the picture](/images/chapter2-beach.png)
+
 ### Status
 
 Questive is in early development, and there is no release yet. The

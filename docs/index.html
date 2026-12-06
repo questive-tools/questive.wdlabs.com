@@ -5,6 +5,7 @@
     <title>Questive</title>
     <script type="text/javascript" src="https://shjs.wdlabs.com/sh_main.min.js"></script>
     <script type="text/javascript" src="https://shjs.wdlabs.com/lang/sh_perl.min.js"></script>
+    <script type="text/javascript" src="/js/sh_questive.js"></script>
     <link type="text/css" rel="stylesheet" href="https://shjs.wdlabs.com/css/sh_acid.css">
     <link type="text/css" rel="stylesheet" href="https://hatch.wdlabs.com/css/default.css">
   </head>
@@ -24,6 +25,38 @@ hand, you describe the rooms, objects, characters and grammar of your
 game in <code>.qv</code> source files. The compiler, <code>qvc</code>, turns them into game
 files that run on the original interpreters, including Sierra's DOS
 interpreter on vintage PCs.</p>
+
+<h3>Example</h3>
+
+<p>This is the game from chapter 2 of the
+<a href="https://github.com/questive-tools/questive/blob/main/docs/tutorial/README.md">tutorial</a>,
+<a href="https://github.com/questive-tools/questive/blob/main/docs/tutorial/02-a-room-of-your-own/README.md">A Room of Your Own</a>:
+a beach with a picture and a message.</p>
+
+<pre class="sh_questive">// Chapter 2 of the tutorial: the first room of the island adventure.
+
+object ego {
+    location = beach;
+}
+
+picture beach_picture {
+    file = "art/beach.agp";
+}
+
+room beach {
+    picture = beach_picture;
+
+    on enter {
+        print("You are on a sandy beach on Gull Island. Above you, the old lighthouse stands on its headland.");
+        quit();
+    }
+}
+</pre>
+
+<p>Compiled with <code>qvc island.qv -o island</code>, it runs on Sierra's original AGI
+interpreter:</p>
+
+<p><img src="/images/chapter2-beach.png" alt="The chapter 2 game running on Sierra's AGI interpreter: a beach with the sea on the left, a lighthouse on a green headland on the right and a rowing boat on the sand, with the message &quot;You are on a sandy beach on Gull Island. Above you, the old lighthouse stands on its headland.&quot; in a window over the picture" /></p>
 
 <h3>Status</h3>
 

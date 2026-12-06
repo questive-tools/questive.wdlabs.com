@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>[% title %]</title>
+    <script type="text/javascript" src="[% shjs %]/sh_main.min.js"></script>
+    <script type="text/javascript" src="[% shjs %]/lang/sh_perl.min.js"></script>
+    <script type="text/javascript" src="/js/sh_questive.js"></script>
+    <link type="text/css" rel="stylesheet" href="[% shjs %]/css/sh_acid.css">
+    <link type="text/css" rel="stylesheet" href="[% hatch %]/css/default.css">
+  </head>
+  <body onload="sh_highlightDocument();">
+    <div class="nx-header-flag-1"></div>
+    <div class="nx-header-flag-2"></div>
+    <div class="nx-header-title"><a href="/">🌻</a> [% IF sub %]<a href="[% sub.href %]">[% sub.text %]</a> [% END %][% IF h1 %][% h1 %][% ELSE %][% title %][% END %]</div>
+    [% content %]
+    <div class="nx-footer">
+      <p>
+        [%- IF site.links %]
+        [
+          [%- FOR link IN site.links %]
+            <a href="[% link.href | url %]">[% link.name %]</a>[% UNLESS loop.last %] |[% END %]
+          [%- END %]
+        ]
+        [%- END %]
+        Copyright &copy; 2026 Graham Ollis
+      </p>
+    </div>
+  </body>
+</html>
