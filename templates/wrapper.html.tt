@@ -2,18 +2,40 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>[% title %]</title>
     <script type="text/javascript" src="[% shjs %]/sh_main.min.js"></script>
     <script type="text/javascript" src="[% shjs %]/lang/sh_perl.min.js"></script>
     <script type="text/javascript" src="/js/sh_questive.js"></script>
     <link type="text/css" rel="stylesheet" href="[% shjs %]/css/sh_acid.css">
     <link type="text/css" rel="stylesheet" href="[% hatch %]/css/default.css">
+    <style>
+      div.nx-content { max-width: 820px; margin: 0 auto; }
+      div.nx-content img { max-width: 100%; height: auto; }
+      div.nx-content pre { overflow-x: auto; }
+      div.nx-nav { text-align: center; margin-bottom: 16px; }
+      div.nx-banner { display: flex; justify-content: center; margin: 0 11.5px; }
+      div.nx-banner figure { margin: 0; min-width: 0; }
+      div.nx-banner figcaption { font-size: 0.8em; text-align: center; color: #666666; }
+      @media (prefers-color-scheme: dark) { div.nx-banner figcaption { color: #aaaaaa; } }
+    </style>
   </head>
   <body onload="sh_highlightDocument();">
     <div class="nx-header-flag-1"></div>
     <div class="nx-header-flag-2"></div>
     <div class="nx-header-title"><a href="/">🌻</a> [% IF sub %]<a href="[% sub.href %]">[% sub.text %]</a> [% END %][% IF h1 %][% h1 %][% ELSE %][% title %][% END %]</div>
-    [% content %]
+    <div class="nx-content">
+      <div class="nx-nav">
+        [ <a href="/">home</a> | <a href="https://github.com/questive-tools/questive/blob/main/docs/tutorial/README.md">tutorial</a> | <a href="https://github.com/questive-tools/questive/blob/main/docs/DESIGN.md">design</a> | <a href="https://github.com/questive-tools">source</a> ]
+      </div>
+      <div class="nx-banner">
+        <figure>
+          <img src="/images/chapter2-beach.png" alt="The chapter 2 tutorial game running on Sierra's AGI interpreter: a beach with the sea on the left, a lighthouse on a green headland on the right and a rowing boat on the sand, with the message &quot;You are on a sandy beach on Gull Island. Above you, the old lighthouse stands on its headland.&quot; in a window over the picture" width="640" height="400" border="0" />
+          <figcaption>The chapter 2 tutorial game, compiled by qvc, on Sierra's original AGI interpreter</figcaption>
+        </figure>
+      </div>
+      [% content %]
+    </div>
     <div class="nx-footer">
       <p>
         [%- IF site.links %]

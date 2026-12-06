@@ -41,9 +41,7 @@ room beach {
 </pre>
 
 Compiled with `qvc island.qv -o island`, it runs on Sierra's original AGI
-interpreter:
-
-![The chapter 2 game running on Sierra's AGI interpreter: a beach with the sea on the left, a lighthouse on a green headland on the right and a rowing boat on the sand, with the message "You are on a sandy beach on Gull Island. Above you, the old lighthouse stands on its headland." in a window over the picture](/images/chapter2-beach.png)
+interpreter, as in the screenshot at the top of this page.
 
 ### Status
 
