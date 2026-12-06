@@ -1,1 +1,41 @@
 # Questive
+
+## An adventure game language for classic interpreters
+
+**Questive** is a programming language and compiler for parser-driven
+graphical adventure games, the kind where you walk a character around
+the screen and type commands like `look at the fish`. It takes its
+inspiration from Inform 6 and from Sierra's classic adventure games.
+
+Instead of juggling interpreter variables, flags and resource numbers by
+hand, you describe the rooms, objects, characters and grammar of your
+game in `.qv` source files. The compiler, `qvc`, turns them into game
+files that run on the original interpreters, including Sierra's DOS
+interpreter on vintage PCs.
+
+### Status
+
+Questive is in early development, and there is no release yet. The
+compiler already builds simple AGI 2 games: rooms with background
+pictures and messages, and a character the player can walk from room to
+room. These run in ScummVM and on Sierra's original DOS interpreter,
+including on an XT-class PC.
+
+The language syntax and command-line interface are not stable yet. More
+information will be posted here as the compiler matures.
+
+### Plans
+
+* **AGI 2** is the first target.
+* **AGI 3** and other compatible platforms are planned next.
+* **SCI0** is a possibility for the longer term.
+
+Questive is about typed commands. Point-and-click adventure authoring is
+outside its scope.
+
+### Source
+
+Questive is written in Rust and developed in the open at
+[github.com/questive-tools](https://github.com/questive-tools) under the
+MIT license. The [design document](https://github.com/questive-tools/questive/blob/main/docs/DESIGN.md)
+describes the project's goals and roadmap.

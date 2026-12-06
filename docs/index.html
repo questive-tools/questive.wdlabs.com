@@ -12,7 +12,47 @@
     <div class="nx-header-flag-1"></div>
     <div class="nx-header-flag-2"></div>
     <div class="nx-header-title"><a href="/">🌻</a> Questive</div>
-    
+    <h2>An adventure game language for classic interpreters</h2>
+
+<p><strong>Questive</strong> is a programming language and compiler for parser-driven
+graphical adventure games, the kind where you walk a character around
+the screen and type commands like <code>look at the fish</code>. It takes its
+inspiration from Inform 6 and from Sierra's classic adventure games.</p>
+
+<p>Instead of juggling interpreter variables, flags and resource numbers by
+hand, you describe the rooms, objects, characters and grammar of your
+game in <code>.qv</code> source files. The compiler, <code>qvc</code>, turns them into game
+files that run on the original interpreters, including Sierra's DOS
+interpreter on vintage PCs.</p>
+
+<h3>Status</h3>
+
+<p>Questive is in early development, and there is no release yet. The
+compiler already builds simple AGI 2 games: rooms with background
+pictures and messages, and a character the player can walk from room to
+room. These run in ScummVM and on Sierra's original DOS interpreter,
+including on an XT-class PC.</p>
+
+<p>The language syntax and command-line interface are not stable yet. More
+information will be posted here as the compiler matures.</p>
+
+<h3>Plans</h3>
+
+<ul>
+<li><strong>AGI 2</strong> is the first target.</li>
+<li><strong>AGI 3</strong> and other compatible platforms are planned next.</li>
+<li><strong>SCI0</strong> is a possibility for the longer term.</li>
+</ul>
+
+<p>Questive is about typed commands. Point-and-click adventure authoring is
+outside its scope.</p>
+
+<h3>Source</h3>
+
+<p>Questive is written in Rust and developed in the open at
+<a href="https://github.com/questive-tools">github.com/questive-tools</a> under the
+MIT license. The <a href="https://github.com/questive-tools/questive/blob/main/docs/DESIGN.md">design document</a>
+describes the project's goals and roadmap.</p>
 
 
     <div class="nx-footer">
