@@ -1,5 +1,5 @@
 {
-   "commit" : "78ea85434f9cee4a4ba3aba82f517a411dbf0089",
+   "commit" : "2f7cba56bdef37bc77f669dfe05c3b64de625e0d",
    "examples" : [
       {
          "download" : "/examples/keyboard-shortcuts/questive-keyboard-shortcuts.zip",
@@ -166,7 +166,7 @@
       }
    ],
    "repository" : "https://github.com/questive-tools/questive",
-   "tag" : null,
+   "tag" : "v0.3.0",
    "tutorial" : [
       {
          "download" : "/tutorial/01-hello-world/questive-01-hello-world.zip",

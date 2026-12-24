@@ -43,7 +43,7 @@
       
       <h1 id="questive-tutorial">Questive tutorial</h1>
 
-<p>Each chapter is a small, complete game that you can compile and play, introducing a few language features at a time. The tutorial teaches by example; <a href="https://github.com/questive-tools/questive/blob/78ea85434f9cee4a4ba3aba82f517a411dbf0089/docs/DESIGN.md">the design document</a> describes the language in more detail.</p>
+<p>Each chapter is a small, complete game that you can compile and play, introducing a few language features at a time. The tutorial teaches by example; <a href="https://github.com/questive-tools/questive/blob/v0.3.0/docs/DESIGN.md">the design document</a> describes the language in more detail.</p>
 <p>Chapter 1 is a standalone Hello World. From chapter 2 on, the chapters build one adventure, set on Gull Island and its lighthouse: each chapter extends the previous chapter&#39;s game, and keeps a complete copy of it, with its pictures and views, that compiles on its own.</p>
 <ol class="qv-games">
 <li><a href="/tutorial/01-hello-world/">Hello, World!</a><div>Features: <code>ego</code> and its starting <code>location</code>, rooms, <code>on enter</code>, <code>print</code>, <code>quit</code>, comments. Targets: AGI 2</div></li>
@@ -60,9 +60,8 @@
 <h2 id="before-you-start">Before you start</h2>
 
 <p>You need the <code>qvc</code> compiler. With <a href="https://www.rust-lang.org/tools/install">Rust</a> and Git installed, this installs the version these pages were made from. It does not need a checkout of the Questive repository, and can be run from any directory:</p>
-<pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev 78ea85434f9cee4a4ba3aba82f517a411dbf0089 --locked
+<pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev 2f7cba56bdef37bc77f669dfe05c3b64de625e0d --locked
 </code></pre>
-<p>The latest release may be too old for these games.</p>
 
 <p>This builds <code>qvc</code> and installs it in Cargo&#39;s <code>bin</code> directory: <code>~/.cargo/bin</code> on Linux and macOS, or <code>%USERPROFILE%\.cargo\bin</code> on Windows. Installing Rust with rustup normally puts that directory on your <code>PATH</code>. Check that the compiler runs:</p>
 <pre><code class="language-sh">qvc --version
@@ -75,8 +74,8 @@
 <h2 id="prebuilt-games">Prebuilt games</h2>
 <p>CI compiles every chapter on each run and uploads the result as the <code>tutorial-games</code> artifact, which you can download from the run&#39;s summary page on GitHub. It has a directory per chapter, such as <code>01-hello-world/</code>, holding that chapter&#39;s AGI files, ready to play in ScummVM or to copy next to an interpreter, as the chapter describes. It contains only the generated game data, never interpreter files.</p>
 
-<p class="qv-links">[ <a href="https://github.com/questive-tools/questive/tree/78ea85434f9cee4a4ba3aba82f517a411dbf0089/docs/tutorial">source on GitHub</a> ]</p>
-<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/78ea85434f9cee4a4ba3aba82f517a411dbf0089">development commit 78ea85434f9c</a>, which may be newer than the latest release.</p>
+<p class="qv-links">[ <a href="https://github.com/questive-tools/questive/tree/v0.3.0/docs/tutorial">source on GitHub</a> ]</p>
+<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.3.0">Questive v0.3.0</a>.</p>
 
     </div>
     <div class="nx-footer">
