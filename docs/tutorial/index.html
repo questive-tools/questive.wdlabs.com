@@ -58,9 +58,12 @@
 </ol>
 <p>Standalone examples, outside the chapters, show other workflows. <a href="/examples/lighthouse-keeper/">The lighthouse keeper</a> builds its characters&#39; views from PNG frames drawn in a paint program. <a href="/examples/the-gulls-feather/">The gull&#39;s feather</a> changes <code>ego</code>&#39;s view as the game runs, with <code>ego.set_view</code>. <a href="/examples/keyboard-shortcuts/">Keyboard shortcuts</a> gives the player function keys that run the game&#39;s own code, with <code>on key</code>. <a href="/examples/postcards/">Postcards from the island</a> steps through rooms with a key, and moves the player home when an object is taken, with <code>ego.move_to</code>. <a href="/examples/the-stowaway/">The stowaway</a> stands in a pose that is not part of his walk, with <code>walk_from</code>. <a href="/examples/the-squall/">The squall</a> blows a sailor over and lets him get up before the player can walk him again, with <code>ego.walk</code>, <code>ego.play</code> and <code>with ego.suspend_control</code>, while a gull patrols the sky, with <code>walk_to</code>.</p>
 <h2 id="before-you-start">Before you start</h2>
-<p>You need the <code>qvc</code> compiler. With <a href="https://www.rust-lang.org/tools/install">Rust</a> installed, install it from the root of this repository:</p>
-<pre><code class="language-sh">cargo install --locked --path .
+
+<p>You need the <code>qvc</code> compiler. With <a href="https://www.rust-lang.org/tools/install">Rust</a> and Git installed, this installs the version these pages were made from. It does not need a checkout of the Questive repository, and can be run from any directory:</p>
+<pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev 78ea85434f9cee4a4ba3aba82f517a411dbf0089 --locked
 </code></pre>
+<p>The latest release may be too old for these games.</p>
+
 <p>This builds <code>qvc</code> and installs it in Cargo&#39;s <code>bin</code> directory: <code>~/.cargo/bin</code> on Linux and macOS, or <code>%USERPROFILE%\.cargo\bin</code> on Windows. Installing Rust with rustup normally puts that directory on your <code>PATH</code>. Check that the compiler runs:</p>
 <pre><code class="language-sh">qvc --version
 </code></pre>

@@ -47,7 +47,7 @@
 
 
 
-<p class="qv-links">[ <a href="/examples/the-squall/questive-the-squall.zip" download>download project</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/78ea85434f9cee4a4ba3aba82f517a411dbf0089/docs/examples/the-squall">source on GitHub</a> ]</p>
+<p class="qv-links">[ <a href="/examples/the-squall/questive-the-squall.zip" download>download project</a> | <a href="#install-qvc">install the compiler</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/78ea85434f9cee4a4ba3aba82f517a411dbf0089/docs/examples/the-squall">source on GitHub</a> ]</p>
 
 <p>A squall is coming in, and a gust of wind blows a sailor off his feet. He is pushed back, falls, gets up, and only then can the player walk him again. This example shows a scripted reaction: <code>ego.walk</code> and <code>ego.play</code> move and animate <code>ego</code> at the same time, inside <code>with ego.suspend_control</code>, which gives control back by itself. Meanwhile a gull flies to and fro overhead, with <code>walk_to</code> and <code>on walk_end</code>.</p>
 <p>It stands on its own, outside <a href="/tutorial/">the tutorial</a>, and assumes you can build and play a game as chapter 1 describes, know areas from chapter 7, and know <code>on key</code> from <a href="/examples/keyboard-shortcuts/">keyboard shortcuts</a>. The sailor&#39;s walk is <a href="/examples/the-stowaway/">the stowaway</a>&#39;s, whose README explains <code>walk_from</code>. The beach is <a href="/examples/lighthouse-keeper/">the lighthouse keeper</a>&#39;s, and the cove is chapter 4&#39;s.</p>
@@ -192,6 +192,12 @@ area shore {
   = note: loops are numbered from 0, and its views have none past 5
 </code></pre>
 <p>If <code>ego</code> can have several views and only some of them have the loop, test <code>ego.has_loop(4)</code> before playing it. Otherwise the game stops with a message when <code>ego</code> has a view without it.</p>
+
+<h2 id="install-qvc">Install the compiler</h2>
+<p>You need the <code>qvc</code> compiler. With <a href="https://www.rust-lang.org/tools/install">Rust</a> and Git installed, this installs the version these pages were made from. It does not need a checkout of the Questive repository, and can be run from any directory:</p>
+<pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev 78ea85434f9cee4a4ba3aba82f517a411dbf0089 --locked
+</code></pre>
+<p>The latest release may be too old for these games.</p>
 
 <h2 id="project-files">Project files</h2>
 <p><a href="/examples/the-squall/questive-the-squall.zip" download>questive-the-squall.zip</a> has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from <code>questive-the-squall/docs/examples/the-squall</code>.</p>

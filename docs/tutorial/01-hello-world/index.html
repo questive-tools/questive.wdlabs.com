@@ -52,7 +52,7 @@
 </div>
 
 
-<p class="qv-links">[ <a href="/tutorial/01-hello-world/questive-01-hello-world.zip" download>download project</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/78ea85434f9cee4a4ba3aba82f517a411dbf0089/docs/tutorial/01-hello-world">source on GitHub</a> ]</p>
+<p class="qv-links">[ <a href="/tutorial/01-hello-world/questive-01-hello-world.zip" download>download project</a> | <a href="#install-qvc">install the compiler</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/78ea85434f9cee4a4ba3aba82f517a411dbf0089/docs/tutorial/01-hello-world">source on GitHub</a> ]</p>
 
 <p>The smallest complete Questive game shows a message and ends. It introduces the player object, rooms, an event handler and the first two built-in functions.</p>
 <p>Target: AGI 2.</p>
@@ -113,6 +113,12 @@ qvc hello.qv -o hello
 <li>Try <code>print(&quot;100%&quot;);</code> and read the error.</li>
 <li>Declare <code>room hello</code> twice, or leave out <code>ego</code>, and read the errors.</li>
 </ol>
+
+<h2 id="install-qvc">Install the compiler</h2>
+<p>You need the <code>qvc</code> compiler. With <a href="https://www.rust-lang.org/tools/install">Rust</a> and Git installed, this installs the version these pages were made from. It does not need a checkout of the Questive repository, and can be run from any directory:</p>
+<pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev 78ea85434f9cee4a4ba3aba82f517a411dbf0089 --locked
+</code></pre>
+<p>The latest release may be too old for these games.</p>
 
 <h2 id="project-files">Project files</h2>
 <p><a href="/tutorial/01-hello-world/questive-01-hello-world.zip" download>questive-01-hello-world.zip</a> has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from <code>questive-01-hello-world/docs/tutorial/01-hello-world</code>.</p>

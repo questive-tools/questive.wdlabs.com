@@ -12,7 +12,7 @@ use Questive::Site::Import;
 my $docs = path('docs');
 my $manifest = decode_json($docs->child('import.json')->slurp_raw);
 
-is [ Questive::Site::Import->check_links($docs) ], [], 'links, images and anchors';
+is [ Questive::Site::Import->check_links(Questive::Site::Import->site_files($docs)) ], [], 'links, images and anchors';
 
 foreach my $section (qw( tutorial examples ))
 {
@@ -28,6 +28,8 @@ foreach my $section (qw( tutorial examples ))
       my %listing = map { $_->all_text => 1 } $page->find('pre.sh_questive')->each;
       my %link    = map { $_->{href}   => 1 } $page->find('a[href]')->each;
       ok $link{$game->{download}}, 'links to download';
+      ok scalar($game->{main}->@*), 'has a source to compile';
+      like $page->at('#install-qvc ~ pre')->all_text, qr/--rev $manifest->{commit}\b/, 'says how to install the matching compiler';
       my $zip = Archive::Zip->new($docs->child($game->{download})->stringify);
       my($prefix) = $game->{download} =~ m{([^/]+)\.zip$};
       foreach my $file ($game->{files}->@*)

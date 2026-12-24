@@ -56,51 +56,39 @@ package Questive::Site::Import {
     } sort keys %all;
   }
 
-  # Check every local link, image and anchor in the HTML files under $dir.
-  # Returns a list of problems.  $fallback is searched for files which are
-  # not in $dir, such as the parts of the site which are not generated.
-  sub check_links ($class, $dir, $fallback=undef)
+  # Check every local link, image and anchor in the HTML files of a site,
+  # given as a hash reference of path in the site to file.  Returns a list of
+  # problems.
+  sub check_links ($class, $files)
   {
-    my %files = _files($dir, '.');
     my(%ids, @problems);
 
-    my $find = sub ($url_path) {
-      foreach my $base (grep { defined } $dir, $fallback)
-      {
-        my $file = path($base)->child($url_path eq '' ? '.' : $url_path);
-        $file = $file->child('index.html') if -d $file;
-        return $file if -f $file;
-      }
-      return undef;
-    };
-
-    my $ids = sub ($file) {
-      $ids{$file} //= do {
+    my $ids = sub ($name) {
+      $ids{$name} //= do {
         my %found;
-        Mojo::DOM58->new($file->slurp_utf8)->find('[id]')->each(sub ($e, $) {
-          push @problems, "$file: duplicate id $e->{id}" if $found{$e->{id}}++;
+        Mojo::DOM58->new($files->{$name}->slurp_utf8)->find('[id]')->each(sub ($e, $) {
+          push @problems, "$name: duplicate id $e->{id}" if $found{$e->{id}}++;
         });
         \%found;
       };
     };
 
-    foreach my $name (grep { /\.html$/ } sort keys %files)
+    foreach my $name (grep { /\.html$/ } sort keys %$files)
     {
-      my $file = $files{$name};
-      $ids->($file);
-      my $dom = Mojo::DOM58->new($file->slurp_utf8);
+      $ids->($name);
+      my $dom = Mojo::DOM58->new($files->{$name}->slurp_utf8);
       foreach my $e ($dom->find('[href], [src]')->each)
       {
         my $url = $e->attr('href') // $e->attr('src');
         next if $url =~ m{^(?:[a-z][a-z0-9+.-]*:|//)}i;
         my($path, $fragment) = $url =~ /^([^#?]*)(?:\?[^#]*)?(?:#(.*))?$/;
-        my $target = $file;
+        my $target = $name;
         if($path ne '')
         {
           my $full = $path =~ m{^/} ? $path : path("/$name")->parent->stringify . "/$path";
           my $clean = _clean(_unescape($full));
-          $target = defined $clean ? $find->($clean) : undef;
-          if(!$target)
+          ($target) = grep { $files->{$_} } $clean, $clean eq '' ? 'index.html' : "$clean/index.html" if defined $clean;
+          if(!defined $clean || !defined $target)
           {
             push @problems, "$name: broken link $url";
             next;
@@ -114,6 +102,20 @@ package Questive::Site::Import {
     }
 
     @problems;
+  }
+
+  # The files of the site in $docs, as check_links wants them.  With $stage,
+  # the site as it would be once the generated pages there are published.
+  sub site_files ($class, $docs, $stage=undef)
+  {
+    my %files = _files($docs, '.');
+    if(defined $stage)
+    {
+      my %old = _files($docs, OUTPUT);
+      delete @files{keys %old};
+      %files = (%files, _files($stage, OUTPUT));
+    }
+    \%files;
   }
 
   sub _resolve_ref ($self, $ref)
@@ -192,7 +194,10 @@ package Questive::Site::Import {
         );
         $h1->remove;
         $game{dom} = $dom;
-        die "docs/$game{path} has no Questive source\n" unless grep { /\.qv$/ } $game{files}->@*;
+        # As in upstream's CI, the sources at the top level are the ones to
+        # compile, and any others are imported by them.
+        $game{main} = [ grep { m{^[^/]+\.qv$} } $game{files}->@* ];
+        die "docs/$game{path} has no .qv file at its top level to compile\n" unless $game{main}->@*;
         push @games, \%game;
       }
       die "no games in docs/$section at @{[ $self->_version ]}\n" unless @games;
@@ -227,50 +232,74 @@ package Questive::Site::Import {
     $self->_find_shared;
   }
 
-  # Games use each other's art and scripts by relative path.  Any game whose
-  # directory is named by another's source or scripts goes in its download.
+  # Games use each other's art and scripts by relative path.  Any game which
+  # another's source or scripts refer to goes in its download.
   sub _find_shared ($self)
   {
-    my %game = map { $_->{name} => $_ } $self->_games;
-    my %direct;
-    foreach my $game (values %game)
+    my %direct = map { $_->{path} => [ $self->_references($_) ] } $self->_games;
+    foreach my $game ($self->_games)
     {
-      my $text = join "\n", map { $self->_source($game, $_) } grep { /\.(?:qv|py)$/ } $game->{files}->@*;
-      $direct{$game->{name}} = [
-        grep { $_ ne $game->{name} && $text =~ /(?<![\w-])\Q$_\E(?![\w-])/ } sort keys %game
-      ];
-    }
-    foreach my $game (values %game)
-    {
-      my %seen = ($game->{name} => 1);
-      my @todo = $direct{$game->{name}}->@*;
-      while(defined(my $name = shift @todo))
+      my %seen = ($game->{path} => 1);
+      my @todo = $direct{$game->{path}}->@*;
+      while(defined(my $path = shift @todo))
       {
-        push @todo, $direct{$name}->@* unless $seen{$name}++;
+        push @todo, $direct{$path}->@* unless $seen{$path}++;
       }
-      delete $seen{$game->{name}};
-      $game->{shared} = [ grep { $seen{$_->{name}} } $self->_games ];
-      $self->_check_resources($game);
+      delete $seen{$game->{path}};
+      $game->{shared} = [ grep { $seen{$_->{path}} } $self->_games ];
     }
   }
 
-  # Every resource a game declares must be in its download.
-  sub _check_resources ($self, $game)
+  # The paths, such as examples/the-squall, of the games whose files this one
+  # refers to directly, which can include itself.
+  sub _references ($self, $game)
   {
-    my @dirs = map { "docs/$_->{path}/" } $game, $game->{shared}->@*;
-    foreach my $file (grep { /\.qv$/ } $game->{files}->@*)
+    my %known = map { $_->{path} => 1 } $self->_games;
+    my $owner = sub ($path) {
+      my($name) = $path =~ m{^docs/([^/]+/[^/]+)(?:/|$)};
+      defined $name && $known{$name} ? $name : undef;
+    };
+
+    my %found;
+    foreach my $file ($game->{files}->@*)
     {
-      my $source = $self->_source($game, $file) =~ s{^\s*//.*$}{}mgr;
-      while($source =~ /\b(?:file|directory)\s*=\s*"([^"]*)"/g)
+      my $dir = path("docs/$game->{path}/$file")->parent->stringify;
+      if($file =~ /\.qv$/)
       {
-        my $resource = $1;
-        my $path = _clean(path("docs/$game->{path}/$file")->parent->stringify . "/$resource");
-        die "docs/$game->{path}/$file: missing resource $resource\n"
-          unless defined $path
-          &&     -e $self->{src}->child($path)
-          &&     grep { index("$path/", $_) == 0 } @dirs;
+        my $source = $self->_source($game, $file) =~ s{^\s*//.*$}{}mgr;
+        while($source =~ /\b(?:file|directory)\s*=\s*"([^"]*)"/g)
+        {
+          my $resource = $1;
+          my $path = _clean("$dir/$resource");
+          die "docs/$game->{path}/$file: missing resource $resource\n"
+            unless defined $path && -e $self->{src}->child($path);
+          my $name = $owner->($path)
+            // die "docs/$game->{path}/$file: resource $resource is not in a tutorial chapter or example\n";
+          $found{$name} = 1;
+        }
+      }
+      elsif($file =~ /\.py$/)
+      {
+        # Scripts build paths from strings, as in
+        # HERE.parents[1] / "the-stowaway" / "art" / "frames.py".  The nearest
+        # directory above the script which has that path is the one meant.
+        my $string = qr/"[^"\n]+"|'[^'\n]+'/;
+        my $source = $self->_source($game, $file);
+        while($source =~ m{($string(?:\s*/\s*$string)*)}g)
+        {
+          my $relative = join '/', map { substr $_, 1, -1 } $1 =~ /$string/g;
+          for(my $base = $dir; $base ne '.'; $base = path($base)->parent->stringify)
+          {
+            my $path = _clean("$base/$relative");
+            next unless defined $path && -e $self->{src}->child($path);
+            my $name = $owner->($path);
+            $found{$name} = 1 if defined $name;
+            last;
+          }
+        }
       }
     }
+    sort keys %found;
   }
 
   sub _source ($self, $game, $file)
@@ -401,6 +430,13 @@ package Questive::Site::Import {
       my $a = $cells[0] && $cells[0]->at('a[href]') or next;
       $cells{$a->{href}} = join '. ', map { _escape($heads[$_]) . ': ' . $cells[$_]->content } 1..$#cells;
     }
+    # A reader of the website may not have a checkout to install from.
+    my $install = $dom->find('pre')->first(sub { $_->all_text =~ /^cargo install\b.*--path \./m })
+      // die "docs/tutorial/README.md does not say how to install the compiler\n";
+    my $intro = $install->previous;
+    $intro->remove if $intro && $intro->tag eq 'p';
+    $install->replace($self->_process('install.html.tt', {}));
+
     my $n = 0;
     my $list = join '', map {
       $n++;
@@ -448,6 +484,7 @@ package Questive::Site::Import {
               title    => $_->{title},
               url      => $_->{url},
               download => $_->{url} . $_->{download},
+              main     => $_->{main},
               files    => [ grep { $_ ne 'README.md' } $_->{files}->@* ],
               shared   => [ map { $_->{url} } $_->{shared}->@* ],
             }
@@ -460,13 +497,28 @@ package Questive::Site::Import {
     );
   }
 
-  sub _page ($self, $name, $template, $vars)
+  sub _process ($self, $template, $vars, %options)
   {
-    $self->{tt} //= Template->new(
-      WRAPPER      => 'wrapper.html.tt',
+    my $tt = Template->new(
       INCLUDE_PATH => [ $self->{root}->child('templates')->stringify ],
       ENCODING     => 'utf8',
+      %options,
     );
+    my $html = '';
+    $tt->process($template, {
+      source => {
+        tag    => $self->{tag},
+        commit => $self->{commit},
+        url    => join('/', GITHUB, 'tree', $self->_version),
+        repo   => GITHUB,
+      },
+      %$vars,
+    }, \$html) || die $tt->error, "\n";
+    $html;
+  }
+
+  sub _page ($self, $name, $template, $vars)
+  {
     # Use the home page's footer links rather than fetching the list again,
     # so that importing needs no network and is reproducible.
     $self->{site_links} //= [
@@ -474,17 +526,15 @@ package Questive::Site::Import {
       Mojo::DOM58->new($self->{docs}->child('index.html')->slurp_utf8)->find('div.nx-footer a[href]')->each
     ];
     my($section) = $name =~ m{^([^/]+)/};
-    my $html = '';
-    $self->{tt}->process($template, {
-      shjs       => 'https://shjs.wdlabs.com',
-      hatch      => 'https://hatch.wdlabs.com',
-      site       => { links => $self->{site_links} },
-      page       => $name,
+    my $html = $self->_process($template, {
+      shjs  => 'https://shjs.wdlabs.com',
+      hatch => 'https://hatch.wdlabs.com',
+      site  => { links => $self->{site_links} },
+      page  => $name,
       # the site's header has room for one short line
-      h1         => qq{<a href="/$section/">\u$section</a>},
-      source     => { tag => $self->{tag}, commit => $self->{commit}, url => join('/', GITHUB, 'tree', $self->_version) },
+      h1    => qq{<a href="/$section/">\u$section</a>},
       %$vars,
-    }, \$html) || die $self->{tt}->error, "\n";
+    }, WRAPPER => 'wrapper.html.tt');
     my $file = $self->{out}->child($name);
     die "$name would overwrite an upstream file\n" if -e $file;
     $file->parent->mkpath;
@@ -493,7 +543,7 @@ package Questive::Site::Import {
 
   sub _validate ($self)
   {
-    my @problems = __PACKAGE__->check_links($self->{out}, $self->{docs});
+    my @problems = __PACKAGE__->check_links(__PACKAGE__->site_files($self->{docs}, $self->{out}));
     push @problems, $self->_check_builds if defined $self->{qvc};
     die join("\n", 'validation failed:', @problems), "\n" if @problems;
   }
@@ -513,8 +563,7 @@ package Questive::Site::Import {
         next;
       }
       my $project = $dir->child("questive-$game->{name}", 'docs', $game->{path});
-      # As in upstream's CI, the games are the sources at the top level.
-      foreach my $main (grep { m{^[^/]+\.qv$} } $game->{files}->@*)
+      foreach my $main ($game->{main}->@*)
       {
         push @problems, "$game->{path}: $main does not compile"
           if system($self->{qvc}, $project->child($main)->stringify, '-o', $dir->child('out', $main)->stringify) != 0;

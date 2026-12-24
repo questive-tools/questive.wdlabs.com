@@ -52,7 +52,7 @@
 </div>
 
 
-<p class="qv-links">[ <a href="/tutorial/05-the-turning-tide/questive-05-the-turning-tide.zip" download>download project</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/78ea85434f9cee4a4ba3aba82f517a411dbf0089/docs/tutorial/05-the-turning-tide">source on GitHub</a> ]</p>
+<p class="qv-links">[ <a href="/tutorial/05-the-turning-tide/questive-05-the-turning-tide.zip" download>download project</a> | <a href="#install-qvc">install the compiler</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/78ea85434f9cee4a4ba3aba82f517a411dbf0089/docs/tutorial/05-the-turning-tide">source on GitHub</a> ]</p>
 
 <p>Until now, the island has been the same every time you came back. In this chapter it starts to remember. The game keeps track of the tide, which turns each time you come down to the cove, and of how often you have been on the beach, and each room describes what it finds. When the tide has turned far enough, a crab appears at the rock pool, the first thing on the island besides <code>ego</code> that moves.</p>
 <p>Target: AGI 2.</p>
@@ -234,6 +234,12 @@ note: it is declared with `let`, so it is immutable
 <li>Move <code>var $tide = 0;</code> into the cove, before <code>$pool_covered</code>. What happens to the tide, and why?</li>
 <li>Add <code>print(&quot;tide: $tide, crab found: $found_crab&quot;);</code> as the last statement of the cove&#39;s <code>on enter</code>. Which tide does it show, the one the cove just described or the next one, and when does <code>crab found</code> become <code>true</code>?</li>
 </ol>
+
+<h2 id="install-qvc">Install the compiler</h2>
+<p>You need the <code>qvc</code> compiler. With <a href="https://www.rust-lang.org/tools/install">Rust</a> and Git installed, this installs the version these pages were made from. It does not need a checkout of the Questive repository, and can be run from any directory:</p>
+<pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev 78ea85434f9cee4a4ba3aba82f517a411dbf0089 --locked
+</code></pre>
+<p>The latest release may be too old for these games.</p>
 
 <h2 id="project-files">Project files</h2>
 <p><a href="/tutorial/05-the-turning-tide/questive-05-the-turning-tide.zip" download>questive-05-the-turning-tide.zip</a> has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from <code>questive-05-the-turning-tide/docs/tutorial/05-the-turning-tide</code>.</p>

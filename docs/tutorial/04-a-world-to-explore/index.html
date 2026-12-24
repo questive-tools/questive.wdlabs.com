@@ -52,7 +52,7 @@
 </div>
 
 
-<p class="qv-links">[ <a href="/tutorial/04-a-world-to-explore/questive-04-a-world-to-explore.zip" download>download project</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/78ea85434f9cee4a4ba3aba82f517a411dbf0089/docs/tutorial/04-a-world-to-explore">source on GitHub</a> ]</p>
+<p class="qv-links">[ <a href="/tutorial/04-a-world-to-explore/questive-04-a-world-to-explore.zip" download>download project</a> | <a href="#install-qvc">install the compiler</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/78ea85434f9cee4a4ba3aba82f517a411dbf0089/docs/tutorial/04-a-world-to-explore">source on GitHub</a> ]</p>
 
 <p>This chapter gives the island a second room: the cove east of the beach, under the headland. Walk <code>ego</code> off the right of the beach and you are in the cove; walk it off the left of the cove and you are back on the beach.</p>
 <p>Target: AGI 2.</p>
@@ -144,6 +144,12 @@ note: declared here
 <li>Add a room west of the beach, without a picture, with an exit back east, and give the beach <code>west</code> to it. What does the new room look like, and where does <code>ego</code> arrive in each room?</li>
 <li>Give the beach <code>west = beach;</code>. What happens when <code>ego</code> walks off the beach&#39;s left edge, and does the message appear again?</li>
 </ol>
+
+<h2 id="install-qvc">Install the compiler</h2>
+<p>You need the <code>qvc</code> compiler. With <a href="https://www.rust-lang.org/tools/install">Rust</a> and Git installed, this installs the version these pages were made from. It does not need a checkout of the Questive repository, and can be run from any directory:</p>
+<pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev 78ea85434f9cee4a4ba3aba82f517a411dbf0089 --locked
+</code></pre>
+<p>The latest release may be too old for these games.</p>
 
 <h2 id="project-files">Project files</h2>
 <p><a href="/tutorial/04-a-world-to-explore/questive-04-a-world-to-explore.zip" download>questive-04-a-world-to-explore.zip</a> has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from <code>questive-04-a-world-to-explore/docs/tutorial/04-a-world-to-explore</code>.</p>

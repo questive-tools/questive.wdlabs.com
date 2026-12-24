@@ -47,7 +47,7 @@
 
 
 
-<p class="qv-links">[ <a href="/examples/lighthouse-keeper/questive-lighthouse-keeper.zip" download>download project</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/78ea85434f9cee4a4ba3aba82f517a411dbf0089/docs/examples/lighthouse-keeper">source on GitHub</a> ]</p>
+<p class="qv-links">[ <a href="/examples/lighthouse-keeper/questive-lighthouse-keeper.zip" download>download project</a> | <a href="#install-qvc">install the compiler</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/78ea85434f9cee4a4ba3aba82f517a411dbf0089/docs/examples/lighthouse-keeper">source on GitHub</a> ]</p>
 
 <p>This example is a single room whose characters are drawn as PNG images, one file per frame, rather than in an AGI view editor. <code>qvc</code> reads the frames, checks them and builds the AGI views itself. It shows the workflow for an artist who draws in an ordinary paint program, such as Aseprite, GIMP or Krita.</p>
 <p>It stands on its own, outside <a href="/tutorial/">the tutorial</a>, and assumes you can build and play a game as chapter 1 describes. The beach picture is chapter 4&#39;s.</p>
@@ -147,6 +147,12 @@ art/keeper/03-00.png  03-01.png  03-02.png  03-03.png    # loop 3: walking up
 <p><code>palette = normalize</code> only changes colours. A frame with partly transparent pixels, pairs that differ or an odd width is still an error. The default, <code>palette = strict</code>, is the one to finish with, so that every colour in the game is one the artist chose.</p>
 <h2 id="the-artwork">The artwork</h2>
 <p>The frames are original drawings made for Questive, MIT licensed like the rest of the repository. An artist would draw them in a paint program; here they are drawn as rows of letters in <a href="/examples/lighthouse-keeper/art/frames.py"><code>art/frames.py</code></a>, which writes the PNG files, so that the drawing can be reviewed as text. It never deletes a file: if a frame it would write has been changed, or a view&#39;s directory holds <code>.png</code> files it does not draw, it stops without writing anything, so an artist&#39;s own changes to the example are never lost. <code>--overwrite</code> replaces changed frames, and <code>--out DIR</code> writes a fresh copy elsewhere. <code>art/beach.agp</code> is a copy of chapter 4&#39;s beach.</p>
+
+<h2 id="install-qvc">Install the compiler</h2>
+<p>You need the <code>qvc</code> compiler. With <a href="https://www.rust-lang.org/tools/install">Rust</a> and Git installed, this installs the version these pages were made from. It does not need a checkout of the Questive repository, and can be run from any directory:</p>
+<pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev 78ea85434f9cee4a4ba3aba82f517a411dbf0089 --locked
+</code></pre>
+<p>The latest release may be too old for these games.</p>
 
 <h2 id="project-files">Project files</h2>
 <p><a href="/examples/lighthouse-keeper/questive-lighthouse-keeper.zip" download>questive-lighthouse-keeper.zip</a> has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from <code>questive-lighthouse-keeper/docs/examples/lighthouse-keeper</code>.</p>

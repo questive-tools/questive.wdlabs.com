@@ -1,0 +1,6 @@
+<p>You need the <code>qvc</code> compiler. With <a href="https://www.rust-lang.org/tools/install">Rust</a> and Git installed, this installs the version these pages were made from. It does not need a checkout of the Questive repository, and can be run from any directory:</p>
+<pre><code class="language-sh">cargo install --git [% source.repo %] --rev [% source.commit %] --locked
+</code></pre>
+[%- UNLESS source.tag %]
+<p>The latest release may be too old for these games.</p>
+[%- END %]

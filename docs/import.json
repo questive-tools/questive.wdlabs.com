@@ -6,6 +6,9 @@
          "files" : [
             "shortcuts.qv"
          ],
+         "main" : [
+            "shortcuts.qv"
+         ],
          "shared" : [
             "/tutorial/04-a-world-to-explore/",
             "/tutorial/05-the-turning-tide/",
@@ -19,6 +22,9 @@
          "files" : [
             "postcards.qv"
          ],
+         "main" : [
+            "postcards.qv"
+         ],
          "shared" : [
             "/tutorial/04-a-world-to-explore/",
             "/tutorial/09-a-light-to-carry/",
@@ -30,6 +36,9 @@
       {
          "download" : "/examples/the-gulls-feather/questive-the-gulls-feather.zip",
          "files" : [
+            "feather.qv"
+         ],
+         "main" : [
             "feather.qv"
          ],
          "shared" : [
@@ -65,6 +74,9 @@
             "art/keeper/03-01.png",
             "art/keeper/03-02.png",
             "art/keeper/03-03.png",
+            "keeper.qv"
+         ],
+         "main" : [
             "keeper.qv"
          ],
          "shared" : [],
@@ -109,6 +121,9 @@
             "art/sailor/05-03.png",
             "squall.qv"
          ],
+         "main" : [
+            "squall.qv"
+         ],
          "shared" : [
             "/tutorial/04-a-world-to-explore/",
             "/examples/lighthouse-keeper/",
@@ -140,6 +155,9 @@
             "art/sailor/03-02.png",
             "stowaway.qv"
          ],
+         "main" : [
+            "stowaway.qv"
+         ],
          "shared" : [
             "/examples/lighthouse-keeper/"
          ],
@@ -155,6 +173,9 @@
          "files" : [
             "hello.qv"
          ],
+         "main" : [
+            "hello.qv"
+         ],
          "shared" : [],
          "title" : "1. Hello, World!",
          "url" : "/tutorial/01-hello-world/"
@@ -164,6 +185,9 @@
          "files" : [
             "art/beach.agp",
             "art/beach.py",
+            "island.qv"
+         ],
+         "main" : [
             "island.qv"
          ],
          "shared" : [],
@@ -179,6 +203,9 @@
             "art/ego.py",
             "island.qv"
          ],
+         "main" : [
+            "island.qv"
+         ],
          "shared" : [],
          "title" : "3. Meet Ego",
          "url" : "/tutorial/03-meet-ego/"
@@ -192,6 +219,9 @@
             "art/cove.py",
             "art/ego.agv",
             "art/ego.py",
+            "island.qv"
+         ],
+         "main" : [
             "island.qv"
          ],
          "shared" : [],
@@ -211,6 +241,9 @@
             "art/ego.py",
             "island.qv"
          ],
+         "main" : [
+            "island.qv"
+         ],
          "shared" : [],
          "title" : "5. The Turning Tide",
          "url" : "/tutorial/05-the-turning-tide/"
@@ -228,6 +261,9 @@
             "art/ego.py",
             "art/gull.agv",
             "art/gull.py",
+            "island.qv"
+         ],
+         "main" : [
             "island.qv"
          ],
          "shared" : [],
@@ -253,6 +289,9 @@
             "art/gull.py",
             "art/underground_pool.agp",
             "art/underground_pool.py",
+            "island.qv"
+         ],
+         "main" : [
             "island.qv"
          ],
          "shared" : [],
@@ -283,6 +322,9 @@
             "world/caves.qv",
             "world/chart.qv",
             "world/island.qv"
+         ],
+         "main" : [
+            "island.qv"
          ],
          "shared" : [],
          "title" : "8. Charting the Island",
@@ -317,6 +359,9 @@
             "world/chart.qv",
             "world/island.qv",
             "world/things.qv"
+         ],
+         "main" : [
+            "island.qv"
          ],
          "shared" : [],
          "title" : "9. A Light to Carry",
