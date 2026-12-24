@@ -45,7 +45,10 @@ interpreter, as in the screenshot at the top of this page.
 
 ### Status
 
-Questive is in early development, and there is no release yet. The
+Questive is in early development. There are
+[early releases](https://github.com/questive-tools/questive/releases), but
+the [tutorial](/tutorial/) and [examples](/examples/) may need a newer
+compiler, and [say how to install it](/tutorial/#before-you-start). The
 compiler already builds simple AGI 2 games: rooms with background
 pictures and messages, and a character the player can walk from room to
 room. These run in ScummVM and on Sierra's original DOS interpreter,
