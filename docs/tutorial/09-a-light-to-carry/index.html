@@ -52,7 +52,7 @@
 </div>
 
 
-<p class="qv-links">[ <a href="/tutorial/09-a-light-to-carry/questive-09-a-light-to-carry.zip" download>download project</a> | <a href="#install-qvc">install the compiler</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/78ea85434f9cee4a4ba3aba82f517a411dbf0089/docs/tutorial/09-a-light-to-carry">source on GitHub</a> ]</p>
+<p class="qv-links">[ <a href="/tutorial/09-a-light-to-carry/questive-09-a-light-to-carry.zip" download>download project</a> | <a href="#install-qvc">install the compiler</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/v0.3.0/docs/tutorial/09-a-light-to-carry">source on GitHub</a> ]</p>
 
 <p>Until now, you lit a candle every time you went into the caves, without ever finding one. In this chapter, the candle is a thing in the game: it lies beside the rock pool in the cove, and the caves are only lit if you carry it into them. It burns down as you explore, and when it has burned away, the sea brings another. There is a seashell on the beach too, to pick up and put down again.</p>
 <p>This chapter is about objects you can take and drop: declaring them and where they start, the commands the player types to take, drop and list them, handlers that change what taking does, and scripts that test and move objects.</p>
@@ -573,7 +573,7 @@ area island {
 <pre><code class="language-sh">cd docs/tutorial/09-a-light-to-carry
 qvc island.qv -o island
 </code></pre>
-<p><a href="https://github.com/questive-tools/questive/tree/78ea85434f9cee4a4ba3aba82f517a411dbf0089/docs/tutorial/09-a-light-to-carry/art"><code>art</code></a> holds chapter 8&#39;s pictures and views, with their scripts, and the shell&#39;s and the candle&#39;s views, drawn by <a href="/tutorial/09-a-light-to-carry/art/shell.py"><code>art/shell.py</code></a> and <a href="/tutorial/09-a-light-to-carry/art/candle.py"><code>art/candle.py</code></a>.</p>
+<p><a href="https://github.com/questive-tools/questive/tree/v0.3.0/docs/tutorial/09-a-light-to-carry/art"><code>art</code></a> holds chapter 8&#39;s pictures and views, with their scripts, and the shell&#39;s and the candle&#39;s views, drawn by <a href="/tutorial/09-a-light-to-carry/art/shell.py"><code>art/shell.py</code></a> and <a href="/tutorial/09-a-light-to-carry/art/candle.py"><code>art/candle.py</code></a>.</p>
 <h2 id="play-it">Play it</h2>
 <p>Run the directory in ScummVM:</p>
 <pre><code class="language-sh">scummvm --savepath=island-saves -p island agi-fanmade
@@ -614,9 +614,8 @@ note: declared unmanaged here
 
 <h2 id="install-qvc">Install the compiler</h2>
 <p>You need the <code>qvc</code> compiler. With <a href="https://www.rust-lang.org/tools/install">Rust</a> and Git installed, this installs the version these pages were made from. It does not need a checkout of the Questive repository, and can be run from any directory:</p>
-<pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev 78ea85434f9cee4a4ba3aba82f517a411dbf0089 --locked
+<pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev 2f7cba56bdef37bc77f669dfe05c3b64de625e0d --locked
 </code></pre>
-<p>The latest release may be too old for these games.</p>
 
 <h2 id="project-files">Project files</h2>
 <p><a href="/tutorial/09-a-light-to-carry/questive-09-a-light-to-carry.zip" download>questive-09-a-light-to-carry.zip</a> has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from <code>questive-09-a-light-to-carry/docs/tutorial/09-a-light-to-carry</code>.</p>
@@ -659,7 +658,7 @@ note: declared unmanaged here
 </div>
 
 
-<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/78ea85434f9cee4a4ba3aba82f517a411dbf0089">development commit 78ea85434f9c</a>, which may be newer than the latest release.</p>
+<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.3.0">Questive v0.3.0</a>.</p>
 </article>
 
     </div>

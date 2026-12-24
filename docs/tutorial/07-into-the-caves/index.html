@@ -52,7 +52,7 @@
 </div>
 
 
-<p class="qv-links">[ <a href="/tutorial/07-into-the-caves/questive-07-into-the-caves.zip" download>download project</a> | <a href="#install-qvc">install the compiler</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/78ea85434f9cee4a4ba3aba82f517a411dbf0089/docs/tutorial/07-into-the-caves">source on GitHub</a> ]</p>
+<p class="qv-links">[ <a href="/tutorial/07-into-the-caves/questive-07-into-the-caves.zip" download>download project</a> | <a href="#install-qvc">install the compiler</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/v0.3.0/docs/tutorial/07-into-the-caves">source on GitHub</a> ]</p>
 
 <p>At the foot of the cliff in the cove, under the steps, there is the mouth of a cave. A passage leads from it to an underground pool, deep in the headland. Bring a candle: it burns down a little each time you come to the pool, and you will need a new one for each trip. The game does not keep time, so the candle does not burn while you stand still or walk around a room: it only burns at the pool, which keeps it simple.</p>
 <p>This chapter is about areas: groups of rooms with bindings and handlers of their own, which last while you are in any of their rooms. It also shows how a room chooses its picture, so that the caves are dark once your candle has gone out.</p>
@@ -399,7 +399,7 @@ area island {
 <pre><code class="language-sh">cd docs/tutorial/07-into-the-caves
 qvc island.qv -o island
 </code></pre>
-<p><a href="https://github.com/questive-tools/questive/tree/78ea85434f9cee4a4ba3aba82f517a411dbf0089/docs/tutorial/07-into-the-caves/art"><code>art</code></a> holds chapter 6&#39;s pictures and views, with their scripts, and the pictures of the two new rooms, lit and dark: <code>cave_mouth.agp</code> and <code>dark_cave_mouth.agp</code>, which <a href="/tutorial/07-into-the-caves/art/cave_mouth.py"><code>cave_mouth.py</code></a> generates, and <code>underground_pool.agp</code> and <code>dark_underground_pool.agp</code>, which <a href="/tutorial/07-into-the-caves/art/underground_pool.py"><code>underground_pool.py</code></a> generates. <a href="/tutorial/07-into-the-caves/art/cove.py"><code>cove.py</code></a> now draws the mouth of the cave, under the steps. Run <code>python3 art/cave_mouth.py --preview cave_mouth.png --dark dark_cave_mouth.png</code> to see the pictures.</p>
+<p><a href="https://github.com/questive-tools/questive/tree/v0.3.0/docs/tutorial/07-into-the-caves/art"><code>art</code></a> holds chapter 6&#39;s pictures and views, with their scripts, and the pictures of the two new rooms, lit and dark: <code>cave_mouth.agp</code> and <code>dark_cave_mouth.agp</code>, which <a href="/tutorial/07-into-the-caves/art/cave_mouth.py"><code>cave_mouth.py</code></a> generates, and <code>underground_pool.agp</code> and <code>dark_underground_pool.agp</code>, which <a href="/tutorial/07-into-the-caves/art/underground_pool.py"><code>underground_pool.py</code></a> generates. <a href="/tutorial/07-into-the-caves/art/cove.py"><code>cove.py</code></a> now draws the mouth of the cave, under the steps. Run <code>python3 art/cave_mouth.py --preview cave_mouth.png --dark dark_cave_mouth.png</code> to see the pictures.</p>
 <h2 id="play-it">Play it</h2>
 <p>Run the directory in ScummVM:</p>
 <pre><code class="language-sh">scummvm --savepath=island-saves -p island agi-fanmade
@@ -439,9 +439,8 @@ note: a variable `$candle` is declared in area `caves`
 
 <h2 id="install-qvc">Install the compiler</h2>
 <p>You need the <code>qvc</code> compiler. With <a href="https://www.rust-lang.org/tools/install">Rust</a> and Git installed, this installs the version these pages were made from. It does not need a checkout of the Questive repository, and can be run from any directory:</p>
-<pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev 78ea85434f9cee4a4ba3aba82f517a411dbf0089 --locked
+<pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev 2f7cba56bdef37bc77f669dfe05c3b64de625e0d --locked
 </code></pre>
-<p>The latest release may be too old for these games.</p>
 
 <h2 id="project-files">Project files</h2>
 <p><a href="/tutorial/07-into-the-caves/questive-07-into-the-caves.zip" download>questive-07-into-the-caves.zip</a> has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from <code>questive-07-into-the-caves/docs/tutorial/07-into-the-caves</code>.</p>
@@ -475,7 +474,7 @@ note: a variable `$candle` is declared in area `caves`
 </div>
 
 
-<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/78ea85434f9cee4a4ba3aba82f517a411dbf0089">development commit 78ea85434f9c</a>, which may be newer than the latest release.</p>
+<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.3.0">Questive v0.3.0</a>.</p>
 </article>
 
     </div>
