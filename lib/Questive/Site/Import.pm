@@ -507,10 +507,12 @@ package Questive::Site::Import {
     my $html = '';
     $tt->process($template, {
       source => {
-        tag    => $self->{tag},
-        commit => $self->{commit},
-        url    => join('/', GITHUB, 'tree', $self->_version),
-        repo   => GITHUB,
+        tag     => $self->{tag},
+        # only version tags have downloads
+        release => ($self->{tag} // '') =~ /^v([0-9]+\.[0-9]+\.[0-9]+)$/ ? $1 : undef,
+        commit  => $self->{commit},
+        url     => join('/', GITHUB, 'tree', $self->_version),
+        repo    => GITHUB,
       },
       %$vars,
     }, \$html) || die $tt->error, "\n";

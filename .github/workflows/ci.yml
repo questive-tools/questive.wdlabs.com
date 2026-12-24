@@ -36,4 +36,9 @@ jobs:
           cd "$RUNNER_TEMP/questive"
           git checkout --quiet "$(jq -r .commit "$GITHUB_WORKSPACE/docs/import.json")"
           cargo build --release --locked --bin qvc
+      # import.pl works offline, so it does not know what a release contains.
+      - name: Check the release downloads exist
+        run: |
+          grep -oE 'https://github.com/questive-tools/questive/releases/[^"]+' docs/tutorial/index.html | sort -u |
+            xargs -r -n1 -t curl -fsSIL --retry 3 -o /dev/null
       - run: ./import.pl --check --repo "$RUNNER_TEMP/questive" --qvc "$RUNNER_TEMP/questive/target/release/qvc"
