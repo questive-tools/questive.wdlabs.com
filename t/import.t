@@ -1,0 +1,228 @@
+use Test2::V0;
+use 5.036;
+use lib 'lib';
+use Archive::Zip;
+use JSON::MaybeXS qw( decode_json );
+use Path::Tiny qw( path );
+use Mojo::DOM58;
+use Questive::Site::Import;
+
+delete local @ENV{grep { /^GIT_/ } keys %ENV};
+
+my $tmp  = Path::Tiny->tempdir;
+my $repo = $tmp->child('repo');
+my $root = $tmp->child('site');
+
+sub git (@args)
+{
+  system('git', '-C', "$repo", '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
+         '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', @args) == 0 or die "git @args failed";
+}
+
+sub put (%files)
+{
+  foreach my $name (keys %files)
+  {
+    my $file = $repo->child($name);
+    # undef removes the file
+    $file->remove, next unless defined $files{$name};
+    $file->parent->mkpath;
+    $file->spew_utf8($files{$name});
+  }
+}
+
+sub commit { git('add', '-A'); git('commit', '-q', '-m', 'test') }
+
+sub import_site (%args)
+{
+  Questive::Site::Import->new( root => $root, repo => $repo, %args )->import_site;
+}
+
+sub dom ($name) { Mojo::DOM58->new($root->child("docs/$name/index.html")->slurp_utf8) }
+
+sub links ($dom, $selector) { [ map { $_->{href} } $dom->find("$selector a[href]")->each ] }
+
+my $index = <<'EOF';
+# Test tutorial
+
+| Chapter | Features |
+|---|---|
+| [1. Zebra](zebra/README.md) | `one` |
+| [2. Apple](apple/README.md) | two |
+
+## Before you start
+
+Install it from this repository:
+
+```sh
+cargo install --locked --path .
+```
+
+Read [the design](../DESIGN.md#goals).
+EOF
+
+$repo->mkpath;
+$repo->sibling('site')->child('docs')->mkpath;
+path('templates')->visit(sub ($file, $) {
+  $root->child('templates')->mkpath;
+  $file->copy($root->child('templates', $file->basename));
+});
+$root->child('docs/index.html')->spew_utf8('<div class="nx-footer"><a href="https://example.com">sister</a></div>');
+
+$root->child('docs/js')->mkpath;
+path('docs/js/sh_questive.js')->copy($root->child('docs/js/sh_questive.js'));
+
+git('init', '-q');
+put(
+  'LICENSE'                       => "license\n",
+  'docs/DESIGN.md'                => "# Design\n",
+  'docs/tutorial/README.md'       => $index,
+  'docs/tutorial/zebra/README.md' => "# 1. Zebra\n\n[start](../README.md#before-you-start) [source](z.qv) [art](art)\n\n```text\nroom z {\n}\n```\n",
+  'docs/tutorial/zebra/z.qv'      => "room z {\n}\n",
+  'docs/tutorial/zebra/art/z.agp' => "z",
+  'docs/tutorial/apple/README.md' => "# 2. Apple\n\n## What's `new`?\n\n## Same\n\n## Same\n\n[self](#whats-new) [two](#same-1)\n",
+  'docs/tutorial/apple/a.qv'      => "room a {\n}\n",
+  'docs/examples/aaa/README.md'   => "# The last: &lt;one&gt;\n\nAbout & this.\n\n![frame](../bbb/art/00-00.png)\n",
+  'docs/examples/aaa/a.qv'        => qq{picture p {\n    file = "../bbb/art/b.agp";\n}\n},
+  'docs/examples/bbb/README.md'   => "# early\n\nText.\n",
+  'docs/examples/bbb/b.qv'        => qq{picture p {\n    file = "../../tutorial/zebra/art/z.agp";\n}\n},
+  'docs/examples/bbb/art/b.agp'   => "b",
+  'docs/examples/bbb/art/00-00.png' => "png",
+);
+commit();
+git('tag', 'v1');
+
+import_site( ref => 'v1' );
+
+subtest 'order and navigation' => sub {
+  is links(dom('tutorial'), 'ol.qv-games'), [ '/tutorial/zebra/', '/tutorial/apple/' ], 'chapters are in index order';
+  is links(dom('examples'), 'ul.qv-games'), [ '/examples/bbb/', '/examples/aaa/' ], 'examples are in title order';
+  is links(dom('tutorial/zebra'), 'div.qv-pager'), [ ('/tutorial/apple/') x 2 ], 'first chapter';
+  is links(dom('tutorial/apple'), 'div.qv-pager'), [ ('/tutorial/zebra/') x 2 ], 'last chapter';
+  is links(dom('examples/aaa'), 'div.qv-pager'), [], 'examples have no order';
+};
+
+subtest 'content' => sub {
+  my $zebra = dom('tutorial/zebra');
+  is $zebra->at('pre.sh_questive')->all_text, "room z {\n}\n", 'source is highlighted';
+  is $zebra->find('pre.sh_questive')->size, 1, 'source is not listed twice';
+  is dom('tutorial/apple')->at('pre.sh_questive')->all_text, "room a {\n}\n", 'source the README leaves out is listed';
+  my %href = map { $_ => 1 } links($zebra, 'article')->@*;
+  ok $href{$_}, $_ for '/tutorial/#before-you-start', '/tutorial/zebra/z.qv',
+    'https://github.com/questive-tools/questive/tree/v1/docs/tutorial/zebra/art';
+  ok +(grep { $_ eq 'https://github.com/questive-tools/questive/blob/v1/docs/DESIGN.md#goals' } links(dom('tutorial'), '')->@*), 'link out of the pages';
+  my $aaa = dom('examples/aaa');
+  is $aaa->at('title')->text, 'The last: <one>', 'title is escaped';
+  is $aaa->at('article img')->{src}, '/examples/bbb/art/00-00.png', 'image';
+  ok !$aaa->at('div.nx-banner'), 'no home page banner';
+  ok -f $root->child('docs/tutorial/zebra/art/z.agp'), 'resources are copied';
+};
+
+subtest 'download has shared resources, including indirect ones' => sub {
+  my $zip = Archive::Zip->new($root->child('docs/examples/aaa/questive-aaa.zip')->stringify);
+  my %have = map { $_ => 1 } $zip->memberNames;
+  ok $have{"questive-aaa/$_"}, $_ for qw(
+    LICENSE docs/examples/aaa/a.qv docs/examples/aaa/README.md
+    docs/examples/bbb/art/b.agp docs/tutorial/zebra/art/z.agp
+  );
+  ok !$have{'questive-aaa/docs/tutorial/apple/a.qv'}, 'nothing unrelated';
+};
+
+subtest 'compiler' => sub {
+  my $commit = decode_json($root->child('docs/import.json')->slurp_raw)->{commit};
+  foreach my $page (qw( tutorial tutorial/zebra examples/aaa ))
+  {
+    my $text = dom($page)->at('body')->all_text;
+    like $text, qr{cargo install --git https://github\.com/questive-tools/questive --rev $commit --locked}, "$page has the matching version";
+    unlike $text, qr/--path \.|from this repository/, "$page does not need a checkout";
+  }
+};
+
+subtest 'manifest' => sub {
+  my $manifest = decode_json($root->child('docs/import.json')->slurp_raw);
+  is $manifest->{tag}, 'v1', 'tag';
+  is $manifest->{tutorial}->[0]->{main}, ['z.qv'], 'entry point';
+  like $manifest->{commit}, qr/^[0-9a-f]{40,}$/, 'commit';
+};
+
+is [ Questive::Site::Import->new( root => $root, repo => $repo, ref => 'v1' )->compare ], [], 'importing again gives the same files';
+
+sub refused ($name, $error, %files)
+{
+  subtest $name => sub {
+    my %before = map { $_ => $root->child($_)->slurp_raw } qw( docs/import.json docs/tutorial/index.html );
+    git('checkout', '-q', '-f', 'v1');
+    put(%files);
+    commit();
+    like dies { import_site() }, $error, 'fails';
+    is { map { $_ => $root->child($_)->slurp_raw } keys %before }, \%before, 'published pages are untouched';
+    is [ grep { /\.import-/ } $root->children ], [], 'nothing is left behind';
+  };
+}
+
+refused 'broken link', qr/broken link nowhere\.md/, 'docs/examples/bbb/README.md' => "# early\n\n[x](nowhere.md)\n";
+refused 'broken anchor', qr/no such anchor .*#nowhere/, 'docs/examples/bbb/README.md' => "# early\n\n[x](../aaa/README.md#nowhere)\n";
+refused 'missing resource', qr/missing resource gone\.agp/, 'docs/examples/bbb/b.qv' => qq{picture p {\n    file = "gone.agp";\n}\n};
+refused 'chapter not in the index', qr{missing from docs/tutorial/README\.md: /tutorial/new/},
+  'docs/tutorial/new/README.md' => "# New\n", 'docs/tutorial/new/n.qv' => "room n {\n}\n";
+
+refused 'only nested sources', qr{docs/examples/bbb has no \.qv file at its top level},
+  'docs/examples/bbb/b.qv' => undef, 'docs/examples/bbb/src/b.qv' => "room b {\n}\n";
+
+{
+  # The home page is not generated, so it still has the link afterwards.
+  my $home = $root->child('docs/index.html');
+  my $html = $home->slurp_utf8;
+  $home->append_utf8('<a href="/tutorial/apple/">apple</a>');
+  refused 'page renamed which the home page links to', qr{^index\.html: broken link /tutorial/apple/$}m,
+    'docs/tutorial/README.md'       => $index =~ s{apple/README}{pear/README}r,
+    'docs/tutorial/pear/README.md'  => "# 2. Apple\n",
+    'docs/tutorial/pear/a.qv'       => "room a {\n}\n",
+    'docs/tutorial/apple/README.md' => undef,
+    'docs/tutorial/apple/a.qv'      => undef;
+  $home->spew_utf8($html);
+}
+
+# This page is in the published site, but would not be in the new one.
+refused 'link to a page which is being removed', qr{^examples/bbb/index\.html: broken link /examples/aaa/$}m,
+  'docs/examples/aaa/README.md' => undef,
+  'docs/examples/aaa/a.qv'      => undef,
+  'docs/examples/bbb/README.md' => qq{# early\n\n<area href="/examples/aaa/">\n};
+
+subtest 'chapter and example with the same directory name' => sub {
+  git('checkout', '-q', '-f', 'v1');
+  put(
+    'docs/examples/zebra/README.md'    => "# Zebra example\n\nIt is not like aaa.\n",
+    'docs/examples/zebra/z.qv'         => qq{// not "aaa"\npicture p {\n    file = "../../tutorial/zebra/art/z.agp";\n}\n},
+    'docs/examples/zebra/art/make.py'  => "# aaa\nprint('aaa is not used')\n",
+    'docs/examples/script/README.md'   => "# Script\n\nText.\n",
+    'docs/examples/script/s.qv'        => "room s {\n}\n",
+    'docs/examples/script/art/make.py' => qq{X = HERE.parents[1] / "zebra" / "art" / "make.py"\n},
+  );
+  commit();
+  import_site();
+  my %shared = map { $_->{url} => $_->{shared} }
+               map { @$_ } decode_json($root->child('docs/import.json')->slurp_raw)->@{qw( tutorial examples )};
+  is $shared{'/examples/zebra/'}, ['/tutorial/zebra/'], 'the example uses the chapter';
+  is $shared{'/tutorial/zebra/'}, [], 'the chapter does not use the example';
+  is $shared{'/examples/script/'}, ['/tutorial/zebra/', '/examples/zebra/'], 'a script uses the example, and so the chapter';
+  my $zip = Archive::Zip->new($root->child('docs/examples/zebra/questive-zebra.zip')->stringify);
+  ok $zip->memberNamed("questive-zebra/$_"), $_ for 'docs/tutorial/zebra/art/z.agp', 'docs/examples/zebra/z.qv';
+};
+
+subtest 'new content is found, and old content removed' => sub {
+  git('checkout', '-q', '-f', 'v1');
+  git('rm', '-q', '-r', 'docs/examples/aaa');
+  put('docs/examples/ccc/README.md' => "# A new one\n\nNew.\n", 'docs/examples/ccc/c.qv' => "room c {\n}\n");
+  commit();
+  import_site();
+  is links(dom('examples'), 'ul.qv-games'), [ '/examples/ccc/', '/examples/bbb/' ], 'list';
+  ok !-e $root->child('docs/examples/aaa'), 'removed';
+};
+
+subtest 'pages this did not generate are not replaced' => sub {
+  $root->child('docs/import.json')->remove;
+  like dies { import_site() }, qr/was not generated by this script/, 'fails';
+};
+
+done_testing;

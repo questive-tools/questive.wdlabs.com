@@ -1,0 +1,1 @@
+<p class="qv-source">Generated from <a href="[% source.url %]">[% IF source.tag %]Questive [% source.tag | html %][% ELSE %]development commit [% source.commit.substr(0, 12) %][% END %]</a>[% UNLESS source.tag %], which may be newer than the latest release[% END %].</p>

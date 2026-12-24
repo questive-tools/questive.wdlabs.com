@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>8. Charting the Island</title>
+    <script type="text/javascript" src="https://shjs.wdlabs.com/sh_main.min.js"></script>
+    <script type="text/javascript" src="https://shjs.wdlabs.com/lang/sh_perl.min.js"></script>
+    <script type="text/javascript" src="/js/sh_questive.js"></script>
+    <link type="text/css" rel="stylesheet" href="https://shjs.wdlabs.com/css/sh_acid.css">
+    <link type="text/css" rel="stylesheet" href="https://hatch.wdlabs.com/css/default.css">
+    <style>
+      html { scroll-padding-top: 70px; }
+      div.nx-content { max-width: 820px; margin: 0 auto; }
+      div.nx-content img { max-width: 100%; height: auto; }
+      div.nx-content pre { overflow-x: auto; }
+      div.nx-nav { text-align: center; margin-bottom: 16px; }
+      div.nx-banner { display: flex; justify-content: center; margin: 0 11.5px; }
+      div.nx-banner figure { margin: 0; min-width: 0; }
+      div.nx-banner figcaption { font-size: 0.8em; text-align: center; color: #666666; }
+      div.qv-table { overflow-x: auto; }
+      div.nx-content code { overflow-wrap: anywhere; }
+      div.nx-content pre code { overflow-wrap: normal; }
+      .qv-games li { margin-bottom: 12px; }
+      .qv-games li div { font-size: 0.9em; }
+      .qv-links { text-align: center; }
+      .qv-source { font-size: 0.8em; text-align: center; }
+      .qv-pager { display: flex; justify-content: space-between; gap: 16px; margin: 16px 0; }
+      .qv-pager span:last-child { text-align: right; }
+      .qv-frames { display: flex; flex-wrap: wrap; gap: 8px; }
+      div.qv-frames img { height: 48px; width: auto; image-rendering: pixelated; }
+      @media (prefers-color-scheme: dark) { div.nx-banner figcaption { color: #aaaaaa; } }
+    </style>
+  </head>
+  <body onload="sh_highlightDocument();">
+    <div class="nx-header-flag-1"></div>
+    <div class="nx-header-flag-2"></div>
+    <div class="nx-header-title"><a href="/">🌻</a> <a href="/tutorial/">Tutorial</a></div>
+    <div class="nx-content">
+      <div class="nx-nav">
+        [ <a href="/">home</a> | <a href="/tutorial/">tutorial</a> | <a href="/examples/">examples</a> | <a href="https://github.com/questive-tools/questive/blob/main/docs/DESIGN.md">design</a> | <a href="https://github.com/questive-tools">source</a> ]
+      </div>
+      
+      
+<article class="qv-game" data-game="/tutorial/08-charting-the-island/">
+<h1 id="8-charting-the-island">8. Charting the Island</h1>
+
+
+<div class="qv-pager">
+  <span><a rel="prev" href="/tutorial/07-into-the-caves/">&larr; 7. Into the Caves</a></span>
+  <span><a rel="next" href="/tutorial/09-a-light-to-carry/">9. A Light to Carry &rarr;</a></span>
+</div>
+
+
+<p class="qv-links">[ <a href="/tutorial/08-charting-the-island/questive-08-charting-the-island.zip" download>download project</a> | <a href="#install-qvc">install the compiler</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/78ea85434f9cee4a4ba3aba82f517a411dbf0089/docs/tutorial/08-charting-the-island">source on GitHub</a> ]</p>
+
+<p>You have explored Gull Island from the beach to the underground pool. Now you draw a chart of it as you go: each place is added to your chart the first time you see it, and when you come out of the caves with all four places charted, your chart is complete.</p>
+<p>This chapter splits chapter 7&#39;s game into several files, and adds the chart in a file of its own. It is about <code>use</code>, which imports a file, and about declaring an area or a room again to add to it, which is called reopening it.</p>
+<p>Target: AGI 2.</p>
+<h2 id="the-game">The game</h2>
+<p>The game is in five files:</p>
+<div class="qv-table"><table><thead><tr><th>File</th><th>What it holds</th></tr></thead><tbody><tr><td><a href="/tutorial/08-charting-the-island/island.qv"><code>island.qv</code></a></td><td>The main file: <code>ego</code>, <code>$stages</code>, and the <code>use</code> lines that import the others</td></tr><tr><td><a href="/tutorial/08-charting-the-island/art/resources.qv"><code>art/resources.qv</code></a></td><td>The pictures and views, beside their files</td></tr><tr><td><a href="/tutorial/08-charting-the-island/world/island.qv"><code>world/island.qv</code></a></td><td>The crab and the gulls, and the island with the beach and the cove</td></tr><tr><td><a href="/tutorial/08-charting-the-island/world/caves.qv"><code>world/caves.qv</code></a></td><td>The caves, added to the island</td></tr><tr><td><a href="/tutorial/08-charting-the-island/world/chart.qv"><code>world/chart.qv</code></a></td><td>The chart, added to the island, the caves and their rooms</td></tr></tbody></table></div><p><a href="/tutorial/08-charting-the-island/island.qv"><code>island.qv</code></a>:</p>
+<pre class="sh_questive">// Chapter 8 of the tutorial: charting the island. The game of chapter 7, in
+// several files, and a chart of the island that you draw as you explore it.
+// This is the main file, which you give to qvc. It imports the others with
+// use, and each file&#39;s declarations take their place at its first use.
+
+object ego {
+    location = beach;
+    view = ego_view;
+    x = 80;
+    y = 140;
+}
+
+// The pictures and views, in art/resources.qv.
+use art::resources;
+
+// The tide goes round four stages: 0 is low, 1 rising, 2 high and 3
+// falling. This is true everywhere, so it is a global binding. It is
+// declared before the island, which uses it.
+let $stages = 4;
+
+// The island, with the beach and the cove, and then the caves.
+use world::island;
+use world::caves;
+
+// The chart, which adds to the island and its rooms.
+use world::chart;
+</pre>
+<p><a href="/tutorial/08-charting-the-island/art/resources.qv"><code>art/resources.qv</code></a>:</p>
+<pre class="sh_questive">// The pictures and views of Gull Island. Each file is in this directory,
+// beside this file: a resource&#39;s file is found relative to the source file
+// that declares it.
+
+picture beach_picture {
+    file = &quot;beach.agp&quot;;
+}
+
+picture cove_picture {
+    file = &quot;cove.agp&quot;;
+}
+
+picture cave_mouth_picture {
+    file = &quot;cave_mouth.agp&quot;;
+}
+
+picture dark_cave_mouth_picture {
+    file = &quot;dark_cave_mouth.agp&quot;;
+}
+
+picture pool_picture {
+    file = &quot;underground_pool.agp&quot;;
+}
+
+picture dark_pool_picture {
+    file = &quot;dark_underground_pool.agp&quot;;
+}
+
+view ego_view {
+    file = &quot;ego.agv&quot;;
+}
+
+view crab_view {
+    file = &quot;crab.agv&quot;;
+}
+
+view gull_view {
+    file = &quot;gull.agv&quot;;
+}
+</pre>
+<p><a href="/tutorial/08-charting-the-island/world/island.qv"><code>world/island.qv</code></a>:</p>
+<pre class="sh_questive">// Gull Island: its creatures, and the beach and the cove. The tide uses
+// $stages, which is declared in island.qv before this file is imported.
+
+// The crab in the rock pool. It is only shown when it is found.
+unmanaged object crab {
+    view = crab_view;
+}
+
+// Gulls in the sky. They share a view, and start their flapping at
+// different points, so the flock does not flap in unison.
+unmanaged object gull_1 {
+    view = gull_view;
+}
+
+unmanaged object gull_2 {
+    view = gull_view;
+}
+
+unmanaged object gull_3 {
+    view = gull_view;
+}
+
+unmanaged object gull_4 {
+    view = gull_view;
+}
+
+unmanaged object gull_5 {
+    view = gull_view;
+}
+
+unmanaged object gull_6 {
+    view = gull_view;
+}
+
+// Gull Island. Its bindings are kept while you are anywhere on the island.
+area island {
+    var $tide = 0;
+    var $beach_visits = 0;
+    var $found_crab = false;
+
+    // The gulls nesting on the headland.
+    var $gulls = 3;
+
+    // How many times you have been into the caves.
+    var $cave_trips = 0;
+
+    room beach {
+        picture = beach_picture;
+        east = cove;
+
+        on enter {
+            $beach_visits += 1;
+
+            // A few more gulls come back to the headland each time, up to
+            // 20. $returning is only needed here, so it lives in a block of
+            // its own.
+            {
+                let $returning = $beach_visits % 3 + 1;
+                if $gulls &lt; 18 {
+                    $gulls += $returning;
+                }
+            }
+
+            // The more gulls there are, the more you see over the headland.
+            // They are shown before any message, so that they are there as
+            // soon as you arrive.
+            gull_1.show(110, 28);
+            gull_2.show(148, 20);
+            if $gulls &gt;= 6 {
+                gull_3.show(96, 16);
+                gull_4.show(116, 10);
+            }
+            if $gulls &gt;= 12 {
+                gull_5.show(100, 38);
+                gull_6.show(147, 34);
+            }
+
+            if $beach_visits == 1 {
+                print(&quot;You are on a sandy beach on Gull Island. Above you, the old lighthouse stands on its headland.&quot;);
+            } else {
+                print(&quot;You are back on the beach, for visit number $beach_visits. Above you, the lighthouse keeps watch from its headland.&quot;);
+            }
+
+            // At high tide the waves drive the gulls up onto the headland, and
+            // they make twice the noise.
+            var $noise = $gulls;
+            if $tide == 2 {
+                $noise *= 2;
+            }
+            if $noise &lt; 6 {
+                print(&quot;A few gulls wheel over the headland: you count $gulls.&quot;);
+            } else if $noise &lt; 12 {
+                print(&quot;Gulls crowd the ledges of the headland, calling to each other. You count $gulls.&quot;);
+            } else {
+                print(&quot;The headland is white with $gulls gulls, and their cries drown out the sea.&quot;);
+            }
+        }
+    }
+
+    room cove {
+        picture = cove_picture;
+        west = beach;
+        east = cave_mouth;
+
+        // The cliff hides half of the headland from the cove. In the cove,
+        // $gulls means the gulls you can see from here: this binding hides
+        // the island&#39;s $gulls, which its initializer uses and does not
+        // change.
+        let $gulls = $gulls / 2;
+
+        // Worked out afresh each time you come into the cove.
+        var $pool_covered = $tide == 2;
+        let $crab_appears = $tide == 3 &amp;&amp; !$found_crab;
+
+        on enter {
+            // The crab and the gulls are shown first, so that they are there
+            // as soon as you arrive, before any message.
+            if $crab_appears {
+                $found_crab = true;
+                crab.show(104, 128);
+            }
+
+            // The same gulls as on the beach, over the cliff. Here, $gulls is
+            // the cove&#39;s: the ones you can see from the cove.
+            gull_1.show(30, 26);
+            if $gulls &gt;= 3 {
+                gull_2.show(60, 16);
+            }
+            if $gulls &gt;= 6 {
+                gull_3.show(80, 30);
+            }
+
+            if $tide == 0 {
+                print(&quot;The tide is out. The cove is wide and quiet, and the rock pool is full and still.&quot;);
+            } else if $tide == 1 {
+                print(&quot;The tide is coming in. Waves run up the sand towards the rock pool.&quot;);
+            } else if $pool_covered {
+                print(&quot;The tide is high. The sea has covered the rock pool, and laps at the foot of the steps.&quot;);
+            } else {
+                print(&quot;The tide is going out. The rock pool shows again, brimming with fresh water.&quot;);
+            }
+
+            if $crab_appears {
+                print(&quot;Something moves at the edge of the rock pool: a small crab, waving its claws.&quot;);
+            }
+
+            if $gulls &lt; 3 {
+                print(&quot;A gull drifts over the top of the cliff.&quot;);
+            } else if $gulls &lt; 6 {
+                print(&quot;Gulls glide over the top of the cliff, from the headland beyond: you can see $gulls of them from here.&quot;);
+            } else {
+                print(&quot;Gulls stream over the top of the cliff in a noisy cloud: you can see $gulls of them from here.&quot;);
+            }
+
+            $tide = ($tide + 1) % $stages;
+        }
+    }
+}
+</pre>
+<p><a href="/tutorial/08-charting-the-island/world/caves.qv"><code>world/caves.qv</code></a>:</p>
+<pre class="sh_questive">// The caves under the headland. They use the island&#39;s bindings, so this
+// file imports the island first. A use path starts from the directory of
+// the main file, island.qv, so it is world::island here too, not island.
+// The main file has imported the island already, so this use adds nothing.
+use world::island;
+
+// The caves are in the island, so this declares the island again, which
+// reopens it: it is the same island as in world/island.qv, with the same
+// bindings.
+area island {
+    // The caves under the headland, reached from the cove. They are in the
+    // island, so they can use its bindings.
+    area caves {
+        // A new candle for every trip into the caves. It burns down as you
+        // explore them, and the next trip starts with a new one.
+        var $candle = 3;
+
+        // Runs each time you go into the caves from the cove, before the
+        // room&#39;s own on enter.
+        on enter {
+            $cave_trips += 1;
+            if $cave_trips == 1 {
+                print(&quot;You light the candle you brought with you, and step into the dark.&quot;);
+            } else {
+                print(&quot;You light a new candle for trip $cave_trips into the caves, and step into the dark again.&quot;);
+            }
+        }
+
+        // Runs each time you leave the caves, while you are still in the
+        // cave.
+        on exit {
+            if $candle &gt; 0 {
+                print(&quot;You blow out your candle, and step out into the daylight.&quot;);
+            } else {
+                print(&quot;You stumble out into the daylight, blinking.&quot;);
+            }
+        }
+
+        room cave_mouth {
+            west = cove;
+            east = underground_pool;
+
+            // Chooses the picture before the cave mouth is shown: lit by the
+            // candle, or only by the daylight from the cove. Coming in from
+            // the cove, the caves&#39; bindings have just started again, so the
+            // candle is a new one.
+            on draw {
+                if $candle &gt; 0 {
+                    picture = cave_mouth_picture;
+                } else {
+                    picture = dark_cave_mouth_picture;
+                }
+            }
+
+            on enter {
+                if $candle &gt; 0 {
+                    print(&quot;Daylight from the cove falls on the walls of the cave. A passage leads on into the dark.&quot;);
+                } else {
+                    print(&quot;Without your candle, only the daylight from the cove shows you the way out.&quot;);
+                }
+            }
+        }
+
+        room underground_pool {
+            picture = pool_picture;
+            west = cave_mouth;
+
+            // The pool is dark from the start if the candle was already out.
+            on draw {
+                if $candle == 0 {
+                    picture = dark_pool_picture;
+                }
+            }
+
+            on enter {
+                // Whether the candle was still burning when you came in. It
+                // keeps this value even after the candle burns down.
+                let $was_lit = $candle &gt; 0;
+
+                // The candle burns down each time you come to the pool.
+                if $was_lit {
+                    $candle -= 1;
+                }
+
+                if $candle == 0 {
+                    if $was_lit {
+                        // The pool goes dark in front of you.
+                        picture = dark_pool_picture;
+                        print(&quot;Your candle gutters and goes out. In the dark, you hear water lapping.&quot;);
+                    } else {
+                        print(&quot;It is pitch dark. Somewhere in front of you, water laps against the rock.&quot;);
+                    }
+                } else {
+                    // The pool is joined to the sea, and rises with the tide.
+                    if $tide == 2 {
+                        print(&quot;The sea has found a way in: the pool is brimming, and rises and falls with the waves.&quot;);
+                    } else {
+                        print(&quot;A still, black pool fills the cavern. Drops of water fall into it from the roof.&quot;);
+                    }
+                    if $candle == 1 {
+                        print(&quot;Your candle is burning low.&quot;);
+                    }
+                }
+            }
+        }
+    }
+}
+</pre>
+<p><a href="/tutorial/08-charting-the-island/world/chart.qv"><code>world/chart.qv</code></a>:</p>
+<pre class="sh_questive">// The chart of Gull Island that you draw as you explore it. This file adds
+// to the island, its caves and their rooms, which are declared in the other
+// files in world: declaring an area or a room again reopens it. A handler
+// here runs after the one declared before it for the same room or area, so
+// you chart a place after it has been described.
+
+area island {
+    // The places you have charted, and how many.
+    var $charted = 0;
+    var $beach_charted = false;
+    var $cove_charted = false;
+    var $cave_mouth_charted = false;
+    var $pool_charted = false;
+    var $chart_done = false;
+
+    room beach {
+        on enter {
+            if !$beach_charted {
+                $beach_charted = true;
+                $charted += 1;
+                print(&quot;You sketch the beach and the headland on your chart. Places charted: $charted of 4.&quot;);
+            }
+        }
+    }
+
+    room cove {
+        on enter {
+            if !$cove_charted {
+                $cove_charted = true;
+                $charted += 1;
+                print(&quot;You add the cove and its rock pool to your chart. Places charted: $charted of 4.&quot;);
+            }
+        }
+    }
+
+    // The caves are reopened inside the island, where they were first
+    // declared.
+    area caves {
+        // Runs when you leave the caves, after the on exit in
+        // world/caves.qv.
+        on exit {
+            if $charted == 4 &amp;&amp; !$chart_done {
+                $chart_done = true;
+                print(&quot;Back in the daylight, you look over your chart. Gull Island is charted, from the beach to the underground pool.&quot;);
+            }
+        }
+
+        room cave_mouth {
+            on enter {
+                if !$cave_mouth_charted {
+                    $cave_mouth_charted = true;
+                    $charted += 1;
+                    print(&quot;By the light of your candle, you draw the mouth of the cave on your chart. Places charted: $charted of 4.&quot;);
+                }
+            }
+        }
+
+        room underground_pool {
+            on enter {
+                if !$pool_charted {
+                    $pool_charted = true;
+                    $charted += 1;
+                    print(&quot;You mark the underground pool on your chart, deep under the headland. Places charted: $charted of 4.&quot;);
+                }
+            }
+        }
+    }
+}
+</pre>
+<h2 id="whats-new">What&#39;s new</h2>
+<p>Apart from the chart, nothing has changed since chapter 7: the same declarations, in the same order, are now spread over five files. Without <code>use world::chart;</code>, the game compiles to exactly the same files as chapter 7&#39;s.</p>
+<h3 id="importing-files-with-use">Importing files with <code>use</code></h3>
+<p><code>use world::island;</code> imports the file <code>world/island.qv</code>. <code>::</code> separates directories, and the <code>.qv</code> is left out. Each name in a <code>use</code> path follows the rules for names, so the files and directories you import are named with ASCII letters, digits and underscores. <code>use</code> is written at the top level of a file, outside every area and room, and can come anywhere among its declarations.</p>
+<p>A <code>use</code> path always starts from the directory of the main file, the one you give to <code>qvc</code>, wherever the <code>use</code> is written. That is why <code>world/caves.qv</code> imports the island with <code>use world::island;</code>, not <code>use island;</code>.</p>
+<p><code>qvc</code> compiles the main file and the files it imports, and the files they import, and so on. It does not look at any other file: a file in <code>world</code> that nothing imports is not part of the game.</p>
+<h3 id="order-matters">Order matters</h3>
+<p>Each file&#39;s declarations take their place where the file is first imported, as if the file had been written there. The game&#39;s declarations are therefore in this order: <code>ego</code>, the pictures and views, <code>$stages</code>, the island, the caves and the chart. That is chapter 7&#39;s order, with the chart at the end.</p>
+<p>The rules about order are the same as in one file: a binding can only be used after its declaration. The island&#39;s cove uses <code>$stages</code>, so <code>island.qv</code> declares <code>let $stages = 4;</code> before <code>use world::island;</code>. The caves use the island&#39;s bindings, so they come after the island. The chart comes last, so that its handlers run after the ones it adds to, as the next sections explain. Rooms, objects, pictures and views can still be named before their declarations, wherever they are: the cove&#39;s exit names <code>cave_mouth</code>, in another file, and the gulls name <code>gull_view</code>, declared in <code>art/resources.qv</code>.</p>
+<p>A file is imported once. Only the first <code>use</code> of a file places its declarations; any later <code>use</code> of it adds nothing. <code>world/caves.qv</code> starts with <code>use world::island;</code>, because it needs the island, but by then <code>island.qv</code> has already imported the island, so it adds nothing. It still says what <code>world/caves.qv</code> needs, and it would bring the island in first if <code>island.qv</code> imported the caves before the island. Files cannot import each other in a circle: if <code>world/island.qv</code> imported <code>world::caves</code>, <code>qvc</code> would report a circular import.</p>
+<p>An error in an imported file names the file, as in <code>world/island.qv:155:35</code>, relative to the main file&#39;s directory.</p>
+<h3 id="pictures-and-views-beside-their-files">Pictures and views beside their files</h3>
+<p>A picture or view&#39;s <code>file</code> is found relative to the directory of the source file that declares it. <code>art/resources.qv</code> is in <code>art</code>, with the files, so it says <code>file = &quot;beach.agp&quot;;</code>, where chapter 7 said <code>file = &quot;art/beach.agp&quot;;</code>. Wherever <code>art/resources.qv</code> is imported from, its paths stay the same.</p>
+<h3 id="reopening-areas-and-rooms">Reopening areas and rooms</h3>
+<p>Areas, rooms and objects are open: declaring one again does not make a new one, but adds to the one there is. Each declaration is a part of the same area, room or object.</p>
+<p><code>world/caves.qv</code> declares <code>area island</code> again, to add the caves to the island: they are the same island, with the same bindings, so the caves can use <code>$tide</code> and <code>$cave_trips</code>. <code>world/chart.qv</code> reopens the island again, to add the chart&#39;s bindings, and reopens the beach, the cove, the caves and the two cave rooms, to add handlers to them.</p>
+<p>Each part of an area or a room must be where its first declaration is: the beach and the cove are declared directly in the island, so the chart adds to them inside <code>area island</code>, and the cave rooms inside <code>area island { area caves { ... } }</code>. A room or area declared somewhere else is an error, which shows where it was first declared.</p>
+<p>Reopening adds; it does not replace:</p>
+<ul>
+<li><strong>Bindings.</strong> An area&#39;s or a room&#39;s bindings, from all of its parts, are one set. The chart&#39;s <code>$charted</code> is an island binding like <code>$tide</code>, and declaring a binding twice in an area is an error, even in different parts. A binding is visible after its declaration, in the order above, so the caves can use the island&#39;s bindings, but the island&#39;s beach could not use the chart&#39;s <code>$charted</code>.</li>
+<li><strong>Handlers.</strong> Each part can have its own <code>on enter</code>, <code>on exit</code> or <code>on draw</code>, and they all run, in order. The beach&#39;s <code>on enter</code> in <code>world/island.qv</code> runs first and describes the beach, then the one in <code>world/chart.qv</code> charts it. Leaving the caves runs their <code>on exit</code> in <code>world/caves.qv</code>, which blows out the candle, then the chart&#39;s, which looks over the chart. Each handler has its own local bindings. One part still cannot have two handlers for the same event.</li>
+<li><strong>Properties.</strong> A property, like a room&#39;s <code>picture</code> or an exit, can be set in only one part of a room. Setting it in another part is an error, even with the same value.</li>
+</ul>
+<p>Pictures and views are not open: declaring one twice is still an error.</p>
+<h2 id="build-it">Build it</h2>
+<p>From the root of the repository:</p>
+<pre><code class="language-sh">cd docs/tutorial/08-charting-the-island
+qvc island.qv -o island
+</code></pre>
+<p><code>qvc</code> reads the other files through the <code>use</code> lines. <a href="https://github.com/questive-tools/questive/tree/78ea85434f9cee4a4ba3aba82f517a411dbf0089/docs/tutorial/08-charting-the-island/art"><code>art</code></a> holds chapter 7&#39;s pictures and views, with their scripts, and <code>resources.qv</code>.</p>
+<h2 id="play-it">Play it</h2>
+<p>Run the directory in ScummVM:</p>
+<pre><code class="language-sh">scummvm --savepath=island-saves -p island agi-fanmade
+</code></pre>
+<p>after creating the <code>island-saves</code> directory, or copy the interpreter files of an AGI 2 game you own into <code>island</code> and run <code>SIERRA.COM</code>, as <a href="/tutorial/01-hello-world/#play-it">chapter 1</a> describes.</p>
+<h2 id="what-happens">What happens</h2>
+<p>The game is chapter 7&#39;s, and plays as it did. On the beach, after its messages, you sketch the beach on your chart: one of four places. Walk into the cove, and you add it to your chart after the cove is described. Go on into the caves: once the candle is lit and the cave mouth described, you draw the cave mouth, and at the underground pool you mark the pool, the fourth place.</p>
+<p>Each place is charted only the first time you see it. Walk back out of the caves: you blow out your candle, and then, still in the cave, you look over your chart, which is complete. That only happens once. The candle, the tide, the crab and the gulls are as in chapter 7. Press Alt+Z to leave.</p>
+<h2 id="mistakes">Mistakes</h2>
+<p>The island uses <code>$stages</code>, so it must be declared before the island is imported. Move <code>let $stages = 4;</code> in <code>island.qv</code> to after the two <code>use</code> lines that import the island and the caves:</p>
+<pre class="sh_questive">// The island, with the beach and the cove, and then the caves.
+use world::island;
+use world::caves;
+
+let $stages = 4;
+</pre>
+<p><code>qvc</code> reports the error in <code>world/island.qv</code>, where <code>$stages</code> is used, and shows where it is declared, in <code>island.qv</code>:</p>
+<pre><code class="language-text">error: cannot find variable `$stages`
+   --&gt; world/island.qv:155:35
+    |
+155 |             $tide = ($tide + 1) % $stages;
+    |                                   ^^^^^^^
+note: `$stages` is declared later, here
+  --&gt; island.qv:23:5
+   |
+23 | let $stages = 4;
+   |     ^^^^^^^
+  = note: a variable can only be used after its declaration
+</code></pre>
+<p>Declaring a room again in another area, setting a room&#39;s <code>picture</code> in two parts of it, and giving one part of a room two <code>on enter</code> handlers are errors too.</p>
+<h2 id="exercises">Exercises</h2>
+<ol>
+<li>Swap <code>use world::island;</code> and <code>use world::caves;</code> in <code>island.qv</code>. Does the game still compile, and is the order of its declarations the same? Why?</li>
+<li>Move <code>use world::chart;</code> to just after <code>use world::island;</code>. The game still compiles: why? Play it, and look at the order of the messages in the cave mouth, and when you leave the caves. What has changed, and why?</li>
+<li>Add <code>picture = beach_picture;</code> to the beach in <code>world/chart.qv</code>. What does <code>qvc</code> say?</li>
+<li>Give the chart an <code>on enter</code> for the island&#39;s caves that prints how many places are charted so far. When does it run, compared with the caves&#39; own <code>on enter</code>?</li>
+</ol>
+
+<h2 id="install-qvc">Install the compiler</h2>
+<p>You need the <code>qvc</code> compiler. With <a href="https://www.rust-lang.org/tools/install">Rust</a> and Git installed, this installs the version these pages were made from. It does not need a checkout of the Questive repository, and can be run from any directory:</p>
+<pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev 78ea85434f9cee4a4ba3aba82f517a411dbf0089 --locked
+</code></pre>
+<p>The latest release may be too old for these games.</p>
+
+<h2 id="project-files">Project files</h2>
+<p><a href="/tutorial/08-charting-the-island/questive-08-charting-the-island.zip" download>questive-08-charting-the-island.zip</a> has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from <code>questive-08-charting-the-island/docs/tutorial/08-charting-the-island</code>.</p>
+
+<ul class="qv-files">
+<li><a href="/tutorial/08-charting-the-island/art/beach.agp" download>art/beach.agp</a></li>
+<li><a href="/tutorial/08-charting-the-island/art/beach.py" download>art/beach.py</a></li>
+<li><a href="/tutorial/08-charting-the-island/art/cave_mouth.agp" download>art/cave_mouth.agp</a></li>
+<li><a href="/tutorial/08-charting-the-island/art/cave_mouth.py" download>art/cave_mouth.py</a></li>
+<li><a href="/tutorial/08-charting-the-island/art/cove.agp" download>art/cove.agp</a></li>
+<li><a href="/tutorial/08-charting-the-island/art/cove.py" download>art/cove.py</a></li>
+<li><a href="/tutorial/08-charting-the-island/art/crab.agv" download>art/crab.agv</a></li>
+<li><a href="/tutorial/08-charting-the-island/art/crab.py" download>art/crab.py</a></li>
+<li><a href="/tutorial/08-charting-the-island/art/dark_cave_mouth.agp" download>art/dark_cave_mouth.agp</a></li>
+<li><a href="/tutorial/08-charting-the-island/art/dark_underground_pool.agp" download>art/dark_underground_pool.agp</a></li>
+<li><a href="/tutorial/08-charting-the-island/art/ego.agv" download>art/ego.agv</a></li>
+<li><a href="/tutorial/08-charting-the-island/art/ego.py" download>art/ego.py</a></li>
+<li><a href="/tutorial/08-charting-the-island/art/gull.agv" download>art/gull.agv</a></li>
+<li><a href="/tutorial/08-charting-the-island/art/gull.py" download>art/gull.py</a></li>
+<li><a href="/tutorial/08-charting-the-island/art/resources.qv" download>art/resources.qv</a></li>
+<li><a href="/tutorial/08-charting-the-island/art/underground_pool.agp" download>art/underground_pool.agp</a></li>
+<li><a href="/tutorial/08-charting-the-island/art/underground_pool.py" download>art/underground_pool.py</a></li>
+<li><a href="/tutorial/08-charting-the-island/island.qv" download>island.qv</a></li>
+<li><a href="/tutorial/08-charting-the-island/world/caves.qv" download>world/caves.qv</a></li>
+<li><a href="/tutorial/08-charting-the-island/world/chart.qv" download>world/chart.qv</a></li>
+<li><a href="/tutorial/08-charting-the-island/world/island.qv" download>world/island.qv</a></li>
+</ul>
+
+
+
+
+<div class="qv-pager">
+  <span><a rel="prev" href="/tutorial/07-into-the-caves/">&larr; 7. Into the Caves</a></span>
+  <span><a rel="next" href="/tutorial/09-a-light-to-carry/">9. A Light to Carry &rarr;</a></span>
+</div>
+
+
+<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/78ea85434f9cee4a4ba3aba82f517a411dbf0089">development commit 78ea85434f9c</a>, which may be newer than the latest release.</p>
+</article>
+
+    </div>
+    <div class="nx-footer">
+      <p>
+        [
+            <a href="https://www.wdlabs.com">wdlabs.com</a> |
+            <a href="https://alienfile.org">alienfile.org</a> |
+            <a href="https://dbxl.org">dbxl.org</a> |
+            <a href="https://perlwasm.org">perlwasm.org</a> |
+            <a href="https://pl.atypus.org">pl.atypus.org</a> |
+            <a href="https://ticoedit.org">ticoedit.org</a> |
+            <a href="https://turboperl.org">turboperl.org</a> |
+            <a href="https://uperl.github.io">uperl</a>
+        ]
+        Copyright &copy; 2026 Graham Ollis
+      </p>
+    </div>
+  </body>
+</html>

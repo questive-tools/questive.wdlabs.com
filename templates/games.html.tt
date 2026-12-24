@@ -1,0 +1,4 @@
+<h1[% IF heading_id %] id="[% heading_id | html %]"[% END %]>[% heading %]</h1>
+[% content %]
+<p class="qv-links">[ <a href="[% upstream %]">source on GitHub</a> ]</p>
+[% INCLUDE source.html.tt %]

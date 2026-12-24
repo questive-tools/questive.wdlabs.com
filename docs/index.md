@@ -16,8 +16,8 @@ interpreter on vintage PCs.
 ### Example
 
 This is the game from chapter 2 of the
-[tutorial](https://github.com/questive-tools/questive/blob/main/docs/tutorial/README.md),
-[A Room of Your Own](https://github.com/questive-tools/questive/blob/main/docs/tutorial/02-a-room-of-your-own/README.md):
+[tutorial](/tutorial/),
+[A Room of Your Own](/tutorial/02-a-room-of-your-own/):
 a beach with a picture and a message.
 
 <pre class="sh_questive">// Chapter 2 of the tutorial: the first room of the island adventure.
@@ -45,7 +45,10 @@ interpreter, as in the screenshot at the top of this page.
 
 ### Status
 
-Questive is in early development, and there is no release yet. The
+Questive is in early development. There are
+[early releases](https://github.com/questive-tools/questive/releases), but
+the [tutorial](/tutorial/) and [examples](/examples/) may need a newer
+compiler, and [say how to install it](/tutorial/#before-you-start). The
 compiler already builds simple AGI 2 games: rooms with background
 pictures and messages, and a character the player can walk from room to
 room. These run in ScummVM and on Sierra's original DOS interpreter,
