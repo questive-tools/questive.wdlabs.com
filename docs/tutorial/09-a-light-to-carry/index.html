@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>9. A Light to Carry</title>
+    <script type="text/javascript" src="https://shjs.wdlabs.com/sh_main.min.js"></script>
+    <script type="text/javascript" src="https://shjs.wdlabs.com/lang/sh_perl.min.js"></script>
+    <script type="text/javascript" src="/js/sh_questive.js"></script>
+    <link type="text/css" rel="stylesheet" href="https://shjs.wdlabs.com/css/sh_acid.css">
+    <link type="text/css" rel="stylesheet" href="https://hatch.wdlabs.com/css/default.css">
+    <style>
+      html { scroll-padding-top: 70px; }
+      div.nx-content { max-width: 820px; margin: 0 auto; }
+      div.nx-content img { max-width: 100%; height: auto; }
+      div.nx-content pre { overflow-x: auto; }
+      div.nx-nav { text-align: center; margin-bottom: 16px; }
+      div.nx-banner { display: flex; justify-content: center; margin: 0 11.5px; }
+      div.nx-banner figure { margin: 0; min-width: 0; }
+      div.nx-banner figcaption { font-size: 0.8em; text-align: center; color: #666666; }
+      div.qv-table { overflow-x: auto; }
+      div.nx-content code { overflow-wrap: anywhere; }
+      div.nx-content pre code { overflow-wrap: normal; }
+      .qv-games li { margin-bottom: 12px; }
+      .qv-games li div { font-size: 0.9em; }
+      .qv-links { text-align: center; }
+      .qv-source { font-size: 0.8em; text-align: center; }
+      .qv-pager { display: flex; justify-content: space-between; gap: 16px; margin: 16px 0; }
+      .qv-pager span:last-child { text-align: right; }
+      .qv-frames { display: flex; flex-wrap: wrap; gap: 8px; }
+      div.qv-frames img { height: 48px; width: auto; image-rendering: pixelated; }
+      @media (prefers-color-scheme: dark) { div.nx-banner figcaption { color: #aaaaaa; } }
+    </style>
+  </head>
+  <body onload="sh_highlightDocument();">
+    <div class="nx-header-flag-1"></div>
+    <div class="nx-header-flag-2"></div>
+    <div class="nx-header-title"><a href="/">🌻</a> <a href="/tutorial/">Tutorial</a></div>
+    <div class="nx-content">
+      <div class="nx-nav">
+        [ <a href="/">home</a> | <a href="/tutorial/">tutorial</a> | <a href="/examples/">examples</a> | <a href="https://github.com/questive-tools/questive/blob/main/docs/DESIGN.md">design</a> | <a href="https://github.com/questive-tools">source</a> ]
+      </div>
+      
+      
+<article class="qv-game" data-game="/tutorial/09-a-light-to-carry/">
+<h1 id="9-a-light-to-carry">9. A Light to Carry</h1>
+
+
+<div class="qv-pager">
+  <span><a rel="prev" href="/tutorial/08-charting-the-island/">&larr; 8. Charting the Island</a></span>
+  <span></span>
+</div>
+
+
+<p class="qv-links">[ <a href="/tutorial/09-a-light-to-carry/questive-09-a-light-to-carry.zip" download>download project</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/78ea85434f9cee4a4ba3aba82f517a411dbf0089/docs/tutorial/09-a-light-to-carry">source on GitHub</a> ]</p>
+
+<p>Until now, you lit a candle every time you went into the caves, without ever finding one. In this chapter, the candle is a thing in the game: it lies beside the rock pool in the cove, and the caves are only lit if you carry it into them. It burns down as you explore, and when it has burned away, the sea brings another. There is a seashell on the beach too, to pick up and put down again.</p>
+<p>This chapter is about objects you can take and drop: declaring them and where they start, the commands the player types to take, drop and list them, handlers that change what taking does, and scripts that test and move objects.</p>
+<p>Target: AGI 2.</p>
+<h2 id="the-game">The game</h2>
+<p>The game is in six files: chapter 8&#39;s five, with <code>world/things.qv</code> added.</p>
+<div class="qv-table"><table><thead><tr><th>File</th><th>What it holds</th></tr></thead><tbody><tr><td><a href="/tutorial/09-a-light-to-carry/island.qv"><code>island.qv</code></a></td><td>The main file: <code>ego</code>, <code>$stages</code>, and the <code>use</code> lines that import the others</td></tr><tr><td><a href="/tutorial/09-a-light-to-carry/art/resources.qv"><code>art/resources.qv</code></a></td><td>The pictures and views, beside their files, now with the shell&#39;s and the candle&#39;s</td></tr><tr><td><a href="/tutorial/09-a-light-to-carry/world/island.qv"><code>world/island.qv</code></a></td><td>The crab and the gulls, and the island with the beach and the cove</td></tr><tr><td><a href="/tutorial/09-a-light-to-carry/world/things.qv"><code>world/things.qv</code></a></td><td>The seashell and the candle, and the new candle that washes up in the cove</td></tr><tr><td><a href="/tutorial/09-a-light-to-carry/world/caves.qv"><code>world/caves.qv</code></a></td><td>The caves, lit only if you carry the candle into them</td></tr><tr><td><a href="/tutorial/09-a-light-to-carry/world/chart.qv"><code>world/chart.qv</code></a></td><td>The chart, added to the island, the caves and their rooms</td></tr></tbody></table></div><p><a href="/tutorial/09-a-light-to-carry/island.qv"><code>island.qv</code></a>:</p>
+<pre class="sh_questive">// Chapter 9 of the tutorial: a light to carry. The game of chapter 8, with
+// things to take and drop: a seashell on the beach, and the candle that
+// lights the caves, which you now have to find and carry.
+// This is the main file, which you give to qvc. It imports the others with
+// use, and each file&#39;s declarations take their place at its first use.
+
+object ego {
+    location = beach;
+    view = ego_view;
+    x = 80;
+    y = 140;
+}
+
+// The pictures and views, in art/resources.qv.
+use art::resources;
+
+// The tide goes round four stages: 0 is low, 1 rising, 2 high and 3
+// falling. This is true everywhere, so it is a global binding. It is
+// declared before the island, which uses it.
+let $stages = 4;
+
+// The island, with the beach and the cove, the things you can carry, and
+// then the caves, which need the candle.
+use world::island;
+use world::things;
+use world::caves;
+
+// The chart, which adds to the island and its rooms.
+use world::chart;
+</pre>
+<p><a href="/tutorial/09-a-light-to-carry/art/resources.qv"><code>art/resources.qv</code></a>:</p>
+<pre class="sh_questive">// The pictures and views of Gull Island. Each file is in this directory,
+// beside this file: a resource&#39;s file is found relative to the source file
+// that declares it.
+
+picture beach_picture {
+    file = &quot;beach.agp&quot;;
+}
+
+picture cove_picture {
+    file = &quot;cove.agp&quot;;
+}
+
+picture cave_mouth_picture {
+    file = &quot;cave_mouth.agp&quot;;
+}
+
+picture dark_cave_mouth_picture {
+    file = &quot;dark_cave_mouth.agp&quot;;
+}
+
+picture pool_picture {
+    file = &quot;underground_pool.agp&quot;;
+}
+
+picture dark_pool_picture {
+    file = &quot;dark_underground_pool.agp&quot;;
+}
+
+view ego_view {
+    file = &quot;ego.agv&quot;;
+}
+
+view crab_view {
+    file = &quot;crab.agv&quot;;
+}
+
+view gull_view {
+    file = &quot;gull.agv&quot;;
+}
+
+view shell_view {
+    file = &quot;shell.agv&quot;;
+}
+
+view candle_view {
+    file = &quot;candle.agv&quot;;
+}
+</pre>
+<p><a href="/tutorial/09-a-light-to-carry/world/island.qv"><code>world/island.qv</code></a>:</p>
+<pre class="sh_questive">// Gull Island: its creatures, and the beach and the cove. The tide uses
+// $stages, which is declared in island.qv before this file is imported.
+
+// The crab in the rock pool. It is only shown when it is found.
+unmanaged object crab {
+    view = crab_view;
+}
+
+// Gulls in the sky. They share a view, and start their flapping at
+// different points, so the flock does not flap in unison.
+unmanaged object gull_1 {
+    view = gull_view;
+}
+
+unmanaged object gull_2 {
+    view = gull_view;
+}
+
+unmanaged object gull_3 {
+    view = gull_view;
+}
+
+unmanaged object gull_4 {
+    view = gull_view;
+}
+
+unmanaged object gull_5 {
+    view = gull_view;
+}
+
+unmanaged object gull_6 {
+    view = gull_view;
+}
+
+// Gull Island. Its bindings are kept while you are anywhere on the island.
+area island {
+    var $tide = 0;
+    var $beach_visits = 0;
+    var $found_crab = false;
+
+    // The gulls nesting on the headland.
+    var $gulls = 3;
+
+    // How many times you have been into the caves.
+    var $cave_trips = 0;
+
+    room beach {
+        picture = beach_picture;
+        east = cove;
+
+        on enter {
+            $beach_visits += 1;
+
+            // A few more gulls come back to the headland each time, up to
+            // 20. $returning is only needed here, so it lives in a block of
+            // its own.
+            {
+                let $returning = $beach_visits % 3 + 1;
+                if $gulls &lt; 18 {
+                    $gulls += $returning;
+                }
+            }
+
+            // The more gulls there are, the more you see over the headland.
+            // They are shown before any message, so that they are there as
+            // soon as you arrive.
+            gull_1.show(110, 28);
+            gull_2.show(148, 20);
+            if $gulls &gt;= 6 {
+                gull_3.show(96, 16);
+                gull_4.show(116, 10);
+            }
+            if $gulls &gt;= 12 {
+                gull_5.show(100, 38);
+                gull_6.show(147, 34);
+            }
+
+            if $beach_visits == 1 {
+                print(&quot;You are on a sandy beach on Gull Island. Above you, the old lighthouse stands on its headland.&quot;);
+            } else {
+                print(&quot;You are back on the beach, for visit number $beach_visits. Above you, the lighthouse keeps watch from its headland.&quot;);
+            }
+
+            // At high tide the waves drive the gulls up onto the headland, and
+            // they make twice the noise.
+            var $noise = $gulls;
+            if $tide == 2 {
+                $noise *= 2;
+            }
+            if $noise &lt; 6 {
+                print(&quot;A few gulls wheel over the headland: you count $gulls.&quot;);
+            } else if $noise &lt; 12 {
+                print(&quot;Gulls crowd the ledges of the headland, calling to each other. You count $gulls.&quot;);
+            } else {
+                print(&quot;The headland is white with $gulls gulls, and their cries drown out the sea.&quot;);
+            }
+        }
+    }
+
+    room cove {
+        picture = cove_picture;
+        west = beach;
+        east = cave_mouth;
+
+        // The cliff hides half of the headland from the cove. In the cove,
+        // $gulls means the gulls you can see from here: this binding hides
+        // the island&#39;s $gulls, which its initializer uses and does not
+        // change.
+        let $gulls = $gulls / 2;
+
+        // Worked out afresh each time you come into the cove.
+        var $pool_covered = $tide == 2;
+        let $crab_appears = $tide == 3 &amp;&amp; !$found_crab;
+
+        on enter {
+            // The crab and the gulls are shown first, so that they are there
+            // as soon as you arrive, before any message.
+            if $crab_appears {
+                $found_crab = true;
+                crab.show(104, 128);
+            }
+
+            // The same gulls as on the beach, over the cliff. Here, $gulls is
+            // the cove&#39;s: the ones you can see from the cove.
+            gull_1.show(30, 26);
+            if $gulls &gt;= 3 {
+                gull_2.show(60, 16);
+            }
+            if $gulls &gt;= 6 {
+                gull_3.show(80, 30);
+            }
+
+            if $tide == 0 {
+                print(&quot;The tide is out. The cove is wide and quiet, and the rock pool is full and still.&quot;);
+            } else if $tide == 1 {
+                print(&quot;The tide is coming in. Waves run up the sand towards the rock pool.&quot;);
+            } else if $pool_covered {
+                print(&quot;The tide is high. The sea has covered the rock pool, and laps at the foot of the steps.&quot;);
+            } else {
+                print(&quot;The tide is going out. The rock pool shows again, brimming with fresh water.&quot;);
+            }
+
+            if $crab_appears {
+                print(&quot;Something moves at the edge of the rock pool: a small crab, waving its claws.&quot;);
+            }
+
+            if $gulls &lt; 3 {
+                print(&quot;A gull drifts over the top of the cliff.&quot;);
+            } else if $gulls &lt; 6 {
+                print(&quot;Gulls glide over the top of the cliff, from the headland beyond: you can see $gulls of them from here.&quot;);
+            } else {
+                print(&quot;Gulls stream over the top of the cliff in a noisy cloud: you can see $gulls of them from here.&quot;);
+            }
+
+            $tide = ($tide + 1) % $stages;
+        }
+    }
+}
+</pre>
+<p><a href="/tutorial/09-a-light-to-carry/world/things.qv"><code>world/things.qv</code></a>:</p>
+<pre class="sh_questive">// The things you can carry on Gull Island: a seashell on the beach, and a
+// stub of candle in the cove, which lights your way in the caves.
+
+// A seashell, lying on the beach. Its name is what the inventory shows, its
+// words are what you can type for it, and its view, x and y draw it on the
+// sand.
+object shell {
+    name = &quot;a seashell&quot;;
+    words = &quot;shell&quot;, &quot;seashell&quot;;
+    location = beach;
+    view = shell_view;
+    x = 40;
+    y = 150;
+
+    // Taking the shell does what take always does, and then says more.
+    on take {
+        default();
+        print(&quot;You turn the shell over in your hand, and wonder what lived inside it.&quot;);
+    }
+}
+
+// A stub of candle beside the rock pool in the cove. The caves are dark
+// unless you carry it into them.
+object candle {
+    name = &quot;a stub of candle&quot;;
+    words = &quot;candle&quot;, &quot;stub&quot;;
+    location = cove;
+    view = candle_view;
+    x = 128;
+    y = 152;
+}
+
+// The candle burns down in the caves, and when it is gone, the sea brings
+// another.
+area island {
+    // How many more visits to the underground pool the candle will last.
+    var $candle_left = 3;
+
+    room cove {
+        // Runs after the cove&#39;s on enter in world/island.qv. The new candle
+        // is put beside the rock pool again: move_to(cove) alone would keep
+        // the position the last one had, wherever you dropped it.
+        on enter {
+            if candle.is_nowhere() {
+                $candle_left = 3;
+                candle.move_to(cove, 128, 152);
+                print(&quot;A fresh stub of candle has washed up beside the rock pool.&quot;);
+            }
+        }
+    }
+}
+</pre>
+<p><a href="/tutorial/09-a-light-to-carry/world/caves.qv"><code>world/caves.qv</code></a>:</p>
+<pre class="sh_questive">// The caves under the headland. They use the island&#39;s bindings, so this
+// file imports the island first, and the things, for the candle and how
+// long it will last. A use path starts from the directory of the main file,
+// island.qv, so it is world::island here too, not island. The main file has
+// imported both already, so these uses add nothing.
+use world::island;
+use world::things;
+
+// The caves are in the island, so this declares the island again, which
+// reopens it: it is the same island as in world/island.qv, with the same
+// bindings.
+area island {
+    // The caves under the headland, reached from the cove. They are in the
+    // island, so they can use its bindings. Each cave is lit if you carry
+    // the candle when you come into it: ego.has(candle) tests whether you
+    // do. Dropping the candle, or taking it, in a cave changes nothing until
+    // you next come into one; only the candle going out darkens the pool at
+    // once.
+    area caves {
+        // Runs each time you go into the caves from the cove, before the
+        // room&#39;s own on enter.
+        on enter {
+            $cave_trips += 1;
+            if !ego.has(candle) {
+                print(&quot;You step into the dark, with nothing to light your way.&quot;);
+            } else if $cave_trips == 1 {
+                print(&quot;You light your stub of candle, and step into the dark.&quot;);
+            } else {
+                print(&quot;You light your candle for trip $cave_trips into the caves, and step into the dark again.&quot;);
+            }
+        }
+
+        // Runs each time you leave the caves, while you are still in the
+        // cave.
+        on exit {
+            if ego.has(candle) {
+                print(&quot;You blow out your candle, and step out into the daylight.&quot;);
+            } else {
+                print(&quot;You stumble out into the daylight, blinking.&quot;);
+            }
+        }
+
+        room cave_mouth {
+            west = cove;
+            east = underground_pool;
+
+            // Chooses the picture before the cave mouth is shown: lit by the
+            // candle, or only by the daylight from the cove.
+            on draw {
+                if ego.has(candle) {
+                    picture = cave_mouth_picture;
+                } else {
+                    picture = dark_cave_mouth_picture;
+                }
+            }
+
+            on enter {
+                if ego.has(candle) {
+                    print(&quot;Daylight from the cove falls on the walls of the cave. A passage leads on into the dark.&quot;);
+                } else {
+                    print(&quot;Without a light, only the daylight from the cove shows you the way out.&quot;);
+                }
+            }
+        }
+
+        room underground_pool {
+            picture = pool_picture;
+            west = cave_mouth;
+
+            // The pool is dark from the start if you have no candle.
+            on draw {
+                if !ego.has(candle) {
+                    picture = dark_pool_picture;
+                }
+            }
+
+            on enter {
+                // Whether the candle was lighting your way when you came in.
+                let $was_lit = ego.has(candle);
+
+                // The candle burns down each time you come to the pool, and
+                // when it has burned away, it is gone: remove() takes it out
+                // of the game, and out of your inventory.
+                if $was_lit {
+                    $candle_left -= 1;
+                    if $candle_left == 0 {
+                        candle.remove();
+                    }
+                }
+
+                if !ego.has(candle) {
+                    if $was_lit {
+                        // The pool goes dark in front of you.
+                        picture = dark_pool_picture;
+                        print(&quot;Your candle gutters and goes out, and nothing is left of it but a puddle of wax. In the dark, you hear water lapping.&quot;);
+                    } else {
+                        print(&quot;It is pitch dark. Somewhere in front of you, water laps against the rock.&quot;);
+                    }
+                } else {
+                    // The pool is joined to the sea, and rises with the tide.
+                    if $tide == 2 {
+                        print(&quot;The sea has found a way in: the pool is brimming, and rises and falls with the waves.&quot;);
+                    } else {
+                        print(&quot;A still, black pool fills the cavern. Drops of water fall into it from the roof.&quot;);
+                    }
+                    if $candle_left == 1 {
+                        print(&quot;Your candle is burning low.&quot;);
+                    }
+                }
+            }
+        }
+    }
+}
+</pre>
+<p><a href="/tutorial/09-a-light-to-carry/world/chart.qv"><code>world/chart.qv</code></a>:</p>
+<pre class="sh_questive">// The chart of Gull Island that you draw as you explore it. This file adds
+// to the island, its caves and their rooms, which are declared in the other
+// files in world: declaring an area or a room again reopens it. A handler
+// here runs after the one declared before it for the same room or area, so
+// you chart a place after it has been described.
+
+area island {
+    // The places you have charted, and how many.
+    var $charted = 0;
+    var $beach_charted = false;
+    var $cove_charted = false;
+    var $cave_mouth_charted = false;
+    var $pool_charted = false;
+    var $chart_done = false;
+
+    room beach {
+        on enter {
+            if !$beach_charted {
+                $beach_charted = true;
+                $charted += 1;
+                print(&quot;You sketch the beach and the headland on your chart. Places charted: $charted of 4.&quot;);
+            }
+        }
+    }
+
+    room cove {
+        on enter {
+            if !$cove_charted {
+                $cove_charted = true;
+                $charted += 1;
+                print(&quot;You add the cove and its rock pool to your chart. Places charted: $charted of 4.&quot;);
+            }
+        }
+    }
+
+    // The caves are reopened inside the island, where they were first
+    // declared.
+    area caves {
+        // Runs when you leave the caves, after the on exit in
+        // world/caves.qv.
+        on exit {
+            if $charted == 4 &amp;&amp; !$chart_done {
+                $chart_done = true;
+                print(&quot;Back in the daylight, you look over your chart. Gull Island is charted, from the beach to the underground pool.&quot;);
+            }
+        }
+
+        // You can only chart the caves by the light of your candle.
+        room cave_mouth {
+            on enter {
+                if !$cave_mouth_charted &amp;&amp; ego.has(candle) {
+                    $cave_mouth_charted = true;
+                    $charted += 1;
+                    print(&quot;By the light of your candle, you draw the mouth of the cave on your chart. Places charted: $charted of 4.&quot;);
+                }
+            }
+        }
+
+        room underground_pool {
+            on enter {
+                if !$pool_charted &amp;&amp; ego.has(candle) {
+                    $pool_charted = true;
+                    $charted += 1;
+                    print(&quot;You mark the underground pool on your chart, deep under the headland. Places charted: $charted of 4.&quot;);
+                }
+            }
+        }
+    }
+}
+</pre>
+<h2 id="whats-new">What&#39;s new</h2>
+<p>Chapter 8&#39;s crab and gulls are declared <code>unmanaged object</code>: they are decoration, shown by <code>show</code>. The seashell and the candle are <em>managed</em> objects, the kind the game keeps track of: each one is always somewhere, and scripts can test where and move it. Managed is the default, so <code>object shell { ... }</code> declares a managed object. The shell and the candle are also <em>portable</em>: they have a <code>name</code>, so the player can take them, drop them and carry them. A managed object without a <code>name</code> still has a place, is drawn there if it has a view, and can be moved by scripts, but the player cannot take it.</p>
+<h3 id="where-objects-are">Where objects are</h3>
+<p>A managed object is always in one place: in a room, carried by <code>ego</code>, or nowhere, out of the game. Its <code>location</code> says where it starts: a room, or <code>ego</code> for an object you start with. Without a <code>location</code>, it starts nowhere.</p>
+<p>An object with a <code>view</code>, an <code>x</code> and a <code>y</code> is drawn in its room whenever you are there, like <code>ego</code>: the shell lies on the sand beside the boat, and the candle beside the rock pool. <code>x</code> and <code>y</code> are its left edge and its bottom row, as for <code>show</code>. It keeps its position while you are away, and when you save and restore the game.</p>
+<p>An object without a <code>view</code> is in its room all the same, but is not drawn. You can still take it, if it has words.</p>
+<h3 id="taking-and-dropping">Taking and dropping</h3>
+<p>The player types commands on the input line at the bottom of the screen, and presses Enter:</p>
+<ul>
+<li><code>take shell</code>, or <code>get shell</code>, picks up the shell, if it is in the room. Taking an object with a view takes it off the screen.</li>
+<li><code>drop shell</code> puts it down in the room you are in, at <code>ego</code>&#39;s feet.</li>
+<li><code>inventory</code>, or <code>i</code>, lists what you carry. So does the Tab key.</li>
+</ul>
+<p><code>the</code>, <code>a</code> and <code>an</code> are left out wherever they are, so <code>take the shell</code> works too, and case does not matter. An object&#39;s <code>words</code> are the nouns you can type for it, and its <code>name</code> is what the inventory shows. The shell answers to <code>shell</code> and <code>seashell</code>, and the inventory shows <code>a seashell</code>. Only an object with a <code>name</code> can be taken: it is <em>portable</em>. The crab has no <code>name</code> and no <code>words</code>, and it cannot have them, as it is unmanaged.</p>
+<p>Each command answers with a message, from &quot;Taken.&quot; and &quot;Dropped.&quot; to &quot;You don&#39;t see that here.&quot; for an object in another room, and &quot;You already have that.&quot; No two objects can share a word, and a word can&#39;t be one of the commands.</p>
+<h3 id="changing-what-taking-does">Changing what taking does</h3>
+<p>The shell&#39;s <code>on take</code> runs when you take it, in place of what <code>take</code> does by itself. <code>default();</code> does that ordinary part, moving the shell to <code>ego</code> and printing &quot;Taken.&quot;, and the handler then says more. Without <code>default();</code>, the shell would stay where it is: a handler replaces taking, and does only what it says. An object can have an <code>on drop</code> too.</p>
+<p>Like the areas and rooms of chapter 8, an object can be declared again in another file, and each of its declarations can have its own <code>on take</code> and <code>on drop</code>. Taking the object then runs all its <code>on take</code> handlers, in the order they were declared, each with its own local bindings. <code>default();</code> takes the object only once in each command: the first <code>default();</code> that runs does the ordinary part, and any later one, in the same handler or another, does nothing.</p>
+<p>The handler only runs when taking makes sense: if the shell is in another room, or you already have it, the game says so, and the handler does not run.</p>
+<h3 id="testing-and-moving-objects">Testing and moving objects</h3>
+<p>Scripts can ask where an object is, and move it:</p>
+<ul>
+<li><code>ego.has(candle)</code> is true while you carry the candle. The caves use it to choose between their lit pictures and their dark ones, and the chart only charts the caves by its light.</li>
+<li><code>candle.remove();</code> moves the candle nowhere: in the underground pool, when it burns away, it leaves your inventory.</li>
+<li><code>candle.is_nowhere()</code> is true once it has. The cove&#39;s <code>on enter</code>, in <code>world/things.qv</code>, tests it each time you come in.</li>
+<li><code>candle.move_to(cove, 128, 152);</code> puts the candle back in the cove, beside the rock pool, where it is drawn at once. The <code>x</code> and <code>y</code> give its new position. <code>candle.move_to(cove);</code>, without them, would put it where it last was: wherever you dropped the last candle.</li>
+</ul>
+<p><code>OBJECT.is_in(ROOM)</code> tests whether an object is in a room, and <code>OBJECT.move_to(ego);</code> gives it to you. Methods that change where an object is are statements; those that test it are conditions, which can be used anywhere a boolean can.</p>
+<p>The caves test <code>ego.has(candle)</code> as you come into each of them, in their <code>on draw</code> and <code>on enter</code>, so whether a cave is lit is settled when you come in. If you drop the candle in a lit cave, it stays lit until you walk on, and if you take a candle in a dark cave, it stays dark. Only the candle going out at the pool darkens it at once, because the pool&#39;s <code>on enter</code> sets its dark picture then. A cave could only light up or go dark as you take or drop the candle if the candle&#39;s <code>on take</code> and <code>on drop</code> changed the picture, and on AGI a handler for taking or dropping cannot change the picture: it would leave the interpreter too little room to save the game.</p>
+<p>How long the candle lasts is <code>$candle_left</code>, an island binding, so it is kept from one trip into the caves to the next. In chapter 8, every trip had a new candle.</p>
+<h2 id="build-it">Build it</h2>
+<p>From the root of the repository:</p>
+<pre><code class="language-sh">cd docs/tutorial/09-a-light-to-carry
+qvc island.qv -o island
+</code></pre>
+<p><a href="https://github.com/questive-tools/questive/tree/78ea85434f9cee4a4ba3aba82f517a411dbf0089/docs/tutorial/09-a-light-to-carry/art"><code>art</code></a> holds chapter 8&#39;s pictures and views, with their scripts, and the shell&#39;s and the candle&#39;s views, drawn by <a href="/tutorial/09-a-light-to-carry/art/shell.py"><code>art/shell.py</code></a> and <a href="/tutorial/09-a-light-to-carry/art/candle.py"><code>art/candle.py</code></a>.</p>
+<h2 id="play-it">Play it</h2>
+<p>Run the directory in ScummVM:</p>
+<pre><code class="language-sh">scummvm --savepath=island-saves -p island agi-fanmade
+</code></pre>
+<p>after creating the <code>island-saves</code> directory, or copy the interpreter files of an AGI 2 game you own into <code>island</code> and run <code>SIERRA.COM</code>, as <a href="/tutorial/01-hello-world/#play-it">chapter 1</a> describes.</p>
+<h2 id="what-happens">What happens</h2>
+<p>The beach is as in chapter 8, with a seashell on the sand by the boat. Type <code>take shell</code>: &quot;Taken.&quot;, and you wonder what lived inside it. Type <code>i</code>, or press Tab, to see it in your inventory, and <code>drop shell</code> to put it down at your feet.</p>
+<p>Walk into the caves without the candle, and they are dark: you can find your way to the pool, but you see nothing, and chart nothing. Go back to the cove, and <code>take candle</code>. Now the caves are lit, and you can chart them. The candle burns down each time you come to the pool: on the second visit it is burning low, and on the third it goes out and is gone, leaving you in the dark. Find your way back to the cove, and another stub of candle has washed up by the rock pool.</p>
+<p>Saving, restoring and restarting keep everything as in earlier chapters: where each object is, whether you carry it, and where you dropped it. Press Alt+Z to leave.</p>
+<h2 id="mistakes">Mistakes</h2>
+<p>The crab would be fun to pick up. Give it a word in <code>world/island.qv</code>:</p>
+<pre class="sh_questive">unmanaged object crab {
+    view = crab_view;
+    words = &quot;crab&quot;;
+}
+</pre>
+<p><code>qvc</code> reports that an unmanaged object cannot have words, and shows where it was declared unmanaged:</p>
+<pre><code class="language-text">error: unmanaged object `crab` cannot have `words`
+ --&gt; world/island.qv:7:5
+  |
+7 |     words = &quot;crab&quot;;
+  |     ^^^^^
+note: declared unmanaged here
+ --&gt; world/island.qv:5:1
+  |
+5 | unmanaged object crab {
+  | ^^^^^^^^^
+  = note: only managed objects have a location, a name, words and a position; an unmanaged object is decoration that `show` displays
+</code></pre>
+<p>To take the crab, it would have to be a managed object, with a <code>name</code>, <code>words</code>, and a <code>location</code> and position for it to be drawn in a room. Giving an unmanaged object a <code>location</code>, a <code>name</code>, an <code>on take</code> or <code>on drop</code>, or using a method such as <code>move_to</code> on it, are errors too. So are a second <code>on take</code> in one declaration of an object, and <code>default();</code> outside <code>on take</code> and <code>on drop</code>.</p>
+<h2 id="exercises">Exercises</h2>
+<ol>
+<li>Give the shell an <code>on drop</code> that prints a message after <code>default();</code>. What happens if you leave out <code>default();</code>?</li>
+<li>Put the shell in the cove instead, at a position on the sand. What does <code>take shell</code> say on the beach now?</li>
+<li>Make the candle last longer, and have the pool say how many visits it has left.</li>
+<li>Turn the crab into a managed object that starts nowhere, give it a <code>name</code>, <code>words</code>, a <code>view</code>, an <code>x</code> and a <code>y</code>, and move it to the cove with <code>crab.move_to(cove);</code> instead of showing it. Can you take it now?</li>
+</ol>
+
+<h2 id="project-files">Project files</h2>
+<p><a href="/tutorial/09-a-light-to-carry/questive-09-a-light-to-carry.zip" download>questive-09-a-light-to-carry.zip</a> has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from <code>questive-09-a-light-to-carry/docs/tutorial/09-a-light-to-carry</code>.</p>
+
+<ul class="qv-files">
+<li><a href="/tutorial/09-a-light-to-carry/art/beach.agp" download>art/beach.agp</a></li>
+<li><a href="/tutorial/09-a-light-to-carry/art/beach.py" download>art/beach.py</a></li>
+<li><a href="/tutorial/09-a-light-to-carry/art/candle.agv" download>art/candle.agv</a></li>
+<li><a href="/tutorial/09-a-light-to-carry/art/candle.py" download>art/candle.py</a></li>
+<li><a href="/tutorial/09-a-light-to-carry/art/cave_mouth.agp" download>art/cave_mouth.agp</a></li>
+<li><a href="/tutorial/09-a-light-to-carry/art/cave_mouth.py" download>art/cave_mouth.py</a></li>
+<li><a href="/tutorial/09-a-light-to-carry/art/cove.agp" download>art/cove.agp</a></li>
+<li><a href="/tutorial/09-a-light-to-carry/art/cove.py" download>art/cove.py</a></li>
+<li><a href="/tutorial/09-a-light-to-carry/art/crab.agv" download>art/crab.agv</a></li>
+<li><a href="/tutorial/09-a-light-to-carry/art/crab.py" download>art/crab.py</a></li>
+<li><a href="/tutorial/09-a-light-to-carry/art/dark_cave_mouth.agp" download>art/dark_cave_mouth.agp</a></li>
+<li><a href="/tutorial/09-a-light-to-carry/art/dark_underground_pool.agp" download>art/dark_underground_pool.agp</a></li>
+<li><a href="/tutorial/09-a-light-to-carry/art/ego.agv" download>art/ego.agv</a></li>
+<li><a href="/tutorial/09-a-light-to-carry/art/ego.py" download>art/ego.py</a></li>
+<li><a href="/tutorial/09-a-light-to-carry/art/gull.agv" download>art/gull.agv</a></li>
+<li><a href="/tutorial/09-a-light-to-carry/art/gull.py" download>art/gull.py</a></li>
+<li><a href="/tutorial/09-a-light-to-carry/art/resources.qv" download>art/resources.qv</a></li>
+<li><a href="/tutorial/09-a-light-to-carry/art/shell.agv" download>art/shell.agv</a></li>
+<li><a href="/tutorial/09-a-light-to-carry/art/shell.py" download>art/shell.py</a></li>
+<li><a href="/tutorial/09-a-light-to-carry/art/underground_pool.agp" download>art/underground_pool.agp</a></li>
+<li><a href="/tutorial/09-a-light-to-carry/art/underground_pool.py" download>art/underground_pool.py</a></li>
+<li><a href="/tutorial/09-a-light-to-carry/island.qv" download>island.qv</a></li>
+<li><a href="/tutorial/09-a-light-to-carry/world/caves.qv" download>world/caves.qv</a></li>
+<li><a href="/tutorial/09-a-light-to-carry/world/chart.qv" download>world/chart.qv</a></li>
+<li><a href="/tutorial/09-a-light-to-carry/world/island.qv" download>world/island.qv</a></li>
+<li><a href="/tutorial/09-a-light-to-carry/world/things.qv" download>world/things.qv</a></li>
+</ul>
+
+
+
+
+<div class="qv-pager">
+  <span><a rel="prev" href="/tutorial/08-charting-the-island/">&larr; 8. Charting the Island</a></span>
+  <span></span>
+</div>
+
+
+<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/78ea85434f9cee4a4ba3aba82f517a411dbf0089">development commit 78ea85434f9c</a>, which may be newer than the latest release.</p>
+</article>
+
+    </div>
+    <div class="nx-footer">
+      <p>
+        [
+            <a href="https://www.wdlabs.com">wdlabs.com</a> |
+            <a href="https://alienfile.org">alienfile.org</a> |
+            <a href="https://dbxl.org">dbxl.org</a> |
+            <a href="https://perlwasm.org">perlwasm.org</a> |
+            <a href="https://pl.atypus.org">pl.atypus.org</a> |
+            <a href="https://ticoedit.org">ticoedit.org</a> |
+            <a href="https://turboperl.org">turboperl.org</a> |
+            <a href="https://uperl.github.io">uperl</a>
+        ]
+        Copyright &copy; 2026 Graham Ollis
+      </p>
+    </div>
+  </body>
+</html>

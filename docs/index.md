@@ -16,8 +16,8 @@ interpreter on vintage PCs.
 ### Example
 
 This is the game from chapter 2 of the
-[tutorial](https://github.com/questive-tools/questive/blob/main/docs/tutorial/README.md),
-[A Room of Your Own](https://github.com/questive-tools/questive/blob/main/docs/tutorial/02-a-room-of-your-own/README.md):
+[tutorial](/tutorial/),
+[A Room of Your Own](/tutorial/02-a-room-of-your-own/):
 a beach with a picture and a message.
 
 <pre class="sh_questive">// Chapter 2 of the tutorial: the first room of the island adventure.

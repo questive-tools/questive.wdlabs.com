@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The stowaway: a standing pose outside the walk</title>
+    <script type="text/javascript" src="https://shjs.wdlabs.com/sh_main.min.js"></script>
+    <script type="text/javascript" src="https://shjs.wdlabs.com/lang/sh_perl.min.js"></script>
+    <script type="text/javascript" src="/js/sh_questive.js"></script>
+    <link type="text/css" rel="stylesheet" href="https://shjs.wdlabs.com/css/sh_acid.css">
+    <link type="text/css" rel="stylesheet" href="https://hatch.wdlabs.com/css/default.css">
+    <style>
+      html { scroll-padding-top: 70px; }
+      div.nx-content { max-width: 820px; margin: 0 auto; }
+      div.nx-content img { max-width: 100%; height: auto; }
+      div.nx-content pre { overflow-x: auto; }
+      div.nx-nav { text-align: center; margin-bottom: 16px; }
+      div.nx-banner { display: flex; justify-content: center; margin: 0 11.5px; }
+      div.nx-banner figure { margin: 0; min-width: 0; }
+      div.nx-banner figcaption { font-size: 0.8em; text-align: center; color: #666666; }
+      div.qv-table { overflow-x: auto; }
+      div.nx-content code { overflow-wrap: anywhere; }
+      div.nx-content pre code { overflow-wrap: normal; }
+      .qv-games li { margin-bottom: 12px; }
+      .qv-games li div { font-size: 0.9em; }
+      .qv-links { text-align: center; }
+      .qv-source { font-size: 0.8em; text-align: center; }
+      .qv-pager { display: flex; justify-content: space-between; gap: 16px; margin: 16px 0; }
+      .qv-pager span:last-child { text-align: right; }
+      .qv-frames { display: flex; flex-wrap: wrap; gap: 8px; }
+      div.qv-frames img { height: 48px; width: auto; image-rendering: pixelated; }
+      @media (prefers-color-scheme: dark) { div.nx-banner figcaption { color: #aaaaaa; } }
+    </style>
+  </head>
+  <body onload="sh_highlightDocument();">
+    <div class="nx-header-flag-1"></div>
+    <div class="nx-header-flag-2"></div>
+    <div class="nx-header-title"><a href="/">🌻</a> <a href="/examples/">Examples</a></div>
+    <div class="nx-content">
+      <div class="nx-nav">
+        [ <a href="/">home</a> | <a href="/tutorial/">tutorial</a> | <a href="/examples/">examples</a> | <a href="https://github.com/questive-tools/questive/blob/main/docs/DESIGN.md">design</a> | <a href="https://github.com/questive-tools">source</a> ]
+      </div>
+      
+      
+<article class="qv-game" data-game="/examples/the-stowaway/">
+<h1 id="the-stowaway-a-standing-pose-outside-the-walk">The stowaway: a standing pose outside the walk</h1>
+
+
+
+<p class="qv-links">[ <a href="/examples/the-stowaway/questive-the-stowaway.zip" download>download project</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/78ea85434f9cee4a4ba3aba82f517a411dbf0089/docs/examples/the-stowaway">source on GitHub</a> ]</p>
+
+<p>A sailor slips ashore. He walks with a swing of his arms, stands with his hands on his hips, and hides in a barrel. This example shows <code>walk_from</code>, which keeps the pose <code>ego</code> stands in out of its walk.</p>
+<p>It stands on its own, outside <a href="/tutorial/">the tutorial</a>, and assumes you can build and play a game as chapter 1 describes. The sailor and his barrel are drawn as PNG frames, as <a href="/examples/lighthouse-keeper/">the lighthouse keeper</a> explains, and the beach is the keeper&#39;s. F6 is handled as in <a href="/examples/keyboard-shortcuts/">keyboard shortcuts</a>.</p>
+<pre><code class="language-sh">qvc stowaway.qv -o build
+</code></pre>
+<h2 id="the-game">The game</h2>
+<pre class="sh_questive">// The stowaway: a sailor who stands in a pose that is not part of his walk,
+// and hides in a barrel. It uses the lighthouse keeper&#39;s beach.
+
+var $hiding = false;
+
+object ego {
+    location = shore;
+    view = sailor_view;
+    x = 80;
+    y = 140;
+}
+
+picture shore_picture {
+    file = &quot;../lighthouse-keeper/art/beach.agp&quot;;
+}
+
+// Cel 0 of each loop is the sailor standing, hands on hips. He walks with
+// the cels after it: four to the right and left, and two down and up.
+view sailor_view {
+    directory = &quot;art/sailor/&quot;;
+    walk_from = 1;
+}
+
+// One loop of one cel, which is all a barrel needs.
+view barrel_view {
+    directory = &quot;art/barrel/&quot;;
+}
+
+room shore {
+    picture = shore_picture;
+
+    on enter {
+        print(&quot;You have slipped ashore. If anyone comes, press F6 to hide in your barrel, and F6 again to come out.&quot;);
+    }
+
+    // The sailor can change as he walks: a barrel that creeps along the
+    // beach is hardly noticed at all.
+    on key(F6) {
+        if $hiding {
+            ego.set_view(sailor_view);
+        } else {
+            ego.set_view(barrel_view);
+        }
+        $hiding = !$hiding;
+    }
+}
+</pre>
+<h2 id="standing-and-walking">Standing and walking</h2>
+<p>When <code>ego</code> stops, it shows cel 0 of its loop, the standing pose. Normally cel 0 is also a step of the walk: walking goes through every cel of the loop and round to cel 0 again. That suits a character like the keeper, whose standing pose is also the moment his legs pass each other, and needs no extra frame.</p>
+<p>The sailor&#39;s standing pose is not a step. If cel 0 were part of his walk, he would put his hands on his hips for a moment on every round. <code>walk_from = 1;</code> starts the walk at cel 1 instead:</p>
+<div class="qv-table"><table><thead><tr><th></th><th>Standing</th><th>Walking right</th></tr></thead><tbody><tr><td><code>walk_from = 0;</code>, or without it</td><td>cel 0</td><td>1, 2, 3, 4, 0, 1, 2, 3, 4, 0, ...</td></tr><tr><td><code>walk_from = 1;</code></td><td>cel 0</td><td>1, 2, 3, 4, 1, 2, 3, 4, ...</td></tr></tbody></table></div><ul>
+<li>The frames are named as always. The sailor&#39;s <code>00-00.png</code> is him standing, and <code>00-01.png</code> to <code>00-04.png</code> are his steps to the right.</li>
+<li>The loops need not be the same length. The sailor has four steps to the side and two down and up. When he turns between loops of different lengths, he starts the new one at its first step.</li>
+<li>A loop of one cel shows that cel, standing or walking, so a view can have <code>walk_from = 1;</code> before its steps are drawn.</li>
+<li><code>walk_from</code> belongs to the view, so it applies whenever <code>ego</code> has that view, and the barrel does not need it. It says how <code>ego</code> walks: an unmanaged object with the view still cycles through every cel of its loop.</li>
+<li>It works the same for a view with <code>file</code>.</li>
+</ul>
+<h2 id="mistakes">Mistakes</h2>
+<p>The walk starts at cel 0 or cel 1. With <code>walk_from = 2;</code>:</p>
+<pre><code class="language-text">error: `walk_from` must be `0` or `1`
+  --&gt; stowaway.qv:21:17
+   |
+21 |     walk_from = 2;
+   |                 ^
+  = note: it is the first cel `ego` walks with: with `0`, the default, every cel of a loop is part of the walk, and with `1`, cel 0 is only shown standing
+</code></pre>
+
+<h2 id="project-files">Project files</h2>
+<p><a href="/examples/the-stowaway/questive-the-stowaway.zip" download>questive-the-stowaway.zip</a> has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from <code>questive-the-stowaway/docs/examples/the-stowaway</code>.</p>
+
+<p>The game uses files from these, which are in the download too:</p>
+<ul>
+<li><a href="/examples/lighthouse-keeper/">The lighthouse keeper: views drawn as PNG frames</a></li>
+</ul>
+
+<ul class="qv-files">
+<li><a href="/examples/the-stowaway/art/frames.py" download>art/frames.py</a></li>
+<li><a href="/examples/the-stowaway/stowaway.qv" download>stowaway.qv</a></li>
+</ul>
+
+<div class="qv-frames">
+<a href="/examples/the-stowaway/art/barrel/00-00.png" title="art/barrel/00-00.png"><img src="/examples/the-stowaway/art/barrel/00-00.png" alt="art/barrel/00-00.png" /></a>
+<a href="/examples/the-stowaway/art/sailor/00-00.png" title="art/sailor/00-00.png"><img src="/examples/the-stowaway/art/sailor/00-00.png" alt="art/sailor/00-00.png" /></a>
+<a href="/examples/the-stowaway/art/sailor/00-01.png" title="art/sailor/00-01.png"><img src="/examples/the-stowaway/art/sailor/00-01.png" alt="art/sailor/00-01.png" /></a>
+<a href="/examples/the-stowaway/art/sailor/00-02.png" title="art/sailor/00-02.png"><img src="/examples/the-stowaway/art/sailor/00-02.png" alt="art/sailor/00-02.png" /></a>
+<a href="/examples/the-stowaway/art/sailor/00-03.png" title="art/sailor/00-03.png"><img src="/examples/the-stowaway/art/sailor/00-03.png" alt="art/sailor/00-03.png" /></a>
+<a href="/examples/the-stowaway/art/sailor/00-04.png" title="art/sailor/00-04.png"><img src="/examples/the-stowaway/art/sailor/00-04.png" alt="art/sailor/00-04.png" /></a>
+<a href="/examples/the-stowaway/art/sailor/01-00.png" title="art/sailor/01-00.png"><img src="/examples/the-stowaway/art/sailor/01-00.png" alt="art/sailor/01-00.png" /></a>
+<a href="/examples/the-stowaway/art/sailor/01-01.png" title="art/sailor/01-01.png"><img src="/examples/the-stowaway/art/sailor/01-01.png" alt="art/sailor/01-01.png" /></a>
+<a href="/examples/the-stowaway/art/sailor/01-02.png" title="art/sailor/01-02.png"><img src="/examples/the-stowaway/art/sailor/01-02.png" alt="art/sailor/01-02.png" /></a>
+<a href="/examples/the-stowaway/art/sailor/01-03.png" title="art/sailor/01-03.png"><img src="/examples/the-stowaway/art/sailor/01-03.png" alt="art/sailor/01-03.png" /></a>
+<a href="/examples/the-stowaway/art/sailor/01-04.png" title="art/sailor/01-04.png"><img src="/examples/the-stowaway/art/sailor/01-04.png" alt="art/sailor/01-04.png" /></a>
+<a href="/examples/the-stowaway/art/sailor/02-00.png" title="art/sailor/02-00.png"><img src="/examples/the-stowaway/art/sailor/02-00.png" alt="art/sailor/02-00.png" /></a>
+<a href="/examples/the-stowaway/art/sailor/02-01.png" title="art/sailor/02-01.png"><img src="/examples/the-stowaway/art/sailor/02-01.png" alt="art/sailor/02-01.png" /></a>
+<a href="/examples/the-stowaway/art/sailor/02-02.png" title="art/sailor/02-02.png"><img src="/examples/the-stowaway/art/sailor/02-02.png" alt="art/sailor/02-02.png" /></a>
+<a href="/examples/the-stowaway/art/sailor/03-00.png" title="art/sailor/03-00.png"><img src="/examples/the-stowaway/art/sailor/03-00.png" alt="art/sailor/03-00.png" /></a>
+<a href="/examples/the-stowaway/art/sailor/03-01.png" title="art/sailor/03-01.png"><img src="/examples/the-stowaway/art/sailor/03-01.png" alt="art/sailor/03-01.png" /></a>
+<a href="/examples/the-stowaway/art/sailor/03-02.png" title="art/sailor/03-02.png"><img src="/examples/the-stowaway/art/sailor/03-02.png" alt="art/sailor/03-02.png" /></a>
+</div>
+
+
+
+
+
+<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/78ea85434f9cee4a4ba3aba82f517a411dbf0089">development commit 78ea85434f9c</a>, which may be newer than the latest release.</p>
+</article>
+
+    </div>
+    <div class="nx-footer">
+      <p>
+        [
+            <a href="https://www.wdlabs.com">wdlabs.com</a> |
+            <a href="https://alienfile.org">alienfile.org</a> |
+            <a href="https://dbxl.org">dbxl.org</a> |
+            <a href="https://perlwasm.org">perlwasm.org</a> |
+            <a href="https://pl.atypus.org">pl.atypus.org</a> |
+            <a href="https://ticoedit.org">ticoedit.org</a> |
+            <a href="https://turboperl.org">turboperl.org</a> |
+            <a href="https://uperl.github.io">uperl</a>
+        ]
+        Copyright &copy; 2026 Graham Ollis
+      </p>
+    </div>
+  </body>
+</html>

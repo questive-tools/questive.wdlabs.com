@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>3. Meet Ego</title>
+    <script type="text/javascript" src="https://shjs.wdlabs.com/sh_main.min.js"></script>
+    <script type="text/javascript" src="https://shjs.wdlabs.com/lang/sh_perl.min.js"></script>
+    <script type="text/javascript" src="/js/sh_questive.js"></script>
+    <link type="text/css" rel="stylesheet" href="https://shjs.wdlabs.com/css/sh_acid.css">
+    <link type="text/css" rel="stylesheet" href="https://hatch.wdlabs.com/css/default.css">
+    <style>
+      html { scroll-padding-top: 70px; }
+      div.nx-content { max-width: 820px; margin: 0 auto; }
+      div.nx-content img { max-width: 100%; height: auto; }
+      div.nx-content pre { overflow-x: auto; }
+      div.nx-nav { text-align: center; margin-bottom: 16px; }
+      div.nx-banner { display: flex; justify-content: center; margin: 0 11.5px; }
+      div.nx-banner figure { margin: 0; min-width: 0; }
+      div.nx-banner figcaption { font-size: 0.8em; text-align: center; color: #666666; }
+      div.qv-table { overflow-x: auto; }
+      div.nx-content code { overflow-wrap: anywhere; }
+      div.nx-content pre code { overflow-wrap: normal; }
+      .qv-games li { margin-bottom: 12px; }
+      .qv-games li div { font-size: 0.9em; }
+      .qv-links { text-align: center; }
+      .qv-source { font-size: 0.8em; text-align: center; }
+      .qv-pager { display: flex; justify-content: space-between; gap: 16px; margin: 16px 0; }
+      .qv-pager span:last-child { text-align: right; }
+      .qv-frames { display: flex; flex-wrap: wrap; gap: 8px; }
+      div.qv-frames img { height: 48px; width: auto; image-rendering: pixelated; }
+      @media (prefers-color-scheme: dark) { div.nx-banner figcaption { color: #aaaaaa; } }
+    </style>
+  </head>
+  <body onload="sh_highlightDocument();">
+    <div class="nx-header-flag-1"></div>
+    <div class="nx-header-flag-2"></div>
+    <div class="nx-header-title"><a href="/">🌻</a> <a href="/tutorial/">Tutorial</a></div>
+    <div class="nx-content">
+      <div class="nx-nav">
+        [ <a href="/">home</a> | <a href="/tutorial/">tutorial</a> | <a href="/examples/">examples</a> | <a href="https://github.com/questive-tools/questive/blob/main/docs/DESIGN.md">design</a> | <a href="https://github.com/questive-tools">source</a> ]
+      </div>
+      
+      
+<article class="qv-game" data-game="/tutorial/03-meet-ego/">
+<h1 id="3-meet-ego">3. Meet Ego</h1>
+
+
+<div class="qv-pager">
+  <span><a rel="prev" href="/tutorial/02-a-room-of-your-own/">&larr; 2. A Room of Your Own</a></span>
+  <span><a rel="next" href="/tutorial/04-a-world-to-explore/">4. A World to Explore &rarr;</a></span>
+</div>
+
+
+<p class="qv-links">[ <a href="/tutorial/03-meet-ego/questive-03-meet-ego.zip" download>download project</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/78ea85434f9cee4a4ba3aba82f517a411dbf0089/docs/tutorial/03-meet-ego">source on GitHub</a> ]</p>
+
+<p>This chapter puts the player on the beach from <a href="/tutorial/02-a-room-of-your-own/">chapter 2</a>. <code>ego</code> gets a view, the picture of a character, and a starting position, and you walk it around the beach with the arrow keys. The beach picture gains a rock to walk behind, and invisible lines that keep <code>ego</code> on the sand.</p>
+<p>Target: AGI 2.</p>
+<h2 id="the-game">The game</h2>
+<p><a href="/tutorial/03-meet-ego/island.qv"><code>island.qv</code></a>:</p>
+<pre class="sh_questive">// Chapter 3 of the tutorial: ego arrives on the beach.
+
+object ego {
+    location = beach;
+    view = ego_view;
+    x = 80;
+    y = 140;
+}
+
+picture beach_picture {
+    file = &quot;art/beach.agp&quot;;
+}
+
+view ego_view {
+    file = &quot;art/ego.agv&quot;;
+}
+
+room beach {
+    picture = beach_picture;
+
+    on enter {
+        print(&quot;You are on a sandy beach on Gull Island. Above you, the old lighthouse stands on its headland.&quot;);
+    }
+}
+</pre>
+<h2 id="whats-new">What&#39;s new</h2>
+<p>Compared with chapter 2, the game declares a view, gives <code>ego</code> that view and a starting position, and no longer quits on its own.</p>
+<p><code>view ego_view { ... }</code> declares a view, just as <code>picture</code> declares a picture: its only property, <code>file</code>, is the path of the view file, relative to the source file. Views share their names with rooms, objects and pictures, so the view is called <code>ego_view</code> rather than <code>ego</code>.</p>
+<p><code>view = ego_view;</code> shows <code>ego</code> with that view. <code>x = 80;</code> and <code>y = 140;</code> say where <code>ego</code> stands when the game starts. They are the first numbers in the tutorial: whole numbers written in decimal, without a sign or leading zeros. <code>x</code> and <code>y</code> go together, and an <code>ego</code> with a view must have both, so that it never appears somewhere you did not choose.</p>
+<p>What the numbers mean belongs to the target. On AGI, the picture is 160 pixels wide and 168 high, <code>x</code> is the column of <code>ego</code>&#39;s left edge, and <code>y</code> is the row of its feet. So <code>ego</code> starts on the sand between the boat and the rock. <code>qvc</code> checks that <code>ego</code> starts where the interpreter will really draw it: entirely on the screen, and below the horizon at row 36, above which the interpreter does not let <code>ego</code> stand.</p>
+<p>The position applies only when the game starts. <a href="/tutorial/04-a-world-to-explore/">Chapter 4</a> adds a second room and says where <code>ego</code> appears when it walks into one.</p>
+<p><code>quit();</code> is gone. Chapter 2 had to end the game itself, because there was no other way out; now every game can be left with Alt+Z (see <a href="#play-it">Play it</a>), so the beach stays on screen for you to explore.</p>
+<h2 id="the-view">The view</h2>
+<p>An AGI view holds a character&#39;s animation as loops, one for each direction it can face, each a sequence of pictures called cels. A walking character has four loops, in the order the interpreter expects: walking right, left, down (towards you) and up (away from you). The interpreter picks the loop from the direction <code>ego</code> walks, and shows its cels one after another as it goes.</p>
+<p><a href="/tutorial/03-meet-ego/art/ego.agv"><code>art/ego.agv</code></a> is the visitor in a blue jumper. Like the beach, it was written for this tutorial without an editor: <a href="/tutorial/03-meet-ego/art/ego.py"><code>art/ego.py</code></a> draws each cel as rows of letters, one per pixel, and encodes them as an AGI view. Regenerate it, and see every cel, with Python 3:</p>
+<pre><code class="language-sh">python3 art/ego.py --preview ego.png
+</code></pre>
+<p>Views are usually drawn with an editor such as <a href="https://github.com/AGKorson/WinAGI-GDS">WinAGI</a> or <a href="https://github.com/Deledrius/agistudio">Qt AGI Studio</a> and exported as a raw view resource, which WinAGI calls an <code>.agv</code> file and AGI Studio <code>VIEW.NNN</code>. As with pictures, <code>qvc</code> checks the file and packages it unchanged.</p>
+<p>Cel 0 of each loop is <code>ego</code> standing, with its legs together. The interpreter animates the loop while <code>ego</code> walks, and when it stops, the game shows cel 0, so it stands rather than walking on the spot. The AGI view format gives cel 0 no special meaning: treating it as the standing pose is a convention of <code>qvc</code>, so a view for <code>ego</code> should draw it standing in cel 0 of each loop. Here that is also a step of the walk, as its legs pass each other. If the standing pose should not be part of the walk, the view can say so with <code>walk_from = 1;</code>, as <a href="/examples/the-stowaway/">the stowaway</a> does.</p>
+<p>Walking left is walking right seen in a mirror, so the left loop stores no cels of its own: it shares the right loop&#39;s cels, marked as mirrored. The interpreter turns a mirrored cel around in place, in the bytes it occupies, each time <code>ego</code> changes between the two loops. A turned-around cel can need more bytes than the original, so a mirrored cel must leave room for that. <code>ego.py</code> works out how much, and <code>qvc</code> checks it, rejecting a view that does not leave enough. AGI editors that support mirroring do this for you.</p>
+<h2 id="priority-and-control-lines">Priority and control lines</h2>
+<p>As chapter 2 mentioned, an AGI picture has a second, invisible layer, the priority screen. This chapter&#39;s <a href="/tutorial/03-meet-ego/art/beach.py"><code>art/beach.py</code></a> draws it:</p>
+<pre><code class="language-sh">python3 art/beach.py --preview beach.png --priority priority.png
+</code></pre>
+<p>The priority screen decides what <code>ego</code> appears in front of. The interpreter gives <code>ego</code> a priority from how far down the screen its feet are: the lower it stands, the nearer it is, and the higher its priority. It draws <code>ego</code> over the picture only where the picture&#39;s priority is no higher. The rock has the priority of the row it stands on, so when <code>ego</code> walks behind it, with its feet further up the beach than the rock&#39;s foot, the rock hides it; in front of it, <code>ego</code> is drawn over the rock.</p>
+<p>Priority values 0 to 3 are not priorities but control lines, which the player never sees. A line of priority 0 blocks movement: <code>ego</code> cannot step onto it. This picture draws one along the shoreline, so that <code>ego</code> cannot walk into the sea or up the headland, and a box around the foot of the rock and around the boat, so that <code>ego</code> walks around them rather than through them.</p>
+<p>None of this needs any Questive code: the interpreter moves <code>ego</code>, animates it, keeps it behind the rock and stops it at the lines by itself.</p>
+<h2 id="build-it">Build it</h2>
+<p>From the root of the repository:</p>
+<pre><code class="language-sh">cd docs/tutorial/03-meet-ego
+qvc island.qv -o island
+</code></pre>
+<p>The picture and the view are both in <code>VOL.0</code>, after the logics, and <code>VIEWDIR</code> has an entry for the view.</p>
+<h2 id="play-it">Play it</h2>
+<p>Run the directory in ScummVM:</p>
+<pre><code class="language-sh">scummvm -p island agi-fanmade
+</code></pre>
+<p>or copy the interpreter files of an AGI 2 game you own into <code>island</code> and run <code>SIERRA.COM</code>, as <a href="/tutorial/01-hello-world/#play-it">chapter 1</a> describes.</p>
+<h2 id="what-happens">What happens</h2>
+<p>The beach appears with <code>ego</code> standing on the sand, and the message window over it. Press Enter to close it.</p>
+<p>Press an arrow key, and <code>ego</code> walks that way, facing the way it goes, until you press the same key again, press another arrow key, or it reaches something it cannot cross: the shoreline, the boat, the foot of the rock or the edge of the screen. When it stops, it stands still, still facing the same way. Walk up the beach and then along behind the rock, and only <code>ego</code>&#39;s head shows over it. Walk along in front of it, lower down the screen, and <code>ego</code> is drawn over the rock.</p>
+<p>Press Alt+Z to leave. The interpreter asks first: Enter quits, and Esc takes you back to the beach.</p>
+<h2 id="mistakes">Mistakes</h2>
+<p><code>qvc</code> checks the starting position against the view. Put <code>ego</code> up in the sky, with <code>y = 30;</code>:</p>
+<pre><code class="language-text">error: `y` is out of range for AGI
+ --&gt; island.qv:7:9
+  |
+7 |     y = 30;
+  |         ^^ must be from 37 to 167
+  = note: on AGI, `y` is the row of `ego`&#39;s bottom edge, and the screen is 168 pixels high
+  = note: `ego` is first drawn with cel 0 of loop 0 of its view, which is 7 by 16 pixels
+  = note: the interpreter moves `ego` below the horizon, which is at row 36 when a room starts
+</code></pre>
+<p>The valid range also depends on the view, because <code>ego</code>&#39;s whole first cel must fit on the screen: a wider cel needs a smaller <code>x</code>, and a cel more than 38 pixels high needs a <code>y</code> larger than 37.</p>
+<p>The starting position is not checked against the control lines. If <code>ego</code> starts on a block line, the interpreter moves it to a nearby place where it can stand.</p>
+<p>Leaving out <code>y</code> altogether, writing <code>y = -140;</code> or <code>y = 0140;</code>, or giving <code>ego</code> a view without <code>x</code> and <code>y</code>, are errors too.</p>
+<h2 id="exercises">Exercises</h2>
+<ol>
+<li>Start <code>ego</code> on the other side of the rock. Which <code>x</code> values put it there without touching the rock&#39;s box?</li>
+<li>Change the colour of <code>ego</code>&#39;s jumper in <code>art/ego.py</code>, regenerate the view and rebuild the game.</li>
+<li>In <code>art/beach.py</code>, remove the block line around the boat. What happens when <code>ego</code> walks into the boat?</li>
+<li>Make <code>ego</code> wider by adding a column to its cels. How does the largest valid <code>x</code> change?</li>
+</ol>
+
+<h2 id="project-files">Project files</h2>
+<p><a href="/tutorial/03-meet-ego/questive-03-meet-ego.zip" download>questive-03-meet-ego.zip</a> has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from <code>questive-03-meet-ego/docs/tutorial/03-meet-ego</code>.</p>
+
+<ul class="qv-files">
+<li><a href="/tutorial/03-meet-ego/art/beach.agp" download>art/beach.agp</a></li>
+<li><a href="/tutorial/03-meet-ego/art/beach.py" download>art/beach.py</a></li>
+<li><a href="/tutorial/03-meet-ego/art/ego.agv" download>art/ego.agv</a></li>
+<li><a href="/tutorial/03-meet-ego/art/ego.py" download>art/ego.py</a></li>
+<li><a href="/tutorial/03-meet-ego/island.qv" download>island.qv</a></li>
+</ul>
+
+
+
+
+<div class="qv-pager">
+  <span><a rel="prev" href="/tutorial/02-a-room-of-your-own/">&larr; 2. A Room of Your Own</a></span>
+  <span><a rel="next" href="/tutorial/04-a-world-to-explore/">4. A World to Explore &rarr;</a></span>
+</div>
+
+
+<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/78ea85434f9cee4a4ba3aba82f517a411dbf0089">development commit 78ea85434f9c</a>, which may be newer than the latest release.</p>
+</article>
+
+    </div>
+    <div class="nx-footer">
+      <p>
+        [
+            <a href="https://www.wdlabs.com">wdlabs.com</a> |
+            <a href="https://alienfile.org">alienfile.org</a> |
+            <a href="https://dbxl.org">dbxl.org</a> |
+            <a href="https://perlwasm.org">perlwasm.org</a> |
+            <a href="https://pl.atypus.org">pl.atypus.org</a> |
+            <a href="https://ticoedit.org">ticoedit.org</a> |
+            <a href="https://turboperl.org">turboperl.org</a> |
+            <a href="https://uperl.github.io">uperl</a>
+        ]
+        Copyright &copy; 2026 Graham Ollis
+      </p>
+    </div>
+  </body>
+</html>

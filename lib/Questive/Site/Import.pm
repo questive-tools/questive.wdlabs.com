@@ -1,0 +1,604 @@
+package Questive::Site::Import {
+
+  # ABSTRACT: Generate the tutorial and example pages from questive-tools/questive
+
+  use strict;
+  use warnings;
+  use 5.036;
+  use File::Find ();
+  use JSON::MaybeXS ();
+  use Markdown::Perl;
+  use Mojo::DOM58;
+  use Path::Tiny qw( path );
+  use Template;
+
+  use constant GITHUB   => 'https://github.com/questive-tools/questive';
+  use constant RAW      => 'https://raw.githubusercontent.com/questive-tools/questive';
+  use constant SECTIONS => qw( tutorial examples );
+  use constant OUTPUT   => ( SECTIONS, 'import.json' );
+
+  # root: this website's checkout
+  # repo: a git checkout (or bare clone) of questive-tools/questive
+  # ref:  the tag, branch or commit to import
+  # qvc:  optional compiler, used to build every downloadable project
+  sub new ($class, %args)
+  {
+    my $self = bless {
+      root => path($args{root} // '.')->absolute,
+      repo => path($args{repo})->absolute,
+      qvc  => $args{qvc},
+    }, $class;
+    $self->{docs} = $self->{root}->child('docs');
+    $self->_resolve_ref($args{ref} // 'HEAD');
+    $self;
+  }
+
+  sub commit ($self) { $self->{commit} }
+  sub tag    ($self) { $self->{tag}    }
+
+  # Generate, validate, and only then replace the published pages.
+  sub import_site ($self)
+  {
+    my $stage = $self->_generate;
+    $self->_publish($stage);
+  }
+
+  # Generate and validate, and return the paths which differ from the
+  # published pages.
+  sub compare ($self)
+  {
+    my $stage = $self->_generate;
+    my %new = _files($stage, OUTPUT);
+    my %old = _files($self->{docs}, OUTPUT);
+    my %all = (%new, %old);
+    grep {
+      !$new{$_} || !$old{$_} || $new{$_}->slurp_raw ne $old{$_}->slurp_raw
+    } sort keys %all;
+  }
+
+  # Check every local link, image and anchor in the HTML files under $dir.
+  # Returns a list of problems.  $fallback is searched for files which are
+  # not in $dir, such as the parts of the site which are not generated.
+  sub check_links ($class, $dir, $fallback=undef)
+  {
+    my %files = _files($dir, '.');
+    my(%ids, @problems);
+
+    my $find = sub ($url_path) {
+      foreach my $base (grep { defined } $dir, $fallback)
+      {
+        my $file = path($base)->child($url_path eq '' ? '.' : $url_path);
+        $file = $file->child('index.html') if -d $file;
+        return $file if -f $file;
+      }
+      return undef;
+    };
+
+    my $ids = sub ($file) {
+      $ids{$file} //= do {
+        my %found;
+        Mojo::DOM58->new($file->slurp_utf8)->find('[id]')->each(sub ($e, $) {
+          push @problems, "$file: duplicate id $e->{id}" if $found{$e->{id}}++;
+        });
+        \%found;
+      };
+    };
+
+    foreach my $name (grep { /\.html$/ } sort keys %files)
+    {
+      my $file = $files{$name};
+      $ids->($file);
+      my $dom = Mojo::DOM58->new($file->slurp_utf8);
+      foreach my $e ($dom->find('[href], [src]')->each)
+      {
+        my $url = $e->attr('href') // $e->attr('src');
+        next if $url =~ m{^(?:[a-z][a-z0-9+.-]*:|//)}i;
+        my($path, $fragment) = $url =~ /^([^#?]*)(?:\?[^#]*)?(?:#(.*))?$/;
+        my $target = $file;
+        if($path ne '')
+        {
+          my $full = $path =~ m{^/} ? $path : path("/$name")->parent->stringify . "/$path";
+          my $clean = _clean(_unescape($full));
+          $target = defined $clean ? $find->($clean) : undef;
+          if(!$target)
+          {
+            push @problems, "$name: broken link $url";
+            next;
+          }
+        }
+        if(defined $fragment && $fragment ne '' && !$ids->($target)->{_unescape($fragment)})
+        {
+          push @problems, "$name: no such anchor $url";
+        }
+      }
+    }
+
+    @problems;
+  }
+
+  sub _resolve_ref ($self, $ref)
+  {
+    foreach my $try ($ref, "origin/$ref")
+    {
+      my $commit = eval { $self->_git('rev-parse', '--verify', '--quiet', '--end-of-options', $try . '^{commit}') };
+      next unless $commit;
+      $self->{commit} = $commit;
+      $self->{tag} = $ref if eval { $self->_git('rev-parse', '--verify', '--quiet', "refs/tags/$ref") };
+      return;
+    }
+    die "no such ref $ref in $self->{repo}\n";
+  }
+
+  sub _git ($self, @args)
+  {
+    # zip timestamps are in local time, so fix the zone
+    local $ENV{TZ} = 'UTC';
+    open my $fh, '-|', 'git', '-C', "$self->{repo}", @args or die "unable to run git: $!\n";
+    my $out = do { local $/; <$fh> } // '';
+    close $fh or die "git $args[0] failed\n";
+    chomp $out;
+    $out;
+  }
+
+  # What git calls the imported version: used in URLs and shown to readers.
+  sub _version ($self) { $self->{tag} // $self->{commit} }
+
+  sub _generate ($self)
+  {
+    my $work = $self->{work} = Path::Tiny->tempdir('.import-XXXXXXXX', DIR => "$self->{root}");
+    my $src  = $self->{src}   = $work->child('src');
+    my $out  = $self->{out}   = $work->child('docs');
+    $_->mkpath for $src, $out;
+
+    my $tar = $work->child('src.tar');
+    $self->_git('archive', '--format=tar', '-o', "$tar", $self->{commit});
+    system('tar', '-xf', "$tar", '-C', "$src") == 0 or die "unable to extract $tar\n";
+
+    $self->_discover;
+    $self->_copy_files;
+    $self->_write_game($_) for $self->_games;
+    $self->_write_tutorial_index;
+    $self->_write_examples_index;
+    $self->_write_manifest;
+    $self->_validate;
+
+    $out;
+  }
+
+  sub _games ($self) { map { $self->{games}->{$_}->@* } SECTIONS }
+
+  sub _discover ($self)
+  {
+    foreach my $section (SECTIONS)
+    {
+      my $dir = $self->{src}->child('docs', $section);
+      my @games;
+      foreach my $child (-d $dir ? sort $dir->children : ())
+      {
+        next unless -d $child;
+        my $name = $child->basename;
+        die "docs/$section/$name has no README.md\n" unless -f $child->child('README.md');
+        my $dom = $self->_render("docs/$section/$name/README.md");
+        my $h1 = $dom->at('h1') // die "docs/$section/$name/README.md has no title\n";
+        my %game = (
+          section => $section,
+          name    => $name,
+          path    => "$section/$name",
+          url     => "/$section/$name/",
+          title   => $h1->all_text,
+          heading => $h1->content,
+          id      => $h1->{id},
+          files   => [ sort keys { _files($child, '.') }->%* ],
+        );
+        $h1->remove;
+        $game{dom} = $dom;
+        die "docs/$game{path} has no Questive source\n" unless grep { /\.qv$/ } $game{files}->@*;
+        push @games, \%game;
+      }
+      die "no games in docs/$section at @{[ $self->_version ]}\n" unless @games;
+      $self->{games}->{$section} = \@games;
+    }
+
+    # The upstream index decides the order of the chapters.
+    my $index = $self->{tutorial_index} = $self->_render('docs/tutorial/README.md');
+    my %chapter = map { $_->{url} => $_ } $self->{games}->{tutorial}->@*;
+    my(@order, %seen);
+    foreach my $a ($index->find('a[href]')->each)
+    {
+      my $game = $chapter{$a->{href}} or next;
+      push @order, $game unless $seen{$a->{href}}++;
+    }
+    if(my @missing = grep { !$seen{$_} } sort keys %chapter)
+    {
+      die "chapters missing from docs/tutorial/README.md: @missing\n";
+    }
+    $self->{games}->{tutorial} = \@order;
+    foreach my $i (0..$#order)
+    {
+      $order[$i]->{prev} = $order[$i-1] if $i > 0;
+      $order[$i]->{next} = $order[$i+1] if $i < $#order;
+    }
+
+    $self->{games}->{examples} = [
+      sort { fc $a->{title} cmp fc $b->{title} || $a->{name} cmp $b->{name} }
+      $self->{games}->{examples}->@*
+    ];
+
+    $self->_find_shared;
+  }
+
+  # Games use each other's art and scripts by relative path.  Any game whose
+  # directory is named by another's source or scripts goes in its download.
+  sub _find_shared ($self)
+  {
+    my %game = map { $_->{name} => $_ } $self->_games;
+    my %direct;
+    foreach my $game (values %game)
+    {
+      my $text = join "\n", map { $self->_source($game, $_) } grep { /\.(?:qv|py)$/ } $game->{files}->@*;
+      $direct{$game->{name}} = [
+        grep { $_ ne $game->{name} && $text =~ /(?<![\w-])\Q$_\E(?![\w-])/ } sort keys %game
+      ];
+    }
+    foreach my $game (values %game)
+    {
+      my %seen = ($game->{name} => 1);
+      my @todo = $direct{$game->{name}}->@*;
+      while(defined(my $name = shift @todo))
+      {
+        push @todo, $direct{$name}->@* unless $seen{$name}++;
+      }
+      delete $seen{$game->{name}};
+      $game->{shared} = [ grep { $seen{$_->{name}} } $self->_games ];
+      $self->_check_resources($game);
+    }
+  }
+
+  # Every resource a game declares must be in its download.
+  sub _check_resources ($self, $game)
+  {
+    my @dirs = map { "docs/$_->{path}/" } $game, $game->{shared}->@*;
+    foreach my $file (grep { /\.qv$/ } $game->{files}->@*)
+    {
+      my $source = $self->_source($game, $file) =~ s{^\s*//.*$}{}mgr;
+      while($source =~ /\b(?:file|directory)\s*=\s*"([^"]*)"/g)
+      {
+        my $resource = $1;
+        my $path = _clean(path("docs/$game->{path}/$file")->parent->stringify . "/$resource");
+        die "docs/$game->{path}/$file: missing resource $resource\n"
+          unless defined $path
+          &&     -e $self->{src}->child($path)
+          &&     grep { index("$path/", $_) == 0 } @dirs;
+      }
+    }
+  }
+
+  sub _source ($self, $game, $file)
+  {
+    $self->{src}->child('docs', $game->{path}, $file)->slurp_utf8;
+  }
+
+  # Render a Markdown file from the source tree, with anchors like GitHub's
+  # and links which work on the website.
+  sub _render ($self, $file)
+  {
+    my $html = Markdown::Perl->new( mode => 'github' )->convert($self->{src}->child($file)->slurp_utf8);
+    my $dom = Mojo::DOM58->new($html);
+
+    my %count;
+    foreach my $h ($dom->find('h1, h2, h3, h4, h5, h6')->each)
+    {
+      my $id = lc $h->all_text;
+      $id =~ s/^\s+|\s+$//g;
+      $id =~ s/[^\w\- ]//g;
+      $id =~ s/ /-/g;
+      my $n = $count{$id}++;
+      $h->attr(id => $n ? "$id-$n" : $id);
+    }
+
+    $_->attr(href => $self->_rewrite($file, $_->attr('href'))) for $dom->find('a[href]')->each;
+    $_->attr(src  => $self->_rewrite($file, $_->attr('src'), 1)) for $dom->find('img[src]')->each;
+    $_->wrap('<div class="qv-table"></div>') for $dom->find('table')->each;
+
+    # Upstream labels Questive source as text, like compiler output.
+    foreach my $code ($dom->find('pre > code')->each)
+    {
+      my $text = $code->all_text;
+      next unless ($code->attr('class') // '') eq 'language-text';
+      next if $text =~ /^\s*-->/m || $text !~ /[;{}]\s*$/m;
+      $code->parent->replace('<pre class="sh_questive">' . _escape($text) . '</pre>');
+    }
+
+    $dom;
+  }
+
+  sub _rewrite ($self, $file, $url, $image=0)
+  {
+    return $url if $url =~ m{^(?:[a-z][a-z0-9+.-]*:|//|#)}i;
+    my($link, $fragment) = $url =~ /^([^#]*)(#.*)?$/;
+    $fragment //= '';
+    my $path = _clean(path($file)->parent->stringify . '/' . _unescape($link));
+    my $target = defined $path ? $self->{src}->child($path) : undef;
+    die "$file: broken link $url\n" unless defined $target && -e $target;
+
+    if($path =~ m{^docs/((?:tutorial|examples)(?:/.*)?)$})
+    {
+      my $local = $1 =~ s{(?:^|/)README\.md$}{}r;
+      # sections and games have pages; other directories do not
+      return "/$local/$fragment" if $local =~ m{^[^/]+(?:/[^/]+)?$} && -d $self->{src}->child('docs', $local);
+      return "/$local$fragment" if -f $target;
+    }
+
+    return join('/', RAW, $self->_version, $path) if $image;
+    join('/', GITHUB, (-d $target ? 'tree' : 'blob'), $self->_version, $path) . $fragment;
+  }
+
+  # The site has the same layout as the source tree, except that each
+  # README.md is an index.html.
+  sub _copy_files ($self)
+  {
+    foreach my $section (SECTIONS)
+    {
+      my %files = _files($self->{src}->child('docs', $section), '.');
+      foreach my $name (sort keys %files)
+      {
+        next if $name =~ m{(?:^|/)README\.md$};
+        my $dest = $self->{out}->child($section, $name);
+        $dest->parent->mkpath;
+        $files{$name}->copy($dest);
+      }
+    }
+  }
+
+  sub _write_game ($self, $game)
+  {
+    my $dir = $self->{out}->child($game->{path});
+    $dir->mkpath;
+
+    my $prefix = "questive-$game->{name}";
+    $game->{download} = "$prefix.zip";
+    my $zip = $dir->child($game->{download});
+    die "docs/$game->{path} already has $game->{download}\n" if -e $zip;
+    # Stored rather than deflated, so that the bytes do not depend on zlib.
+    $self->_git(
+      'archive', '--format=zip', '-0', "--prefix=$prefix/", '-o', "$zip", $self->{commit}, '--',
+      (grep { -f $self->{src}->child($_) } 'LICENSE', 'docs/tutorial/qv.toml'),
+      map { "docs/$_->{path}" } $game, $game->{shared}->@*,
+    );
+
+    my %shown = map { $_->all_text => 1 } $game->{dom}->find('pre.sh_questive')->each;
+    my @unshown = map { { name => $_, text => _escape($self->_source($game, $_)) } }
+                  grep { /\.qv$/ && !$shown{$self->_source($game, $_)} } $game->{files}->@*;
+
+    my @files = grep { $_ ne 'README.md' } $game->{files}->@*;
+    $self->_page("$game->{path}/index.html", 'game.html.tt', {
+      title    => _escape($game->{title}),
+      heading    => $game->{heading},
+      heading_id => $game->{id},
+      game     => $game,
+      content  => $game->{dom}->to_string,
+      upstream => join('/', GITHUB, 'tree', $self->_version, 'docs', $game->{path}),
+      unshown  => \@unshown,
+      files    => [ grep { !/\.png$/i } @files ],
+      frames   => [ grep {  /\.png$/i } @files ],
+    });
+  }
+
+  sub _write_tutorial_index ($self)
+  {
+    my $dom = $self->{tutorial_index};
+    my $h1 = $dom->at('h1') // die "docs/tutorial/README.md has no title\n";
+    my $first = $self->{games}->{tutorial}->[0]->{url};
+
+    # The chapter table becomes a list, which also fits on a phone.
+    my $table = $dom->find('div.qv-table')->first(sub { $_->at(qq{a[href="$first"]}) })
+      // die "docs/tutorial/README.md has no chapter table\n";
+    my @heads = map { $_->all_text } $table->find('th')->each;
+    my %cells;
+    foreach my $row ($table->find('tbody tr')->each)
+    {
+      my @cells = $row->find('td')->each;
+      my $a = $cells[0] && $cells[0]->at('a[href]') or next;
+      $cells{$a->{href}} = join '. ', map { _escape($heads[$_]) . ': ' . $cells[$_]->content } 1..$#cells;
+    }
+    my $n = 0;
+    my $list = join '', map {
+      $n++;
+      my $title = _escape($_->{title} =~ s/^$n\.\s+//r);
+      my $about = $cells{$_->{url}} // die "docs/tutorial/README.md has no table row for $_->{name}\n";
+      qq{<li><a href="$_->{url}">$title</a><div>$about</div></li>\n};
+    } $self->{games}->{tutorial}->@*;
+    $table->replace(qq{<ol class="qv-games">\n$list</ol>\n});
+
+    my %vars = ( title => _escape($h1->all_text), heading => $h1->content, heading_id => $h1->{id} );
+    $h1->remove;
+    $self->_page('tutorial/index.html', 'games.html.tt', {
+      %vars,
+      content  => $dom->to_string,
+      upstream => join('/', GITHUB, 'tree', $self->_version, 'docs/tutorial'),
+    });
+  }
+
+  sub _write_examples_index ($self)
+  {
+    my $list = join '', map {
+      my $title = _escape($_->{title});
+      my $p = $_->{dom}->at('p');
+      my $about = $p ? '<div>' . _escape($p->all_text) . '</div>' : '';
+      qq{<li><a href="$_->{url}">$title</a>$about</li>\n};
+    } $self->{games}->{examples}->@*;
+    $self->_page('examples/index.html', 'games.html.tt', {
+      title    => 'Questive examples',
+      heading  => 'Questive examples',
+      content  => qq{<p>Small, complete games which each show one thing. They stand on their own, but assume that you can build and play a game as the <a href="/tutorial/">tutorial</a> describes.</p>\n<ul class="qv-games">\n$list</ul>\n},
+      upstream => join('/', GITHUB, 'tree', $self->_version, 'docs/examples'),
+    });
+  }
+
+  sub _write_manifest ($self)
+  {
+    my %manifest = (
+      repository => GITHUB,
+      commit     => $self->{commit},
+      tag        => $self->{tag},
+      map {
+        $_ => [
+          map {
+            {
+              title    => $_->{title},
+              url      => $_->{url},
+              download => $_->{url} . $_->{download},
+              files    => [ grep { $_ ne 'README.md' } $_->{files}->@* ],
+              shared   => [ map { $_->{url} } $_->{shared}->@* ],
+            }
+          } $self->{games}->{$_}->@*
+        ]
+      } SECTIONS,
+    );
+    $self->{out}->child('import.json')->spew_raw(
+      JSON::MaybeXS->new( utf8 => 1, canonical => 1, pretty => 1 )->encode(\%manifest)
+    );
+  }
+
+  sub _page ($self, $name, $template, $vars)
+  {
+    $self->{tt} //= Template->new(
+      WRAPPER      => 'wrapper.html.tt',
+      INCLUDE_PATH => [ $self->{root}->child('templates')->stringify ],
+      ENCODING     => 'utf8',
+    );
+    # Use the home page's footer links rather than fetching the list again,
+    # so that importing needs no network and is reproducible.
+    $self->{site_links} //= [
+      map { { href => $_->{href}, name => $_->all_text } }
+      Mojo::DOM58->new($self->{docs}->child('index.html')->slurp_utf8)->find('div.nx-footer a[href]')->each
+    ];
+    my($section) = $name =~ m{^([^/]+)/};
+    my $html = '';
+    $self->{tt}->process($template, {
+      shjs       => 'https://shjs.wdlabs.com',
+      hatch      => 'https://hatch.wdlabs.com',
+      site       => { links => $self->{site_links} },
+      page       => $name,
+      # the site's header has room for one short line
+      h1         => qq{<a href="/$section/">\u$section</a>},
+      source     => { tag => $self->{tag}, commit => $self->{commit}, url => join('/', GITHUB, 'tree', $self->_version) },
+      %$vars,
+    }, \$html) || die $self->{tt}->error, "\n";
+    my $file = $self->{out}->child($name);
+    die "$name would overwrite an upstream file\n" if -e $file;
+    $file->parent->mkpath;
+    $file->spew_utf8($html);
+  }
+
+  sub _validate ($self)
+  {
+    my @problems = __PACKAGE__->check_links($self->{out}, $self->{docs});
+    push @problems, $self->_check_builds if defined $self->{qvc};
+    die join("\n", 'validation failed:', @problems), "\n" if @problems;
+  }
+
+  # Unpack each download on its own and compile the game in it.
+  sub _check_builds ($self)
+  {
+    my @problems;
+    foreach my $game ($self->_games)
+    {
+      my $dir = $self->{work}->child('build', $game->{path});
+      $dir->mkpath;
+      my $zip = $self->{out}->child($game->{path}, $game->{download});
+      if(system('unzip', '-q', "$zip", '-d', "$dir") != 0)
+      {
+        push @problems, "$game->{path}: unable to unpack $game->{download}";
+        next;
+      }
+      my $project = $dir->child("questive-$game->{name}", 'docs', $game->{path});
+      # As in upstream's CI, the games are the sources at the top level.
+      foreach my $main (grep { m{^[^/]+\.qv$} } $game->{files}->@*)
+      {
+        push @problems, "$game->{path}: $main does not compile"
+          if system($self->{qvc}, $project->child($main)->stringify, '-o', $dir->child('out', $main)->stringify) != 0;
+      }
+    }
+    @problems;
+  }
+
+  sub _publish ($self, $stage)
+  {
+    my $docs = $self->{docs};
+    if(!-f $docs->child('import.json') && (my @found = grep { -e $docs->child($_) } SECTIONS))
+    {
+      die "docs/$found[0] was not generated by this script, not replacing it\n";
+    }
+
+    my $old = $self->{work}->child('old');
+    $old->mkpath;
+    my @undo;
+    my $ok = eval {
+      foreach my $name (OUTPUT)
+      {
+        my($live, $new, $saved) = map { $_->child($name)->stringify } $docs, $stage, $old;
+        if(-e $live)
+        {
+          rename $live, $saved or die "unable to move $live: $!\n";
+          push @undo, [ $saved, $live ];
+        }
+        rename $new, $live or die "unable to move $new: $!\n";
+        push @undo, [ $live, $new ];
+      }
+      1;
+    };
+    return if $ok;
+    my $error = $@;
+    foreach my $move (reverse @undo)
+    {
+      rename $move->[0], $move->[1] or warn "unable to restore $move->[1]: $!\n";
+    }
+    die $error;
+  }
+
+  # name => path for each file under the given names in $dir
+  sub _files ($dir, @names)
+  {
+    my %files;
+    foreach my $top (map { path($dir)->child($_) } @names)
+    {
+      next unless -e $top;
+      File::Find::find({ no_chdir => 1, wanted => sub {
+        my $file = path($_);
+        $files{$file->relative($dir)->stringify} = $file if -f $file;
+      }}, "$top");
+    }
+    %files;
+  }
+
+  # Resolve . and .. in a path, or undef if it leaves the root.
+  sub _clean ($path)
+  {
+    my @parts;
+    foreach my $part (split m{/}, $path)
+    {
+      next if $part eq '' || $part eq '.';
+      if($part eq '..')
+      {
+        return undef unless @parts;
+        pop @parts;
+        next;
+      }
+      push @parts, $part;
+    }
+    join '/', @parts;
+  }
+
+  # An escaped slash is not a directory separator, so leave it alone.
+  sub _unescape ($url) { $url =~ s/%(?!2F)([0-9A-Fa-f]{2})/chr hex $1/iegr }
+
+  sub _escape ($text)
+  {
+    my %escape = ( '&' => '&amp;', '<' => '&lt;', '>' => '&gt;', '"' => '&quot;' );
+    $text =~ s/([&<>"])/$escape{$1}/gr;
+  }
+
+}
+
+1;

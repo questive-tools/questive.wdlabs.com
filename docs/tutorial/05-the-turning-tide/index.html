@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>5. The Turning Tide</title>
+    <script type="text/javascript" src="https://shjs.wdlabs.com/sh_main.min.js"></script>
+    <script type="text/javascript" src="https://shjs.wdlabs.com/lang/sh_perl.min.js"></script>
+    <script type="text/javascript" src="/js/sh_questive.js"></script>
+    <link type="text/css" rel="stylesheet" href="https://shjs.wdlabs.com/css/sh_acid.css">
+    <link type="text/css" rel="stylesheet" href="https://hatch.wdlabs.com/css/default.css">
+    <style>
+      html { scroll-padding-top: 70px; }
+      div.nx-content { max-width: 820px; margin: 0 auto; }
+      div.nx-content img { max-width: 100%; height: auto; }
+      div.nx-content pre { overflow-x: auto; }
+      div.nx-nav { text-align: center; margin-bottom: 16px; }
+      div.nx-banner { display: flex; justify-content: center; margin: 0 11.5px; }
+      div.nx-banner figure { margin: 0; min-width: 0; }
+      div.nx-banner figcaption { font-size: 0.8em; text-align: center; color: #666666; }
+      div.qv-table { overflow-x: auto; }
+      div.nx-content code { overflow-wrap: anywhere; }
+      div.nx-content pre code { overflow-wrap: normal; }
+      .qv-games li { margin-bottom: 12px; }
+      .qv-games li div { font-size: 0.9em; }
+      .qv-links { text-align: center; }
+      .qv-source { font-size: 0.8em; text-align: center; }
+      .qv-pager { display: flex; justify-content: space-between; gap: 16px; margin: 16px 0; }
+      .qv-pager span:last-child { text-align: right; }
+      .qv-frames { display: flex; flex-wrap: wrap; gap: 8px; }
+      div.qv-frames img { height: 48px; width: auto; image-rendering: pixelated; }
+      @media (prefers-color-scheme: dark) { div.nx-banner figcaption { color: #aaaaaa; } }
+    </style>
+  </head>
+  <body onload="sh_highlightDocument();">
+    <div class="nx-header-flag-1"></div>
+    <div class="nx-header-flag-2"></div>
+    <div class="nx-header-title"><a href="/">🌻</a> <a href="/tutorial/">Tutorial</a></div>
+    <div class="nx-content">
+      <div class="nx-nav">
+        [ <a href="/">home</a> | <a href="/tutorial/">tutorial</a> | <a href="/examples/">examples</a> | <a href="https://github.com/questive-tools/questive/blob/main/docs/DESIGN.md">design</a> | <a href="https://github.com/questive-tools">source</a> ]
+      </div>
+      
+      
+<article class="qv-game" data-game="/tutorial/05-the-turning-tide/">
+<h1 id="5-the-turning-tide">5. The Turning Tide</h1>
+
+
+<div class="qv-pager">
+  <span><a rel="prev" href="/tutorial/04-a-world-to-explore/">&larr; 4. A World to Explore</a></span>
+  <span><a rel="next" href="/tutorial/06-out-of-sight/">6. Out of Sight &rarr;</a></span>
+</div>
+
+
+<p class="qv-links">[ <a href="/tutorial/05-the-turning-tide/questive-05-the-turning-tide.zip" download>download project</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/78ea85434f9cee4a4ba3aba82f517a411dbf0089/docs/tutorial/05-the-turning-tide">source on GitHub</a> ]</p>
+
+<p>Until now, the island has been the same every time you came back. In this chapter it starts to remember. The game keeps track of the tide, which turns each time you come down to the cove, and of how often you have been on the beach, and each room describes what it finds. When the tide has turned far enough, a crab appears at the rock pool, the first thing on the island besides <code>ego</code> that moves.</p>
+<p>Target: AGI 2.</p>
+<h2 id="the-game">The game</h2>
+<p><a href="/tutorial/05-the-turning-tide/island.qv"><code>island.qv</code></a>:</p>
+<pre class="sh_questive">// Chapter 5 of the tutorial: the island remembers. The tide turns each
+// time you come back to the cove.
+
+object ego {
+    location = beach;
+    view = ego_view;
+    x = 80;
+    y = 140;
+}
+
+picture beach_picture {
+    file = &quot;art/beach.agp&quot;;
+}
+
+picture cove_picture {
+    file = &quot;art/cove.agp&quot;;
+}
+
+view ego_view {
+    file = &quot;art/ego.agv&quot;;
+}
+
+view crab_view {
+    file = &quot;art/crab.agv&quot;;
+}
+
+// The crab in the rock pool. It is only shown when it is found.
+unmanaged object crab {
+    view = crab_view;
+}
+
+// The tide goes round four stages: 0 is low, 1 rising, 2 high and 3
+// falling.
+let $stages = 4;
+var $tide = 0;
+var $beach_visits = 0;
+var $found_crab = false;
+
+room beach {
+    picture = beach_picture;
+    east = cove;
+
+    on enter {
+        $beach_visits += 1;
+        if $beach_visits == 1 {
+            print(&quot;You are on a sandy beach on Gull Island. Above you, the old lighthouse stands on its headland.&quot;);
+        } else {
+            print(&quot;You are back on the beach, for visit number $beach_visits. Above you, the lighthouse keeps watch from its headland.&quot;);
+        }
+    }
+}
+
+room cove {
+    picture = cove_picture;
+    west = beach;
+
+    // Worked out afresh each time you come into the cove.
+    var $pool_covered = $tide == 2;
+    let $crab_appears = $tide == 3 &amp;&amp; !$found_crab;
+
+    on enter {
+        // The crab is shown first, so that it is there as soon as you
+        // arrive, before any message.
+        if $crab_appears {
+            $found_crab = true;
+            crab.show(104, 128);
+        }
+
+        if $tide == 0 {
+            print(&quot;The tide is out. The cove is wide and quiet, and the rock pool is full and still.&quot;);
+        } else if $tide == 1 {
+            print(&quot;The tide is coming in. Waves run up the sand towards the rock pool.&quot;);
+        } else if $pool_covered {
+            print(&quot;The tide is high. The sea has covered the rock pool, and laps at the foot of the steps.&quot;);
+        } else {
+            print(&quot;The tide is going out. The rock pool shows again, brimming with fresh water.&quot;);
+        }
+
+        if $crab_appears {
+            print(&quot;Something moves at the edge of the rock pool: a small crab, waving its claws.&quot;);
+        }
+
+        $tide = ($tide + 1) % $stages;
+    }
+}
+</pre>
+<h2 id="whats-new">What&#39;s new</h2>
+<p>Compared with chapter 4, the game declares bindings, which hold values, and its <code>on enter</code> handlers change them, test them and show them in messages. It also declares a second object, the crab.</p>
+<h3 id="bindings">Bindings</h3>
+<p>A binding is a name for a value. Its name starts with <code>$</code>, and it is declared with <code>var</code> or <code>let</code> and a starting value, its initializer:</p>
+<ul>
+<li><code>var $tide = 0;</code> declares a variable: the game can assign it new values. The tide starts at 0, low tide.</li>
+<li><code>let $stages = 4;</code> declares a binding that can never be assigned. Use <code>let</code> for a value that does not change, so that the name says what the number means.</li>
+</ul>
+<p>Every binding has a type, which comes from its initializer: <code>$tide</code> and <code>$beach_visits</code> are integers, and <code>$found_crab</code> is a boolean, which is <code>true</code> or <code>false</code>. A binding of one type cannot be given a value of the other.</p>
+<p>On AGI, integers are whole numbers from 0 to 255. There are no negative numbers. Some values are known when the game is compiled: numbers like <code>300</code>, <code>let</code> bindings whose initializers are known, and arithmetic on known values, like <code>$stages + 300</code>. These must be in that range, or <code>qvc</code> reports an error. A <code>var</code> binding is never known in advance, because the game may change it, so arithmetic on it is worked out while the game runs, and wraps around instead: one more than 255 is 0, and one less than 0 is 255. So <code>let $a = 255; var $b = $a + 1;</code> is an error, but <code>var $a = 255; var $b = $a + 1;</code> is fine, and <code>$b</code> starts at 0. <a href="https://github.com/questive-tools/questive/blob/78ea85434f9cee4a4ba3aba82f517a411dbf0089/docs/DESIGN.md">The design</a> has the exact rules.</p>
+<h3 id="where-bindings-live">Where bindings live</h3>
+<p><code>$stages</code>, <code>$tide</code>, <code>$beach_visits</code> and <code>$found_crab</code> are declared outside any room, so they are global: every room can use them, and they keep their values for the whole game, from room to room. They get their starting values when the game starts.</p>
+<p><code>$pool_covered</code> is declared inside the cove, so it is a room binding: only the cove can use it, and it is set up afresh, from its initializer, every time <code>ego</code> comes into the cove, just before <code>on enter</code> runs. Its initializer, <code>$tide == 2</code>, is a comparison, so it is a boolean: <code>true</code> when the tide is high. <code>$crab_appears</code> is a room binding too, <code>true</code> on the visit that finds the crab.</p>
+<p>A binding can only be used after its declaration, and an initializer can only use bindings declared before it. A <code>let</code> can start from a <code>var</code>, as in <code>let $start = $tide;</code>: it takes the value <code>$tide</code> has at that moment, and keeps it when <code>$tide</code> changes later.</p>
+<h3 id="changing-values">Changing values</h3>
+<p><code>$tide = ($tide + 1) % $stages;</code> assigns <code>$tide</code> a new value. <code>+</code> adds, and <code>%</code> gives the remainder after dividing, so the tide goes 0, 1, 2, 3 and back to 0. The other arithmetic operators are <code>-</code>, <code>*</code> and <code>/</code>, which divides and rounds down. Parentheses group as in arithmetic, and <code>*</code>, <code>/</code> and <code>%</code> come before <code>+</code> and <code>-</code>.</p>
+<p><code>$beach_visits += 1;</code> is short for <code>$beach_visits = $beach_visits + 1;</code>. There are <code>-=</code>, <code>*=</code>, <code>/=</code> and <code>%=</code> too.</p>
+<p>Because integers wrap around, so does the count of beach visits: after visit 255 comes visit 0, so on your 256th visit the beach says it is visit number 0, and on visit 257 the count is 1 again, so the beach greets you as if for the first time. That is a lot of walking, so this game does not mind, but a counter that must not wrap can stop instead, with <code>if $beach_visits &lt; 255 { $beach_visits += 1; }</code>.</p>
+<p>Dividing by zero is an error. When the compiler can see it, as in <code>$tide / 0</code>, <code>qvc</code> reports it. Otherwise the game checks while it runs, and if the divisor is ever 0, it shows <code>Questive runtime error: division by zero.</code> and quits.</p>
+<h3 id="showing-values-in-messages">Showing values in messages</h3>
+<p>A message can show the value of a binding: write its name, with its <code>$</code>, in the string. When you come back to the beach, <code>&quot;You are back on the beach, for visit number $beach_visits. ...&quot;</code> shows the count as it is then: <code>for visit number 2.</code> the first time, and <code>3</code> the time after. The name is looked up as it would be in an expression at that point in the game, so a binding must be declared before the message that shows it, and the message shows its value when it is printed, not when the game starts.</p>
+<p>An integer is shown as a number, and a boolean as <code>true</code> or <code>false</code>. That makes messages handy for checking what the game remembers while you write it:</p>
+<pre class="sh_questive">print(&quot;tide: $tide, crab found: $found_crab&quot;);
+</pre>
+<p>shows <code>tide: 0, crab found: false</code> at the start of the game.</p>
+<p>The name is every letter, digit and <code>_</code> after the <code>$</code>. When the text right after a binding&#39;s value starts with one of those, put the name in braces: <code>&quot;${tide}x&quot;</code> shows the tide followed by <code>x</code>, where <code>&quot;$tidex&quot;</code> would look for a binding called <code>$tidex</code>.</p>
+<p>So <code>$</code> in a string always starts a name, and a <code>$</code> with no name after it, as in <code>&quot;$2&quot;</code>, is an error. To show a dollar sign, write <code>\$</code>, as in <code>&quot;boat trips \$2&quot;</code>, which shows <code>boat trips $2</code>. To show a backslash, write <code>\\</code>. A backslash before any other character is an error.</p>
+<h3 id="making-decisions">Making decisions</h3>
+<p><code>if</code> runs a block only when its condition is true. <code>else</code> gives a block to run when it is not, and <code>else if</code> tests another condition, so in the cove exactly one of the four descriptions is shown.</p>
+<p>Conditions compare integers with <code>==</code> (equal), <code>!=</code> (not equal), <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code> and <code>&gt;=</code>, and combine booleans with <code>&amp;&amp;</code> (and), <code>||</code> (or) and <code>!</code> (not). <code>$tide == 3 &amp;&amp; !$found_crab</code>, the initializer of <code>$crab_appears</code>, is true when the tide is going out and the crab has not been found yet. <code>&amp;&amp;</code> and <code>||</code> look at their right side only when they need to: if the tide is not going out, <code>!$found_crab</code> is not tested.</p>
+<p>A boolean binding can be a condition on its own, as in <code>else if $pool_covered</code>.</p>
+<h3 id="objects">Objects</h3>
+<p><code>ego</code> is not the only object. <code>crab</code> is declared with <code>unmanaged object</code>, with a view, <code>crab_view</code>, whose file holds the crab&#39;s drawings. <code>unmanaged</code> makes it decoration: something the game shows, but which is not part of the world the player can pick up or carry. Unlike <code>ego</code>, it has no <code>location</code>, <code>x</code> or <code>y</code>: it is nowhere until the game shows it. Objects without <code>unmanaged</code> are managed: the game keeps track of where they are, which a later chapter uses.</p>
+<p><code>crab.show(104, 128);</code> shows the crab in the room, with its left edge at column 104 and its bottom edge at row 128, on the sand at the edge of the rock pool. <code>show</code> is a method: it is called on the object named before the dot. The position must be known when the game is compiled, like <code>$stages</code>, and the whole crab must be on the screen there, or <code>qvc</code> reports an error.</p>
+<p>Once shown, the crab waves its claws on its own, over and over, and stays until you leave the room. It does not move from its place, and <code>ego</code> walks past it without bumping into it. <code>on enter</code> shows the crab before printing anything, so that it is there as soon as you arrive: each <code>print</code> waits for you to close its window before the game goes on. While a message is shown, the whole game waits, so the crab may stand still until you close the window, and then carries on waving. Its message comes later, after the tide&#39;s, so the cove tests <code>$crab_appears</code> twice. That is why it is a binding: <code>on enter</code> sets <code>$found_crab</code>, so testing <code>$tide == 3 &amp;&amp; !$found_crab</code> the second time would give a different answer. The crab is only there on that one visit: on later visits, <code>$found_crab</code> is true, and the cove is empty.</p>
+<h2 id="saving-restoring-and-restarting">Saving, restoring and restarting</h2>
+<p>Now that the game has something to remember, it is worth saving. Every game compiled for AGI has the keys of Sierra&#39;s own games, with no code needed:</p>
+<ul>
+<li><strong>F5</strong> saves the game. The interpreter asks where to save it and for a description.</li>
+<li><strong>F7</strong> restores a saved game. Everything is as it was when you saved: the room, where <code>ego</code> stood, every binding, global and room alike, and the crab, if it was there. Restoring does not start the room again, so its <code>on enter</code> does not run.</li>
+<li><strong>F9</strong> restarts the game, after asking first. Every global binding gets its starting value again, and you are back on the beach. Your saved games are kept.</li>
+</ul>
+<p>With Sierra&#39;s original interpreter, give each game its own save directory when F5 asks for one. Questive games do not yet have names of their own for their save files, so they all use <code>SG.1</code>, <code>SG.2</code> and so on, and a game could find, and try to restore, another game&#39;s saves, including another chapter&#39;s (see <a href="https://github.com/questive-tools/questive/issues/39">#39</a>). ScummVM, started as in <a href="#play-it">Play it</a>, calls the saves <code>agi-fanmade.001</code> and so on whatever the game, so give each game its own directory there too, by creating one and naming it with <code>--savepath</code>, as in <code>scummvm --savepath=island-saves -p island agi-fanmade</code>.</p>
+<h2 id="build-it">Build it</h2>
+<p>From the root of the repository:</p>
+<pre><code class="language-sh">cd docs/tutorial/05-the-turning-tide
+qvc island.qv -o island
+</code></pre>
+<p><a href="https://github.com/questive-tools/questive/tree/78ea85434f9cee4a4ba3aba82f517a411dbf0089/docs/tutorial/05-the-turning-tide/art"><code>art</code></a> holds chapter 4&#39;s pictures and view, with their scripts, unchanged, and the crab&#39;s view, <code>crab.agv</code>, which <a href="/tutorial/05-the-turning-tide/art/crab.py"><code>crab.py</code></a> generates. Run <code>python3 art/crab.py --preview crab.png</code> to see its poses.</p>
+<h2 id="play-it">Play it</h2>
+<p>Run the directory in ScummVM:</p>
+<pre><code class="language-sh">scummvm -p island agi-fanmade
+</code></pre>
+<p>or copy the interpreter files of an AGI 2 game you own into <code>island</code> and run <code>SIERRA.COM</code>, as <a href="/tutorial/01-hello-world/#play-it">chapter 1</a> describes.</p>
+<h2 id="what-happens">What happens</h2>
+<p>The beach appears as in chapter 4, with its message. Walk <code>ego</code> right, off the edge, into the cove: the tide is out. Walk back to the beach, and its message has changed, because you have been there before: it is visit number 2. Each time you come back, the number goes up.</p>
+<p>Each time you go back to the cove, the tide has moved on: coming in, then high, with the rock pool covered, then going out. When it is going out for the first time, you find the crab, waving its claws at the edge of the rock pool. Walk <code>ego</code> past it. Then the tide is out again, and round it goes, but the crab only appears once: <code>$found_crab</code> remembers.</p>
+<p>Press F5 on the beach and save the game. Visit the cove, come back, and press F7 to restore it: the next visit to the cove shows the tide you saved, not the one after. Press F9 and Enter to restart, and the beach greets you as on your first visit.</p>
+<p>Press Alt+Z to leave.</p>
+<h2 id="mistakes">Mistakes</h2>
+<p>Only a <code>var</code> binding can be assigned. Declare the tide with <code>let</code> instead, as <code>let $tide = 0;</code>:</p>
+<pre><code class="language-text">error: cannot assign to `$tide`
+  --&gt; island.qv:83:9
+   |
+83 |         $tide = ($tide + 1) % $stages;
+   |         ^^^^^
+note: it is declared with `let`, so it is immutable
+  --&gt; island.qv:35:1
+   |
+35 | let $tide = 0;
+   | ^^^
+  = note: declare it with `var` to be able to assign to it
+</code></pre>
+<p>Using a binding that has not been declared, declaring the same name twice, or giving a binding a value of the other type, like <code>$found_crab = 1;</code>, are errors too.</p>
+<p>A <code>$</code> in a message must start the name of a binding. Add a sign to the beach&#39;s first message, as <code>... stands on its headland. A sign says: boat trips $2.&quot;);</code>:</p>
+<pre><code class="language-text">error: expected a binding name after `$` in string literal
+  --&gt; island.qv:46:139
+   |
+46 |             print(&quot;You are on a sandy beach on Gull Island. Above you, the old lighthouse stands on its headland. A sign says: boat trips $2.&quot;);
+   |                                                                                                                                           ^
+  = note: `$` followed by a name shows the binding&#39;s value; write `\$` for a dollar sign
+</code></pre>
+<p>Write <code>boat trips \$2</code> instead.</p>
+<h2 id="exercises">Exercises</h2>
+<ol>
+<li>Change <code>let $stages = 4;</code> to <code>let $stages = 2;</code>. Which descriptions of the cove can you still see, and does the crab ever appear?</li>
+<li>Count the visits to the cove in a new global binding, and add a message for the fifth visit and every one after it.</li>
+<li>Move <code>var $tide = 0;</code> into the cove, before <code>$pool_covered</code>. What happens to the tide, and why?</li>
+<li>Add <code>print(&quot;tide: $tide, crab found: $found_crab&quot;);</code> as the last statement of the cove&#39;s <code>on enter</code>. Which tide does it show, the one the cove just described or the next one, and when does <code>crab found</code> become <code>true</code>?</li>
+</ol>
+
+<h2 id="project-files">Project files</h2>
+<p><a href="/tutorial/05-the-turning-tide/questive-05-the-turning-tide.zip" download>questive-05-the-turning-tide.zip</a> has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from <code>questive-05-the-turning-tide/docs/tutorial/05-the-turning-tide</code>.</p>
+
+<ul class="qv-files">
+<li><a href="/tutorial/05-the-turning-tide/art/beach.agp" download>art/beach.agp</a></li>
+<li><a href="/tutorial/05-the-turning-tide/art/beach.py" download>art/beach.py</a></li>
+<li><a href="/tutorial/05-the-turning-tide/art/cove.agp" download>art/cove.agp</a></li>
+<li><a href="/tutorial/05-the-turning-tide/art/cove.py" download>art/cove.py</a></li>
+<li><a href="/tutorial/05-the-turning-tide/art/crab.agv" download>art/crab.agv</a></li>
+<li><a href="/tutorial/05-the-turning-tide/art/crab.py" download>art/crab.py</a></li>
+<li><a href="/tutorial/05-the-turning-tide/art/ego.agv" download>art/ego.agv</a></li>
+<li><a href="/tutorial/05-the-turning-tide/art/ego.py" download>art/ego.py</a></li>
+<li><a href="/tutorial/05-the-turning-tide/island.qv" download>island.qv</a></li>
+</ul>
+
+
+
+
+<div class="qv-pager">
+  <span><a rel="prev" href="/tutorial/04-a-world-to-explore/">&larr; 4. A World to Explore</a></span>
+  <span><a rel="next" href="/tutorial/06-out-of-sight/">6. Out of Sight &rarr;</a></span>
+</div>
+
+
+<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/78ea85434f9cee4a4ba3aba82f517a411dbf0089">development commit 78ea85434f9c</a>, which may be newer than the latest release.</p>
+</article>
+
+    </div>
+    <div class="nx-footer">
+      <p>
+        [
+            <a href="https://www.wdlabs.com">wdlabs.com</a> |
+            <a href="https://alienfile.org">alienfile.org</a> |
+            <a href="https://dbxl.org">dbxl.org</a> |
+            <a href="https://perlwasm.org">perlwasm.org</a> |
+            <a href="https://pl.atypus.org">pl.atypus.org</a> |
+            <a href="https://ticoedit.org">ticoedit.org</a> |
+            <a href="https://turboperl.org">turboperl.org</a> |
+            <a href="https://uperl.github.io">uperl</a>
+        ]
+        Copyright &copy; 2026 Graham Ollis
+      </p>
+    </div>
+  </body>
+</html>
