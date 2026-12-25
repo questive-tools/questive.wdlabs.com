@@ -45,3 +45,6 @@ records, as in `RUSTUP_TOOLCHAIN=1.99.1 ./import.pl --check`.  Import again afte
 of the home page, which the generated pages copy.
 
 `./build.pl` builds the home page.
+
+`extra/icon/lighthouse.py` makes the icons, which are the lighthouse in the
+picture of the tutorial's first room.

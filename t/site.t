@@ -69,4 +69,26 @@ foreach my $section (qw( tutorial examples ))
   }
 }
 
+subtest 'icons' => sub {
+  my $png_size = sub ($data) { join 'x', unpack 'x16 N N', $data };
+  my @pages = ('index.html', 'tutorial/index.html', 'examples/index.html',
+    map { substr("$_->{url}index.html", 1) } map { $manifest->{$_}->@* } qw( tutorial examples ));
+  is scalar(@pages), 3 + $manifest->{tutorial}->@* + $manifest->{examples}->@*, 'every page';
+  foreach my $path (@pages) {
+    my $page = Mojo::DOM58->new($docs->child($path)->slurp_utf8);
+    my $icons = $page->find('head > link[rel=icon]');
+    is $icons->map(attr => 'href')->to_array, [ '/favicon.ico', map { "/images/lighthouse-$_.png" } 16, 32, 48 ], "$path has the icons";
+    my $home = $page->at('.nx-header-title > a[href="/"] > img');
+    is $home->{alt}, 'Questive home', 'and a link home, which has a name';
+  }
+  foreach my $size (16, 32, 48) {
+    is $png_size->($docs->child("images/lighthouse-$size.png")->slurp_raw), "${size}x$size", "the $size pixel one is that size";
+  }
+  my $ico = $docs->child('favicon.ico')->slurp_raw;
+  my(undef, $type, $count) = unpack 'v3', $ico;
+  is [ $type, $count ], [ 1, 3 ], 'favicon.ico has three';
+  is [ map { my($size, $at) = unpack 'V2', substr $ico, 6 + 16 * $_ + 8, 8; $png_size->(substr $ico, $at, $size) } 0 .. 2 ],
+    [ '16x16', '32x32', '48x48' ], 'of each size';
+};
+
 done_testing;
