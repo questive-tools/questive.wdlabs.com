@@ -90,6 +90,8 @@ $root->child('docs/index.html')->spew_utf8('<div class="nx-footer"><a href="http
 
 $root->child('docs/js')->mkpath;
 path('docs/js', $_)->copy($root->child('docs/js', $_)) for qw( sh_questive.js play.js );
+$root->child('docs/images')->mkpath;
+path('docs', $_)->copy($root->child('docs', $_)) for 'favicon.ico', map { "images/lighthouse-$_.png" } 16, 32, 48;
 
 git('init', '-q');
 put(
