@@ -24,6 +24,10 @@
       .qv-games li { margin-bottom: 12px; }
       .qv-games li div { font-size: 0.9em; }
       .qv-links { text-align: center; }
+      .qv-play { text-align: center; }
+      .qv-play button { font: inherit; padding: 6px 16px; cursor: pointer; }
+      /* fits between the header and footer, which are fixed */
+      .qv-play iframe { display: block; width: 100%; border: 0; height: clamp(420px, min(75vw + 200px, 100vh - 150px), 730px); scroll-margin-bottom: 80px; }
       .qv-source { font-size: 0.8em; text-align: center; }
       .qv-pager { display: flex; justify-content: space-between; gap: 16px; margin: 16px 0; }
       .qv-pager span:last-child { text-align: right; }
@@ -53,6 +57,10 @@
 
 
 <p class="qv-links">[ <a href="/tutorial/08-charting-the-island/questive-08-charting-the-island.zip" download>download project</a> | <a href="/tutorial/08-charting-the-island/questive-08-charting-the-island-agi.zip" download>compiled game</a> | <a href="#install-qvc">install the compiler</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/v0.3.0/docs/tutorial/08-charting-the-island">source on GitHub</a> ]</p>
+
+<div class="qv-play" data-download="/tutorial/08-charting-the-island/questive-08-charting-the-island-agi.zip" hidden>
+<p><button type="button" data-agi="/tutorial/08-charting-the-island/agi/island/" data-save="tutorial__08-charting-the-island__agi__island" data-files="LOGDIR OBJECT PICDIR SNDDIR VIEWDIR VOL.0 WORDS.TOK">Play in your browser</button> <span role="status"></span></p>
+</div>
 
 <p>You have explored Gull Island from the beach to the underground pool. Now you draw a chart of it as you go: each place is added to your chart the first time you see it, and when you come out of the caves with all four places charted, your chart is complete.</p>
 <p>This chapter splits chapter 7&#39;s game into several files, and adds the chart in a file of its own. It is about <code>use</code>, which imports a file, and about declaring an area or a room again to add to it, which is called reopening it.</p>
@@ -586,6 +594,7 @@ note: `$stages` is declared later, here
 
 <p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.3.0">Questive v0.3.0</a>.</p>
 </article>
+<script src="/js/play.js"></script>
 
     </div>
     <div class="nx-footer">

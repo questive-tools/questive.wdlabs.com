@@ -24,6 +24,10 @@
       .qv-games li { margin-bottom: 12px; }
       .qv-games li div { font-size: 0.9em; }
       .qv-links { text-align: center; }
+      .qv-play { text-align: center; }
+      .qv-play button { font: inherit; padding: 6px 16px; cursor: pointer; }
+      /* fits between the header and footer, which are fixed */
+      .qv-play iframe { display: block; width: 100%; border: 0; height: clamp(420px, min(75vw + 200px, 100vh - 150px), 730px); scroll-margin-bottom: 80px; }
       .qv-source { font-size: 0.8em; text-align: center; }
       .qv-pager { display: flex; justify-content: space-between; gap: 16px; margin: 16px 0; }
       .qv-pager span:last-child { text-align: right; }
@@ -48,6 +52,10 @@
 
 
 <p class="qv-links">[ <a href="/examples/the-gulls-feather/questive-the-gulls-feather.zip" download>download project</a> | <a href="/examples/the-gulls-feather/questive-the-gulls-feather-agi.zip" download>compiled game</a> | <a href="#install-qvc">install the compiler</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/v0.3.0/docs/examples/the-gulls-feather">source on GitHub</a> ]</p>
+
+<div class="qv-play" data-download="/examples/the-gulls-feather/questive-the-gulls-feather-agi.zip" hidden>
+<p><button type="button" data-agi="/examples/the-gulls-feather/agi/feather/" data-save="examples__the-gulls-feather__agi__feather" data-files="LOGDIR OBJECT PICDIR SNDDIR VIEWDIR VOL.0 WORDS.TOK">Play in your browser</button> <span role="status"></span></p>
+</div>
 
 <p>The lighthouse keeper finds a gull&#39;s feather on the shore, and while he carries it, he is a gull. This example shows <code>ego.set_view</code>, which gives <code>ego</code> another view as the game runs, both at once in an object&#39;s handler and as a room is drawn.</p>
 <p>It stands on its own, outside <a href="/tutorial/">the tutorial</a>, and assumes you can build and play a game as chapter 1 describes, and know objects and their handlers from chapter 9. It uses <a href="/examples/lighthouse-keeper/">the lighthouse keeper</a>&#39;s frames and beach picture, and chapter 4&#39;s cove, through <code>..</code> in their paths, which are relative to the source file as always.</p>
@@ -205,6 +213,7 @@ note: the starting room&#39;s `on draw` can give `ego` view `gull_view` here
 
 <p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.3.0">Questive v0.3.0</a>.</p>
 </article>
+<script src="/js/play.js"></script>
 
     </div>
     <div class="nx-footer">

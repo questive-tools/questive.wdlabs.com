@@ -24,6 +24,10 @@
       .qv-games li { margin-bottom: 12px; }
       .qv-games li div { font-size: 0.9em; }
       .qv-links { text-align: center; }
+      .qv-play { text-align: center; }
+      .qv-play button { font: inherit; padding: 6px 16px; cursor: pointer; }
+      /* fits between the header and footer, which are fixed */
+      .qv-play iframe { display: block; width: 100%; border: 0; height: clamp(420px, min(75vw + 200px, 100vh - 150px), 730px); scroll-margin-bottom: 80px; }
       .qv-source { font-size: 0.8em; text-align: center; }
       .qv-pager { display: flex; justify-content: space-between; gap: 16px; margin: 16px 0; }
       .qv-pager span:last-child { text-align: right; }
@@ -48,6 +52,10 @@
 
 
 <p class="qv-links">[ <a href="/examples/lighthouse-keeper/questive-lighthouse-keeper.zip" download>download project</a> | <a href="/examples/lighthouse-keeper/questive-lighthouse-keeper-agi.zip" download>compiled game</a> | <a href="#install-qvc">install the compiler</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/v0.3.0/docs/examples/lighthouse-keeper">source on GitHub</a> ]</p>
+
+<div class="qv-play" data-download="/examples/lighthouse-keeper/questive-lighthouse-keeper-agi.zip" hidden>
+<p><button type="button" data-agi="/examples/lighthouse-keeper/agi/keeper/" data-save="examples__lighthouse-keeper__agi__keeper" data-files="LOGDIR OBJECT PICDIR SNDDIR VIEWDIR VOL.0 WORDS.TOK">Play in your browser</button> <span role="status"></span></p>
+</div>
 
 <p>This example is a single room whose characters are drawn as PNG images, one file per frame, rather than in an AGI view editor. <code>qvc</code> reads the frames, checks them and builds the AGI views itself. It shows the workflow for an artist who draws in an ordinary paint program, such as Aseprite, GIMP or Krita.</p>
 <p>It stands on its own, outside <a href="/tutorial/">the tutorial</a>, and assumes you can build and play a game as chapter 1 describes. The beach picture is chapter 4&#39;s.</p>
@@ -200,6 +208,7 @@ art/keeper/03-00.png  03-01.png  03-02.png  03-03.png    # loop 3: walking up
 
 <p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.3.0">Questive v0.3.0</a>.</p>
 </article>
+<script src="/js/play.js"></script>
 
     </div>
     <div class="nx-footer">

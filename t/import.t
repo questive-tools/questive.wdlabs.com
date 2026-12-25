@@ -85,7 +85,7 @@ path('templates')->visit(sub ($file, $) {
 $root->child('docs/index.html')->spew_utf8('<div class="nx-footer"><a href="https://example.com">sister</a></div>');
 
 $root->child('docs/js')->mkpath;
-path('docs/js/sh_questive.js')->copy($root->child('docs/js/sh_questive.js'));
+path('docs/js', $_)->copy($root->child('docs/js', $_)) for qw( sh_questive.js play.js );
 
 git('init', '-q');
 put(
@@ -148,7 +148,7 @@ subtest 'compiled games' => sub {
   my($game) = grep { $_->{url} eq '/examples/bbb/' } decode_json($root->child('docs/import.json')->slurp_raw)->{examples}->@*;
   is $game->{agi}, {
     download => '/examples/bbb/questive-bbb-agi.zip',
-    games    => [ { source => 'b.qv', url => '/examples/bbb/agi/b/', files => [qw( LOGDIR OBJECT PICDIR SNDDIR VIEWDIR VOL.0 WORDS.TOK )] } ],
+    games    => [ { source => 'b.qv', url => '/examples/bbb/agi/b/', files => [qw( LOGDIR OBJECT PICDIR SNDDIR VIEWDIR VOL.0 WORDS.TOK )], save => 'examples__bbb__agi__b' } ],
   }, 'manifest';
   my $source = $root->child('docs/examples/bbb/b.qv')->slurp_raw;
   is $root->child('docs/examples/bbb/agi/b/VOL.0')->slurp_raw, $source, 'published';
@@ -159,6 +159,16 @@ subtest 'compiled games' => sub {
   is $zip->contents('questive-bbb-agi/b/VOL.0'), $source, 'in the zip';
   is $zip->contents('questive-bbb-agi/LICENSE'), $repo->child('LICENSE')->slurp_raw, 'with the licence';
   like dom('examples/bbb')->at('body')->all_text, qr{add questive-bbb-agi/b to ScummVM}, 'the page says which directory';
+};
+
+subtest 'names of saves' => sub {
+  my $name = sub ($url) { Questive::Site::Import->save_name($url) };
+  is $name->('/examples/the-squall/agi/squall/'), 'examples__the-squall__agi__squall', 'readable';
+  my @urls = map { "/examples/$_/" } qw( a-b/agi/c a/agi/b-c a_/agi/b a/agi/_b a__agi/b a/agi/b a_2fagi/b a.b/agi/c a_2eb/agi/c A/agi/b ), "\x{e9}/agi/b", "\x{c3}\x{a9}/agi/b";
+  my %names = map { $name->($_) => 1 } @urls;
+  is scalar(keys %names), scalar(@urls), 'different for every game';
+  is [ grep { !/^[A-Za-z0-9_-]{1,100}$/ } keys %names ], [], 'allowed by the player';
+  like dies { $name->('/examples/' . 'a' x 100 . '/agi/b/') }, qr/too long to name saves after/, 'too long';
 };
 
 subtest 'compiler' => sub {

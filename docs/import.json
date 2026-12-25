@@ -15,6 +15,7 @@
                      "VOL.0",
                      "WORDS.TOK"
                   ],
+                  "save" : "examples__keyboard-shortcuts__agi__shortcuts",
                   "source" : "shortcuts.qv",
                   "url" : "/examples/keyboard-shortcuts/agi/shortcuts/"
                }
@@ -49,6 +50,7 @@
                      "VOL.0",
                      "WORDS.TOK"
                   ],
+                  "save" : "examples__postcards__agi__postcards",
                   "source" : "postcards.qv",
                   "url" : "/examples/postcards/agi/postcards/"
                }
@@ -83,6 +85,7 @@
                      "VOL.0",
                      "WORDS.TOK"
                   ],
+                  "save" : "examples__the-gulls-feather__agi__feather",
                   "source" : "feather.qv",
                   "url" : "/examples/the-gulls-feather/agi/feather/"
                }
@@ -116,6 +119,7 @@
                      "VOL.0",
                      "WORDS.TOK"
                   ],
+                  "save" : "examples__lighthouse-keeper__agi__keeper",
                   "source" : "keeper.qv",
                   "url" : "/examples/lighthouse-keeper/agi/keeper/"
                }
@@ -169,6 +173,7 @@
                      "VOL.0",
                      "WORDS.TOK"
                   ],
+                  "save" : "examples__the-squall__agi__squall",
                   "source" : "squall.qv",
                   "url" : "/examples/the-squall/agi/squall/"
                }
@@ -236,6 +241,7 @@
                      "VOL.0",
                      "WORDS.TOK"
                   ],
+                  "save" : "examples__the-stowaway__agi__stowaway",
                   "source" : "stowaway.qv",
                   "url" : "/examples/the-stowaway/agi/stowaway/"
                }
@@ -290,6 +296,7 @@
                      "VOL.0",
                      "WORDS.TOK"
                   ],
+                  "save" : "tutorial__01-hello-world__agi__hello",
                   "source" : "hello.qv",
                   "url" : "/tutorial/01-hello-world/agi/hello/"
                }
@@ -320,6 +327,7 @@
                      "VOL.0",
                      "WORDS.TOK"
                   ],
+                  "save" : "tutorial__02-a-room-of-your-own__agi__island",
                   "source" : "island.qv",
                   "url" : "/tutorial/02-a-room-of-your-own/agi/island/"
                }
@@ -352,6 +360,7 @@
                      "VOL.0",
                      "WORDS.TOK"
                   ],
+                  "save" : "tutorial__03-meet-ego__agi__island",
                   "source" : "island.qv",
                   "url" : "/tutorial/03-meet-ego/agi/island/"
                }
@@ -386,6 +395,7 @@
                      "VOL.0",
                      "WORDS.TOK"
                   ],
+                  "save" : "tutorial__04-a-world-to-explore__agi__island",
                   "source" : "island.qv",
                   "url" : "/tutorial/04-a-world-to-explore/agi/island/"
                }
@@ -422,6 +432,7 @@
                      "VOL.0",
                      "WORDS.TOK"
                   ],
+                  "save" : "tutorial__05-the-turning-tide__agi__island",
                   "source" : "island.qv",
                   "url" : "/tutorial/05-the-turning-tide/agi/island/"
                }
@@ -460,6 +471,7 @@
                      "VOL.0",
                      "WORDS.TOK"
                   ],
+                  "save" : "tutorial__06-out-of-sight__agi__island",
                   "source" : "island.qv",
                   "url" : "/tutorial/06-out-of-sight/agi/island/"
                }
@@ -500,6 +512,7 @@
                      "VOL.0",
                      "WORDS.TOK"
                   ],
+                  "save" : "tutorial__07-into-the-caves__agi__island",
                   "source" : "island.qv",
                   "url" : "/tutorial/07-into-the-caves/agi/island/"
                }
@@ -546,6 +559,7 @@
                      "VOL.0",
                      "WORDS.TOK"
                   ],
+                  "save" : "tutorial__08-charting-the-island__agi__island",
                   "source" : "island.qv",
                   "url" : "/tutorial/08-charting-the-island/agi/island/"
                }
@@ -596,6 +610,7 @@
                      "VOL.0",
                      "WORDS.TOK"
                   ],
+                  "save" : "tutorial__09-a-light-to-carry__agi__island",
                   "source" : "island.qv",
                   "url" : "/tutorial/09-a-light-to-carry/agi/island/"
                }

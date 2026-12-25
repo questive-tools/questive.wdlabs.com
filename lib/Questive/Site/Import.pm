@@ -623,12 +623,26 @@ package Questive::Site::Import {
       my @files = _agi_files("$game->{path}: $main", $agi);
       $add->("$name/$_", $agi->child($_)->slurp_raw) for @files;
       push $game->{agi}->@*, { source => $main, url => "$game->{url}agi/$name/", files => \@files };
+      $game->{agi}->[-1]->{save} = __PACKAGE__->save_name($game->{agi}->[-1]->{url});
     }
 
     $game->{agi_download} = "$top.zip";
     my $file = $out->child($game->{agi_download});
     die "docs/$game->{path} already has $game->{agi_download}\n" if -e $file;
     $zip->writeToFileNamed("$file") == Archive::Zip::AZ_OK() or die "unable to write $file\n";
+  }
+
+  # The name the browser player keeps a game's saves under, from the path of its
+  # AGI files.  Readers lose their saves if this changes, and could load another
+  # game's if two were the same, so it is reversible: / is __, and any other byte
+  # which the player does not allow, or _ itself, is _ and two hex digits.
+  sub save_name ($class, $url)
+  {
+    my $name = $url =~ s{^/|/$}{}gr;
+    utf8::encode($name);
+    $name =~ s{([^A-Za-z0-9-])}{ $1 eq '/' ? '__' : sprintf '_%02x', ord $1 }ge;
+    die "$url is too long to name saves after\n" if length $name > 100;
+    $name;
   }
 
   # The names of the files in a compiled game, which must be all of the ones an
