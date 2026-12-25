@@ -95,11 +95,24 @@ interpreter, as in the screenshot at the top of this page.</p>
 <p>Questive is in early development. There are
 <a href="https://github.com/questive-tools/questive/releases">early releases</a>, and
 the <a href="/tutorial/">tutorial</a> and <a href="/examples/">examples</a> say
-<a href="/tutorial/#before-you-start">how to install</a> the version they need. The
-compiler already builds simple AGI 2 games: rooms with background
-pictures and messages, and a character the player can walk from room to
-room. These run in ScummVM and on Sierra's original DOS interpreter,
-including on an XT-class PC.</p>
+<a href="/tutorial/#before-you-start">how to install</a> the version they need.</p>
+
+<p>The compiler builds AGI 2 games with:</p>
+
+<ul>
+<li>rooms with pictures, which the player walks between, grouped into areas</li>
+<li>characters drawn in an AGI editor, or as PNG frames in a paint program</li>
+<li>variables and conditions, shown in messages</li>
+<li>objects to take, drop and list by typing commands</li>
+<li>function keys which run the game's own code</li>
+<li>scripted movement and animation, for <code>ego</code> and other characters</li>
+</ul>
+
+<p>Games cannot define typed commands of their own yet, such as the
+<code>look at the fish</code> above: that is planned.</p>
+
+<p>The games run in ScummVM and on Sierra's original DOS interpreter. Simple
+ones have been run on an XT-class PC.</p>
 
 <p>The language syntax and command-line interface are not stable yet. More
 information will be posted here as the compiler matures.</p>
