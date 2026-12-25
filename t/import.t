@@ -138,6 +138,21 @@ subtest 'compiler' => sub {
   }
 };
 
+subtest 'release downloads' => sub {
+  my $pages = sub { map { dom($_) } qw( tutorial tutorial/zebra examples/aaa ) };
+  is [ map { $_->find('.qv-downloads')->size } $pages->() ], [ 0, 0, 0 ], 'none for a tag which is not a version';
+  git('tag', 'v1.2.3');
+  import_site( ref => 'v1.2.3' );
+  my $base = 'https://github.com/questive-tools/questive/releases/download/v1.2.3';
+  foreach my $page ($pages->())
+  {
+    my %href = map { $_ => 1 } links($page, '.qv-downloads')->@*;
+    ok $href{"$base/$_"}, $_ for 'qvc-v1.2.3-x86_64-pc-windows-msvc-installer.exe', 'questive_1.2.3-1_amd64.deb';
+    like $page->at('body')->all_text, qr/cargo install --git/, 'cargo is still there';
+  }
+  import_site( ref => 'v1' );
+};
+
 subtest 'manifest' => sub {
   my $manifest = decode_json($root->child('docs/import.json')->slurp_raw);
   is $manifest->{tag}, 'v1', 'tag';
