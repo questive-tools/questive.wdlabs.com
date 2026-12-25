@@ -53,8 +53,8 @@
 
 <p class="qv-links">[ <a href="/examples/the-squall/questive-the-squall.zip" download>download project</a> | <a href="/examples/the-squall/questive-the-squall-agi.zip" download>compiled game</a> | <a href="#install-qvc">install the compiler</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/v0.3.0/docs/examples/the-squall">source on GitHub</a> ]</p>
 
-<div class="qv-play" hidden>
-<p><button type="button" data-agi="/examples/the-squall/agi/squall/" data-files="LOGDIR OBJECT PICDIR SNDDIR VIEWDIR VOL.0 WORDS.TOK">Play in your browser</button> <span role="status"></span></p>
+<div class="qv-play" data-download="/examples/the-squall/questive-the-squall-agi.zip" hidden>
+<p><button type="button" data-agi="/examples/the-squall/agi/squall/" data-save="examples__the-squall__agi__squall" data-files="LOGDIR OBJECT PICDIR SNDDIR VIEWDIR VOL.0 WORDS.TOK">Play in your browser</button> <span role="status"></span></p>
 </div>
 
 <p>A squall is coming in, and a gust of wind blows a sailor off his feet. He is pushed back, falls, gets up, and only then can the player walk him again. This example shows a scripted reaction: <code>ego.walk</code> and <code>ego.play</code> move and animate <code>ego</code> at the same time, inside <code>with ego.suspend_control</code>, which gives control back by itself. Meanwhile a gull flies to and fro overhead, with <code>walk_to</code> and <code>on walk_end</code>.</p>
