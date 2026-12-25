@@ -11,6 +11,10 @@
 <h1[% IF heading_id %] id="[% heading_id | html %]"[% END %]>[% heading %]</h1>
 [% INCLUDE pager %]
 <p class="qv-links">[ <a href="[% game.url %][% game.download %]" download>download project</a> | <a href="[% game.url %][% game.agi_download %]" download>compiled game</a> | <a href="#install-qvc">install the compiler</a> | <a href="#project-files">files</a> | <a href="[% upstream %]">source on GitHub</a> ]</p>
+[%# js/play.js shows this, as it needs scripts %]
+<div class="qv-play" hidden>
+<p>[% FOR a IN game.agi %]<button type="button" data-agi="[% a.url | html %]" data-files="[% a.files.join(' ') | html %]">Play [% IF game.agi.size > 1 %][% a.source.remove('\.qv$') | html %][% ELSE %]in your browser[% END %]</button> [% END %]<span role="status"></span></p>
+</div>
 [% content %]
 <h2 id="install-qvc">Install the compiler</h2>
 [% INCLUDE install.html.tt %]
@@ -37,3 +41,4 @@
 [% END %]
 [% INCLUDE pager %]
 [% INCLUDE source.html.tt %]</article>
+<script src="/js/play.js"></script>

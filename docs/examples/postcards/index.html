@@ -24,6 +24,10 @@
       .qv-games li { margin-bottom: 12px; }
       .qv-games li div { font-size: 0.9em; }
       .qv-links { text-align: center; }
+      .qv-play { text-align: center; }
+      .qv-play button { font: inherit; padding: 6px 16px; cursor: pointer; }
+      /* fits between the header and footer, which are fixed */
+      .qv-play iframe { display: block; width: 100%; border: 0; height: clamp(420px, min(75vw + 200px, 100vh - 150px), 730px); scroll-margin-bottom: 80px; }
       .qv-source { font-size: 0.8em; text-align: center; }
       .qv-pager { display: flex; justify-content: space-between; gap: 16px; margin: 16px 0; }
       .qv-pager span:last-child { text-align: right; }
@@ -48,6 +52,10 @@
 
 
 <p class="qv-links">[ <a href="/examples/postcards/questive-postcards.zip" download>download project</a> | <a href="/examples/postcards/questive-postcards-agi.zip" download>compiled game</a> | <a href="#install-qvc">install the compiler</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/v0.3.0/docs/examples/postcards">source on GitHub</a> ]</p>
+
+<div class="qv-play" hidden>
+<p><button type="button" data-agi="/examples/postcards/agi/postcards/" data-files="LOGDIR OBJECT PICDIR SNDDIR VIEWDIR VOL.0 WORDS.TOK">Play in your browser</button> <span role="status"></span></p>
+</div>
 
 <p>The lighthouse keeper&#39;s island, seen as four postcards: the beach, the cove, the mouth of the caves and the pool inside them, each a room with a picture of its own. F2 shows the next one, and the keeper stays where he stands, as if he had stepped into the next picture. This example shows <code>ego.move_to</code>, which moves the player to a room without walking off an edge, from a key or from taking an object.</p>
 <p>It stands on its own, outside <a href="/tutorial/">the tutorial</a>, and assumes you can build and play a game as chapter 1 describes, know areas from chapter 7, and know <code>on key</code> from <a href="/examples/keyboard-shortcuts/">keyboard shortcuts</a>. It uses <a href="/examples/lighthouse-keeper/">the lighthouse keeper</a>&#39;s frames and beach picture, chapter 4&#39;s cove, and chapter 9&#39;s caves and shell, through <code>..</code> in their paths, which are relative to the source file as always.</p>
@@ -221,6 +229,7 @@ object shell {
 
 <p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.3.0">Questive v0.3.0</a>.</p>
 </article>
+<script src="/js/play.js"></script>
 
     </div>
     <div class="nx-footer">

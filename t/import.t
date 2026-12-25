@@ -80,7 +80,7 @@ path('templates')->visit(sub ($file, $) {
 $root->child('docs/index.html')->spew_utf8('<div class="nx-footer"><a href="https://example.com">sister</a></div>');
 
 $root->child('docs/js')->mkpath;
-path('docs/js/sh_questive.js')->copy($root->child('docs/js/sh_questive.js'));
+path('docs/js', $_)->copy($root->child('docs/js', $_)) for qw( sh_questive.js play.js );
 
 git('init', '-q');
 put(

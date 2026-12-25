@@ -24,6 +24,10 @@
       .qv-games li { margin-bottom: 12px; }
       .qv-games li div { font-size: 0.9em; }
       .qv-links { text-align: center; }
+      .qv-play { text-align: center; }
+      .qv-play button { font: inherit; padding: 6px 16px; cursor: pointer; }
+      /* fits between the header and footer, which are fixed */
+      .qv-play iframe { display: block; width: 100%; border: 0; height: clamp(420px, min(75vw + 200px, 100vh - 150px), 730px); scroll-margin-bottom: 80px; }
       .qv-source { font-size: 0.8em; text-align: center; }
       .qv-pager { display: flex; justify-content: space-between; gap: 16px; margin: 16px 0; }
       .qv-pager span:last-child { text-align: right; }
@@ -48,6 +52,10 @@
 
 
 <p class="qv-links">[ <a href="/examples/keyboard-shortcuts/questive-keyboard-shortcuts.zip" download>download project</a> | <a href="/examples/keyboard-shortcuts/questive-keyboard-shortcuts-agi.zip" download>compiled game</a> | <a href="#install-qvc">install the compiler</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/v0.3.0/docs/examples/keyboard-shortcuts">source on GitHub</a> ]</p>
+
+<div class="qv-play" hidden>
+<p><button type="button" data-agi="/examples/keyboard-shortcuts/agi/shortcuts/" data-files="LOGDIR OBJECT PICDIR SNDDIR VIEWDIR VOL.0 WORDS.TOK">Play in your browser</button> <span role="status"></span></p>
+</div>
 
 <p>On the lighthouse keeper&#39;s island, F6 changes who the player is, the keeper, a gull or a crab, wherever the player is, and F8 changes something about the place the player is in. This example shows <code>on key</code>, which runs a room&#39;s or an area&#39;s own code when the player presses a function key, without typing a command and without stopping <code>ego</code>.</p>
 <p>It stands on its own, outside <a href="/tutorial/">the tutorial</a>, and assumes you can build and play a game as chapter 1 describes, and know areas from chapter 7 and <code>ego.set_view</code> from <a href="/examples/the-gulls-feather/">the gull&#39;s feather</a>. It uses <a href="/examples/lighthouse-keeper/">the lighthouse keeper</a>&#39;s frames and beach picture, chapter 4&#39;s cove and chapter 5&#39;s crab, through <code>..</code> in their paths, which are relative to the source file as always.</p>
@@ -200,6 +208,7 @@ area island {
 
 <p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.3.0">Questive v0.3.0</a>.</p>
 </article>
+<script src="/js/play.js"></script>
 
     </div>
     <div class="nx-footer">

@@ -39,6 +39,11 @@ foreach my $section (qw( tutorial examples ))
         is $agi->{files}, bag { item $_ for qw( LOGDIR OBJECT PICDIR SNDDIR VIEWDIR VOL.0 WORDS.TOK ); end }, 'has the AGI files, and no interpreter';
         ok $agi_zip->contents("$name/$_") eq $docs->child($agi->{url}, $_)->slurp_raw, "$_ is in the zip" for $agi->{files}->@*;
       }
+      is
+        [ map { [ $_->{'data-agi'}, split / /, $_->{'data-files'} ] } $page->find('.qv-play button')->each ],
+        [ map { [ $_->{url}, $_->{files}->@* ] } $game->{agi}->{games}->@* ],
+        'every compiled game has a button to play it';
+      ok $page->at('script[src="/js/play.js"]'), 'has the script for it';
       my $zip = Archive::Zip->new($docs->child($game->{download})->stringify);
       my($prefix) = $game->{download} =~ m{([^/]+)\.zip$};
       foreach my $file ($game->{files}->@*)
