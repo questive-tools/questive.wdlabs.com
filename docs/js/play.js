@@ -103,8 +103,9 @@
         case 'agi-started':
           clearTimeout(game.timer);
           status.textContent = '';
-          // give it the keyboard, unless the reader has moved on
-          if ([game.from, document.body].includes(document.activeElement)) game.frame.focus();
+          // give it the keyboard, unless the reader has moved on, but leave the
+          // page where they have scrolled it
+          if ([game.from, document.body].includes(document.activeElement)) game.frame.focus({ preventScroll: true });
           break;
         // the player shows what went wrong, and can try again
         case 'agi-error':

@@ -123,10 +123,16 @@ class EditorTest(unittest.TestCase):
           const button = found[arguments[1]];
           if (!button) return false;
           button.id = 'pressed';
+          window.clicked = false;
+          button.addEventListener('click', () => { window.clicked = true; }, { once: true });
           button.scrollIntoView({ block: 'center' });
           return true;''', label, n)
         self.assertTrue(found, f'{label} button')
         browser.click('#pressed')
+        self.assertTrue(browser.js('return window.clicked'), f'the click on {label} arrived; ' + str(browser.js('''
+          const place = node => { const r = node?.getBoundingClientRect(); return r && [r.x, r.y, r.width, r.height].map(Math.round); };
+          return { button: place(document.getElementById('pressed')), frame: place(document.querySelector('.qv-play iframe')),
+            active: document.activeElement.tagName, scroll: scrollY, height: innerHeight }''')))
 
     def buttons(self):
         return browser.js('''return [...document.querySelectorAll('.qv-play button')]
@@ -179,6 +185,23 @@ class EditorTest(unittest.TestCase):
         names = browser.js('return Object.keys(files).sort()')
         browser.frame(None)
         self.assertEqual(names, sorted(['LOGDIR', 'OBJECT', 'PICDIR', 'SNDDIR', 'VIEWDIR', 'VOL.0', 'WORDS.TOK']))
+        self.press('Close the game')
+        self.assertIsNone(self.playing())
+
+    def test_starting_does_not_scroll(self):
+        started = b"parent.postMessage({ type: 'agi-started' }, '*');"
+        self.assertIn(started, PLAYER)
+        CHANGES['/player/'] = lambda data: data.replace(started, b'setTimeout(() => { %s }, 2000);' % started)
+        self.open()
+        self.press('Play your version')
+        until('the game', self.playing)
+        # the reader goes elsewhere in the page while it loads
+        browser.js('scrollTo(0, 0)')
+        time.sleep(.2)
+        before = browser.js('return scrollY')
+        until('the start', lambda: browser.js("return document.activeElement.tagName") == 'IFRAME')
+        time.sleep(.5)
+        self.assertEqual(browser.js('return scrollY'), before)
         self.press('Close the game')
         self.assertIsNone(self.playing())
 
