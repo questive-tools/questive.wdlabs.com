@@ -301,15 +301,15 @@ class EditorTest(unittest.TestCase):
         return browser.js('''const event = new Event('beforeunload', { cancelable: true });
           dispatchEvent(event); return event.defaultPrevented''')
 
-    def download(self):
-        """The files in what the Download button gives."""
+    def download(self, label='Download project'):
+        """The files in what a download button gives."""
         browser.js('''window.saved = null; const { createObjectURL } = URL;
           URL.createObjectURL = blob => {
             blob.arrayBuffer().then(b => { window.saved = Array.from(new Uint8Array(b)) });
             URL.createObjectURL = createObjectURL;
             return '#';
           }''')
-        self.press('Download')
+        self.press(label)
         data = zipfile.ZipFile(io.BytesIO(bytes(until('the download', lambda: browser.js('return window.saved')))))
         self.assertIsNone(data.testzip())
         return {name: data.read(name) for name in data.namelist()}
@@ -324,7 +324,63 @@ class EditorTest(unittest.TestCase):
         self.assertEqual(files.pop(main), want.pop(main).replace(b'A squall', b'My squall', 1))
         self.assertEqual(files, want)
 
+    def test_download_compiled_game(self):
+        self.open()
+        name = 'questive-the-squall-agi'
+        with zipfile.ZipFile(DOCS / SQUALL[1:] / f'{name}.zip') as published:
+            want = {file.replace(name, 'questive-the-squall-edited-agi'): published.read(file) for file in published.namelist()}
+        self.assertEqual(self.download('Download compiled game'), want, 'as published, when not edited')
+        self.assertIn('questive-the-squall-edited-agi/squall to ScummVM', self.text('status'))
+        self.edit('A squall is coming in.', 'Edited here!')
+        files = self.download('Download compiled game')
+        self.assertEqual(files.keys(), want.keys())
+        self.assertNotEqual(files, want)
+        self.assertIsNone(self.playing(), 'it is not played')
+        # and is what would be
+        self.press('Play your version')
+        until('the game', self.playing)
+        browser.frame(0)
+        played = browser.js('return Object.entries(files).map(([name, data]) => [name, Array.from(new Uint8Array(data))])')
+        browser.frame(None)
+        directory = 'questive-the-squall-edited-agi/squall/'
+        self.assertEqual({directory + file: bytes(data) for file, data in played},
+                         {file: data for file, data in files.items() if file.startswith(directory)})
+
+    def test_download_which_does_not_compile(self):
+        self.open()
+        self.press('Play your version')
+        until('the game', self.playing)
+        self.edit('A squall', 'BAD" squall')
+        browser.js('window.made = 0; URL.createObjectURL = () => { window.made++; return "#" }')
+        self.press('Download compiled game')
+        until('the error', lambda: 'It does not compile:' in self.text('status'))
+        self.assertEqual(browser.js('return window.made'), 0)
+        self.assertTrue(self.playing(), 'the game goes on')
+
+    def test_reset_while_compiling_a_download(self):
+        CHANGES[self.compiler('qvc.js')] = slow(2)
+        self.open()
+        self.edit('A squall', 'My squall')
+        browser.js('window.confirm = () => true; window.made = 0; URL.createObjectURL = () => { window.made++; return "#" }')
+        self.press('Download compiled game')
+        self.press('Reset')
+        time.sleep(3)
+        self.assertEqual(browser.js('return window.made'), 0)
+        self.assertEqual(self.text('status'), 'This is the original again.')
+
     # ---- two games in a page
+
+    def test_playing_does_not_cancel_the_download_of_another_editor(self):
+        CHANGES[self.compiler('qvc.js')] = slow(0)
+        self.open_two()
+        self.edit('//', '// takes 3000 ms', 1)
+        browser.js('window.made = 0; URL.createObjectURL = () => { window.made++; return "#" }')
+        self.press('Download compiled game', 1)
+        self.press('Play your version', 0)
+        until('the other game', self.playing)
+        self.assertEqual(browser.js('return window.made'), 0)
+        until('the download', lambda: browser.js('return window.made') == 1)
+        self.assertTrue(self.playing(), 'the game goes on')
 
     def open_two(self):
         """Opens two editors.  Each is put first, so the other's is 0, and

@@ -51,9 +51,9 @@
     };
 
     // What was asked for last is played, so this ends what any editor is still
-    // compiling, however soon that would be done.
+    // compiling to play, however soon that would be done.
     const request = () => {
-      for (const editor of editors) editor.stopCompiling();
+      for (const editor of editors) editor.stopCompilingToPlay();
     };
 
     // Plays files, a promise of them by name.  from is the button for it, and
