@@ -21,7 +21,8 @@ site as it was.
 Every game is compiled from its own download, and the AGI files are published
 beside its page.  The compiler is built from the imported source, which needs
 [Rust](https://www.rust-lang.org/tools/install), or use `--qvc PATH` to give
-one of the same version.
+one.  That is trusted to be from the imported commit: only its version is checked,
+which other commits share.  CI checks the games with a compiler it builds itself.
 
 `docs/import.json` records the imported tag or commit and lists each game's
 files.

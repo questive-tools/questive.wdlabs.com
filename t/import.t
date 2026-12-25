@@ -37,7 +37,12 @@ $qvc->spew_utf8(<<'EOF');
 #!/bin/sh
 if [ "$1" = --version ]; then echo "qvc 1.0.0"; exit; fi
 if grep -q BROKEN "$1"; then exit 1; fi
-mkdir "$3" && cp "$1" "$3/VOL.0" && : > "$3/SNDDIR"
+mkdir "$3" && cp "$1" "$3/VOL.0"
+for file in LOGDIR OBJECT PICDIR SNDDIR VIEWDIR WORDS.TOK; do : > "$3/$file"; done
+if grep -q INCOMPLETE "$1"; then rm "$3/LOGDIR" "$3/WORDS.TOK"; fi
+if grep -q INTERPRETER "$1"; then : > "$3/AGI"; fi
+if grep -q DIRECTORY "$1"; then mkdir "$3/VOL.1"; fi
+if grep -q VOLUMES "$1"; then : > "$3/VOL.1"; fi
 EOF
 chmod 0755, "$qvc";
 
@@ -143,11 +148,17 @@ subtest 'compiled games' => sub {
   my($game) = grep { $_->{url} eq '/examples/bbb/' } decode_json($root->child('docs/import.json')->slurp_raw)->{examples}->@*;
   is $game->{agi}, {
     download => '/examples/bbb/questive-bbb-agi.zip',
-    games    => [ { source => 'b.qv', url => '/examples/bbb/agi/b/', files => [ 'SNDDIR', 'VOL.0' ] } ],
+    games    => [ { source => 'b.qv', url => '/examples/bbb/agi/b/', files => [qw( LOGDIR OBJECT PICDIR SNDDIR VIEWDIR VOL.0 WORDS.TOK )] } ],
   }, 'manifest';
   my $source = $root->child('docs/examples/bbb/b.qv')->slurp_raw;
   is $root->child('docs/examples/bbb/agi/b/VOL.0')->slurp_raw, $source, 'published';
-  is(Archive::Zip->new($root->child('docs/examples/bbb/questive-bbb-agi.zip')->stringify)->contents('b/VOL.0'), $source, 'in the zip');
+  my $zip = Archive::Zip->new($root->child('docs/examples/bbb/questive-bbb-agi.zip')->stringify);
+  is [ sort $zip->memberNames ],
+     [ map { "questive-bbb-agi/$_" } 'LICENSE', map { "b/$_" } qw( LOGDIR OBJECT PICDIR SNDDIR VIEWDIR VOL.0 WORDS.TOK ) ],
+     'the zip has its own directory';
+  is $zip->contents('questive-bbb-agi/b/VOL.0'), $source, 'in the zip';
+  is $zip->contents('questive-bbb-agi/LICENSE'), $repo->child('LICENSE')->slurp_raw, 'with the licence';
+  like dom('examples/bbb')->at('body')->all_text, qr{add questive-bbb-agi/b to ScummVM}, 'the page says which directory';
 };
 
 subtest 'compiler' => sub {
@@ -204,6 +215,10 @@ refused 'chapter not in the index', qr{missing from docs/tutorial/README\.md: /t
   'docs/tutorial/new/README.md' => "# New\n", 'docs/tutorial/new/n.qv' => "room n {\n}\n";
 
 refused 'game which does not compile', qr{examples/bbb: b\.qv does not compile}, 'docs/examples/bbb/b.qv' => "BROKEN\n";
+refused 'game without all of its files', qr{examples/bbb: b\.qv compiled without LOGDIR WORDS\.TOK$}m, 'docs/examples/bbb/b.qv' => "INCOMPLETE\n";
+refused 'game with another file', qr{examples/bbb: b\.qv compiled to unexpected AGI$}m, 'docs/examples/bbb/b.qv' => "INTERPRETER\n";
+refused 'game with a directory', qr{examples/bbb: b\.qv compiled to unexpected VOL\.1$}m, 'docs/examples/bbb/b.qv' => "DIRECTORY\n";
+refused 'no licence', qr{no LICENSE to include}, 'LICENSE' => undef;
 refused 'compiler of another version', qr{is qvc 1\.0\.0, but these games are for qvc 2\.0\.0},
   'Cargo.toml' => qq{[package]\nversion = "2.0.0"\n};
 refused 'only nested sources', qr{docs/examples/bbb has no \.qv file at its top level},
@@ -248,6 +263,14 @@ subtest 'chapter and example with the same directory name' => sub {
   is $shared{'/examples/script/'}, ['/tutorial/zebra/', '/examples/zebra/'], 'a script uses the example, and so the chapter';
   my $zip = Archive::Zip->new($root->child('docs/examples/zebra/questive-zebra.zip')->stringify);
   ok $zip->memberNamed("questive-zebra/$_"), $_ for 'docs/tutorial/zebra/art/z.agp', 'docs/examples/zebra/z.qv';
+};
+
+subtest 'game with more volumes' => sub {
+  git('checkout', '-q', '-f', 'v1');
+  put('docs/examples/bbb/b.qv' => "// VOLUMES\nroom b {\n}\n");
+  commit();
+  import_site();
+  ok -f $root->child('docs/examples/bbb/agi/b/VOL.1'), 'published';
 };
 
 subtest 'new content is found, and old content removed' => sub {

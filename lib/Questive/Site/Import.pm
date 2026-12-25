@@ -18,11 +18,14 @@ package Questive::Site::Import {
   use constant RAW      => 'https://raw.githubusercontent.com/questive-tools/questive';
   use constant SECTIONS => qw( tutorial examples );
   use constant OUTPUT   => ( SECTIONS, 'import.json' );
+  # what every compiled game has; a big one could have more volumes, to VOL.15
+  use constant AGI      => qw( LOGDIR OBJECT PICDIR SNDDIR VIEWDIR VOL.0 WORDS.TOK );
 
   # root: this website's checkout
   # repo: a git checkout (or bare clone) of questive-tools/questive
   # ref:  the tag, branch or commit to import
-  # qvc:  the compiler for ref, which is built with cargo if not given
+  # qvc:  a compiler to trust to be the one for ref, which is otherwise built
+  #       with cargo from the source being imported
   sub new ($class, %args)
   {
     my $self = bless {
@@ -555,6 +558,9 @@ package Questive::Site::Import {
   }
 
   # The compiler, built from the source being imported unless one was given.
+  # A given one is trusted: qvc only knows its package version, which many
+  # commits share, so this check finds a mistake but cannot show that it was
+  # built from this commit.
   sub _qvc ($self)
   {
     $self->{compiler} //= do {
@@ -579,7 +585,9 @@ package Questive::Site::Import {
 
   # Compile a game from its download, unpacked on its own, so that a download
   # which cannot be built is never published.  The AGI files of squall.qv are
-  # published in agi/squall, and all of a game's in one zip.
+  # published in agi/squall, and all of a game's in one zip.  That has a
+  # directory named after the zip, as many games have the same source name,
+  # with the licence beside the directories of AGI files.
   sub _compile ($self, $game)
   {
     my $dir = $self->{work}->child('build', $game->{path});
@@ -594,6 +602,16 @@ package Questive::Site::Import {
     POSIX::tzset();
     $self->{time} //= $self->_git('show', '--no-patch', '--format=%ct', $self->{commit});
     my $zip = Archive::Zip->new;
+    my $top = "questive-$game->{name}-agi";
+    my $add = sub ($name, $content) {
+      my $member = $zip->addString($content, "$top/$name");
+      $member->desiredCompressionMethod(Archive::Zip::COMPRESSION_STORED());
+      $member->setLastModFileDateTimeFromUnix($self->{time});
+      $member->unixFileAttributes(0644);
+    };
+    my $license = $self->{src}->child('LICENSE');
+    die "no LICENSE to include with the compiled games\n" unless -f $license;
+    $add->('LICENSE', $license->slurp_raw);
 
     foreach my $main ($game->{main}->@*)
     {
@@ -602,22 +620,29 @@ package Questive::Site::Import {
       $agi->parent->mkpath;
       system($self->_qvc, $dir->child("questive-$game->{name}", 'docs', $game->{path}, $main)->stringify, '-o', "$agi") == 0
         or die "$game->{path}: $main does not compile\n";
-      my @files = sort keys { _files($agi, '.') }->%*;
-      die "$game->{path}: $main compiled to nothing\n" unless @files;
-      foreach my $file (@files)
-      {
-        my $member = $zip->addString($agi->child($file)->slurp_raw, "$name/$file");
-        $member->desiredCompressionMethod(Archive::Zip::COMPRESSION_STORED());
-        $member->setLastModFileDateTimeFromUnix($self->{time});
-        $member->unixFileAttributes(0644);
-      }
+      my @files = _agi_files("$game->{path}: $main", $agi);
+      $add->("$name/$_", $agi->child($_)->slurp_raw) for @files;
       push $game->{agi}->@*, { source => $main, url => "$game->{url}agi/$name/", files => \@files };
     }
 
-    $game->{agi_download} = "questive-$game->{name}-agi.zip";
+    $game->{agi_download} = "$top.zip";
     my $file = $out->child($game->{agi_download});
     die "docs/$game->{path} already has $game->{agi_download}\n" if -e $file;
     $zip->writeToFileNamed("$file") == Archive::Zip::AZ_OK() or die "unable to write $file\n";
+  }
+
+  # The names of the files in a compiled game, which must be all of the ones an
+  # AGI game has and nothing else, such as an interpreter.
+  sub _agi_files ($what, $dir)
+  {
+    my @found = -d $dir ? sort { $a cmp $b } map { $_->basename } $dir->children : ();
+    my %found = map { $_ => 1 } @found;
+    my %known = map { $_ => 1 } AGI, map { "VOL.$_" } 1..15;
+    my @missing    = grep { !$found{$_} } AGI;
+    my @unexpected = grep { !$known{$_} || -l $dir->child($_) || !-f $dir->child($_) } @found;
+    die "$what compiled without @missing\n" if @missing;
+    die "$what compiled to unexpected @unexpected\n" if @unexpected;
+    @found;
   }
 
   sub _publish ($self, $stage)

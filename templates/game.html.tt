@@ -16,7 +16,7 @@
 [% INCLUDE install.html.tt %]
 <h2 id="project-files">Project files</h2>
 <p><a href="[% game.url %][% game.download %]" download>[% game.download %]</a> has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from <code>questive-[% game.name %]/docs/[% game.path %]</code>.</p>
-<p><a href="[% game.url %][% game.agi_download %]" download>[% game.agi_download %]</a> has the compiled game, to play without installing the compiler. Unpack it, and add <code>[% FOR a IN game.agi %][% a.source.remove('\.qv$') | html %][% UNLESS loop.last %]</code> or <code>[% END %][% END %]</code> to <a href="https://www.scummvm.org/">ScummVM</a>.</p>
+<p><a href="[% game.url %][% game.agi_download %]" download>[% game.agi_download %]</a> has the compiled game, to play without installing the compiler. Unpack it, and add <code>[% FOR a IN game.agi %][% game.agi_download.remove('\.zip$') | html %]/[% a.source.remove('\.qv$') | html %][% UNLESS loop.last %]</code> or <code>[% END %][% END %]</code> to <a href="https://www.scummvm.org/">ScummVM</a>.</p>
 [% IF game.shared.size %]
 <p>The game uses files from these, which are in the download too:</p>
 <ul>

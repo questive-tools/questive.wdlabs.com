@@ -77,8 +77,14 @@ C<--check> the version recorded in C<docs/import.json>.
 
 =head2 --qvc PATH
 
-The compiler to build the games with, which must be from the same ref. The
-default is to build it from the imported source, which needs Rust.
+The compiler to build the games with, instead of building it from the imported
+source, which needs Rust.
+
+This one is trusted to be built from the imported commit. Its version must be
+the same, but many commits have the same version, so that does not prove it. If
+it was built from another commit, the games may not match the commit which
+C<docs/import.json> records. Without this option, C<--check> shows whether they
+do.
 
 =head2 --check
 

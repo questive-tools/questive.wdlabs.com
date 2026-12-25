@@ -32,12 +32,15 @@ foreach my $section (qw( tutorial examples ))
       like $page->at('#install-qvc ~ pre')->all_text, qr/--rev $manifest->{commit}\b/, 'says how to install the matching compiler';
       my $agi_zip = Archive::Zip->new($docs->child($game->{agi}->{download})->stringify);
       ok $link{$game->{agi}->{download}}, 'links to compiled game';
+      my($agi_top) = $game->{agi}->{download} =~ m{([^/]+)\.zip$};
+      is [ grep { !m{^\Q$agi_top\E/} } $agi_zip->memberNames ], [], 'it unpacks to its own directory';
+      like $agi_zip->contents("$agi_top/LICENSE"), qr/^MIT License\n\nCopyright/, 'it has the licence';
       is [ map { $_->{source} } $game->{agi}->{games}->@* ], $game->{main}, 'every source is compiled';
       foreach my $agi ($game->{agi}->{games}->@*)
       {
         my($name) = $agi->{url} =~ m{([^/]+)/$};
         is $agi->{files}, bag { item $_ for qw( LOGDIR OBJECT PICDIR SNDDIR VIEWDIR VOL.0 WORDS.TOK ); end }, 'has the AGI files, and no interpreter';
-        ok $agi_zip->contents("$name/$_") eq $docs->child($agi->{url}, $_)->slurp_raw, "$_ is in the zip" for $agi->{files}->@*;
+        ok $agi_zip->contents("$agi_top/$name/$_") eq $docs->child($agi->{url}, $_)->slurp_raw, "$_ is in the zip" for $agi->{files}->@*;
       }
       my $zip = Archive::Zip->new($docs->child($game->{download})->stringify);
       my($prefix) = $game->{download} =~ m{([^/]+)\.zip$};
