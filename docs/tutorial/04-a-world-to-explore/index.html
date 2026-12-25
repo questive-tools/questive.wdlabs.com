@@ -26,6 +26,14 @@
       .qv-links { text-align: center; }
       .qv-play { text-align: center; }
       .qv-play button { font: inherit; padding: 6px 16px; cursor: pointer; }
+      .qv-edit { text-align: left; margin-bottom: 16px; }
+      .qv-edit select { font: inherit; padding: 4px; max-width: 100%; }
+      .qv-edit textarea { box-sizing: border-box; width: 100%; height: 26em; resize: vertical; font: 14px/1.4 monospace; tab-size: 4; }
+      .qv-edit pre { margin: 8px 0; }
+      .qv-edit [role=status] { scroll-margin-bottom: 80px; }
+      .qv-play .qv-edit pre button { font: inherit; padding: 0; border: 0; background: none; color: inherit; text-decoration: underline; }
+      .qv-edit-note { margin: 8px 0; }
+      .qv-edit-note:empty { display: none; }
       /* fits between the header and footer, which are fixed */
       .qv-play iframe { display: block; width: 100%; border: 0; height: clamp(420px, min(75vw + 200px, 100vh - 150px), 730px); scroll-margin-bottom: 80px; }
       .qv-source { font-size: 0.8em; text-align: center; }
@@ -56,10 +64,10 @@
 </div>
 
 
-<p class="qv-links">[ <a href="/tutorial/04-a-world-to-explore/questive-04-a-world-to-explore.zip" download>download project</a> | <a href="/tutorial/04-a-world-to-explore/questive-04-a-world-to-explore-agi.zip" download>compiled game</a> | <a href="#install-qvc">install the compiler</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/v0.3.0/docs/tutorial/04-a-world-to-explore">source on GitHub</a> ]</p>
+<p class="qv-links">[ <a href="/tutorial/04-a-world-to-explore/questive-04-a-world-to-explore.zip" download>download project</a> | <a href="/tutorial/04-a-world-to-explore/questive-04-a-world-to-explore-agi.zip" download>compiled game</a> | <a href="#install-qvc">install the compiler</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/v0.4.0/docs/tutorial/04-a-world-to-explore">source on GitHub</a> ]</p>
 
-<div class="qv-play" data-download="/tutorial/04-a-world-to-explore/questive-04-a-world-to-explore-agi.zip" hidden>
-<p><button type="button" data-agi="/tutorial/04-a-world-to-explore/agi/island/" data-save="tutorial__04-a-world-to-explore__agi__island" data-files="LOGDIR OBJECT PICDIR SNDDIR VIEWDIR VOL.0 WORDS.TOK">Play in your browser</button> <span role="status"></span></p>
+<div class="qv-play" data-download="/tutorial/04-a-world-to-explore/questive-04-a-world-to-explore-agi.zip" data-project="/tutorial/04-a-world-to-explore/questive-04-a-world-to-explore.zip" data-commit="afd4f549d34d2a77a581105b969006697cb4630f" hidden>
+<p><button type="button" data-agi="/tutorial/04-a-world-to-explore/agi/island/" data-save="tutorial__04-a-world-to-explore__agi__island" data-files="LOGDIR OBJECT PICDIR SNDDIR VIEWDIR VOL.0 WORDS.TOK">Play in your browser</button> <button type="button" data-main="island.qv" data-save="tutorial__04-a-world-to-explore__agi__island">Edit</button> <span role="status"></span></p>
 </div>
 
 <p>This chapter gives the island a second room: the cove east of the beach, under the headland. Walk <code>ego</code> off the right of the beach and you are in the cove; walk it off the left of the cove and you are back on the beach.</p>
@@ -154,15 +162,15 @@ note: declared here
 </ol>
 
 <h2 id="install-qvc">Install the compiler</h2>
-<p>You need the <code>qvc</code> compiler. These pages were made from version 0.3.0, which you can download:</p>
+<p>You need the <code>qvc</code> compiler. These pages were made from version 0.4.0, which you can download:</p>
 <ul class="qv-downloads">
-<li>Windows: installer for <a href="https://github.com/questive-tools/questive/releases/download/v0.3.0/qvc-v0.3.0-x86_64-pc-windows-msvc-installer.exe">64-bit</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.3.0/qvc-v0.3.0-i686-pc-windows-msvc-installer.exe">32-bit</a></li>
-<li>Debian and Ubuntu: package for <a href="https://github.com/questive-tools/questive/releases/download/v0.3.0/questive_0.3.0-1_amd64.deb">amd64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.3.0/questive_0.3.0-1_arm64.deb">arm64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.3.0/questive_0.3.0-1_i386.deb">i386</a></li>
-<li>Other Linux: archive for <a href="https://github.com/questive-tools/questive/releases/download/v0.3.0/qvc-v0.3.0-x86_64-unknown-linux-gnu.tar.gz">x86-64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.3.0/qvc-v0.3.0-aarch64-unknown-linux-gnu.tar.gz">ARM64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.3.0/qvc-v0.3.0-i686-unknown-linux-gnu.tar.gz">32-bit x86</a>; unpack it and put <code>qvc</code> on your <code>PATH</code></li>
-<li><a href="https://github.com/questive-tools/questive/releases/tag/v0.3.0">Everything in this release</a></li>
+<li>Windows: installer for <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-pc-windows-msvc-installer.exe">64-bit</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-pc-windows-msvc-installer.exe">32-bit</a></li>
+<li>Debian and Ubuntu: package for <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_amd64.deb">amd64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_arm64.deb">arm64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_i386.deb">i386</a></li>
+<li>Other Linux: archive for <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-unknown-linux-gnu.tar.gz">x86-64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-aarch64-unknown-linux-gnu.tar.gz">ARM64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-unknown-linux-gnu.tar.gz">32-bit x86</a>; unpack it and put <code>qvc</code> on your <code>PATH</code></li>
+<li><a href="https://github.com/questive-tools/questive/releases/tag/v0.4.0">Everything in this release</a></li>
 </ul>
 <p>On other systems, such as macOS, or to build it yourself, use <a href="https://www.rust-lang.org/tools/install">Rust</a> and Git. This does not need a checkout of the Questive repository, and can be run from any directory:</p>
-<pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev 2f7cba56bdef37bc77f669dfe05c3b64de625e0d --locked
+<pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev afd4f549d34d2a77a581105b969006697cb4630f --locked
 </code></pre>
 
 <h2 id="project-files">Project files</h2>
@@ -188,7 +196,7 @@ note: declared here
 </div>
 
 
-<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.3.0">Questive v0.3.0</a>.</p>
+<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.4.0">Questive v0.4.0</a>.</p>
 </article>
 <script src="/js/play.js"></script>
 

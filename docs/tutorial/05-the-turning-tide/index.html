@@ -26,6 +26,14 @@
       .qv-links { text-align: center; }
       .qv-play { text-align: center; }
       .qv-play button { font: inherit; padding: 6px 16px; cursor: pointer; }
+      .qv-edit { text-align: left; margin-bottom: 16px; }
+      .qv-edit select { font: inherit; padding: 4px; max-width: 100%; }
+      .qv-edit textarea { box-sizing: border-box; width: 100%; height: 26em; resize: vertical; font: 14px/1.4 monospace; tab-size: 4; }
+      .qv-edit pre { margin: 8px 0; }
+      .qv-edit [role=status] { scroll-margin-bottom: 80px; }
+      .qv-play .qv-edit pre button { font: inherit; padding: 0; border: 0; background: none; color: inherit; text-decoration: underline; }
+      .qv-edit-note { margin: 8px 0; }
+      .qv-edit-note:empty { display: none; }
       /* fits between the header and footer, which are fixed */
       .qv-play iframe { display: block; width: 100%; border: 0; height: clamp(420px, min(75vw + 200px, 100vh - 150px), 730px); scroll-margin-bottom: 80px; }
       .qv-source { font-size: 0.8em; text-align: center; }
@@ -56,10 +64,10 @@
 </div>
 
 
-<p class="qv-links">[ <a href="/tutorial/05-the-turning-tide/questive-05-the-turning-tide.zip" download>download project</a> | <a href="/tutorial/05-the-turning-tide/questive-05-the-turning-tide-agi.zip" download>compiled game</a> | <a href="#install-qvc">install the compiler</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/v0.3.0/docs/tutorial/05-the-turning-tide">source on GitHub</a> ]</p>
+<p class="qv-links">[ <a href="/tutorial/05-the-turning-tide/questive-05-the-turning-tide.zip" download>download project</a> | <a href="/tutorial/05-the-turning-tide/questive-05-the-turning-tide-agi.zip" download>compiled game</a> | <a href="#install-qvc">install the compiler</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/v0.4.0/docs/tutorial/05-the-turning-tide">source on GitHub</a> ]</p>
 
-<div class="qv-play" data-download="/tutorial/05-the-turning-tide/questive-05-the-turning-tide-agi.zip" hidden>
-<p><button type="button" data-agi="/tutorial/05-the-turning-tide/agi/island/" data-save="tutorial__05-the-turning-tide__agi__island" data-files="LOGDIR OBJECT PICDIR SNDDIR VIEWDIR VOL.0 WORDS.TOK">Play in your browser</button> <span role="status"></span></p>
+<div class="qv-play" data-download="/tutorial/05-the-turning-tide/questive-05-the-turning-tide-agi.zip" data-project="/tutorial/05-the-turning-tide/questive-05-the-turning-tide.zip" data-commit="afd4f549d34d2a77a581105b969006697cb4630f" hidden>
+<p><button type="button" data-agi="/tutorial/05-the-turning-tide/agi/island/" data-save="tutorial__05-the-turning-tide__agi__island" data-files="LOGDIR OBJECT PICDIR SNDDIR VIEWDIR VOL.0 WORDS.TOK">Play in your browser</button> <button type="button" data-main="island.qv" data-save="tutorial__05-the-turning-tide__agi__island">Edit</button> <span role="status"></span></p>
 </div>
 
 <p>Until now, the island has been the same every time you came back. In this chapter it starts to remember. The game keeps track of the tide, which turns each time you come down to the cove, and of how often you have been on the beach, and each room describes what it finds. When the tide has turned far enough, a crab appears at the rock pool, the first thing on the island besides <code>ego</code> that moves.</p>
@@ -161,7 +169,7 @@ room cove {
 <li><code>let $stages = 4;</code> declares a binding that can never be assigned. Use <code>let</code> for a value that does not change, so that the name says what the number means.</li>
 </ul>
 <p>Every binding has a type, which comes from its initializer: <code>$tide</code> and <code>$beach_visits</code> are integers, and <code>$found_crab</code> is a boolean, which is <code>true</code> or <code>false</code>. A binding of one type cannot be given a value of the other.</p>
-<p>On AGI, integers are whole numbers from 0 to 255. There are no negative numbers. Some values are known when the game is compiled: numbers like <code>300</code>, <code>let</code> bindings whose initializers are known, and arithmetic on known values, like <code>$stages + 300</code>. These must be in that range, or <code>qvc</code> reports an error. A <code>var</code> binding is never known in advance, because the game may change it, so arithmetic on it is worked out while the game runs, and wraps around instead: one more than 255 is 0, and one less than 0 is 255. So <code>let $a = 255; var $b = $a + 1;</code> is an error, but <code>var $a = 255; var $b = $a + 1;</code> is fine, and <code>$b</code> starts at 0. <a href="https://github.com/questive-tools/questive/blob/v0.3.0/docs/DESIGN.md">The design</a> has the exact rules.</p>
+<p>On AGI, integers are whole numbers from 0 to 255. There are no negative numbers. Some values are known when the game is compiled: numbers like <code>300</code>, <code>let</code> bindings whose initializers are known, and arithmetic on known values, like <code>$stages + 300</code>. These must be in that range, or <code>qvc</code> reports an error. A <code>var</code> binding is never known in advance, because the game may change it, so arithmetic on it is worked out while the game runs, and wraps around instead: one more than 255 is 0, and one less than 0 is 255. So <code>let $a = 255; var $b = $a + 1;</code> is an error, but <code>var $a = 255; var $b = $a + 1;</code> is fine, and <code>$b</code> starts at 0. <a href="https://github.com/questive-tools/questive/blob/v0.4.0/docs/DESIGN.md">The design</a> has the exact rules.</p>
 <h3 id="where-bindings-live">Where bindings live</h3>
 <p><code>$stages</code>, <code>$tide</code>, <code>$beach_visits</code> and <code>$found_crab</code> are declared outside any room, so they are global: every room can use them, and they keep their values for the whole game, from room to room. They get their starting values when the game starts.</p>
 <p><code>$pool_covered</code> is declared inside the cove, so it is a room binding: only the cove can use it, and it is set up afresh, from its initializer, every time <code>ego</code> comes into the cove, just before <code>on enter</code> runs. Its initializer, <code>$tide == 2</code>, is a comparison, so it is a boolean: <code>true</code> when the tide is high. <code>$crab_appears</code> is a room binding too, <code>true</code> on the visit that finds the crab.</p>
@@ -200,7 +208,7 @@ room cove {
 <pre><code class="language-sh">cd docs/tutorial/05-the-turning-tide
 qvc island.qv -o island
 </code></pre>
-<p><a href="https://github.com/questive-tools/questive/tree/v0.3.0/docs/tutorial/05-the-turning-tide/art"><code>art</code></a> holds chapter 4&#39;s pictures and view, with their scripts, unchanged, and the crab&#39;s view, <code>crab.agv</code>, which <a href="/tutorial/05-the-turning-tide/art/crab.py"><code>crab.py</code></a> generates. Run <code>python3 art/crab.py --preview crab.png</code> to see its poses.</p>
+<p><a href="https://github.com/questive-tools/questive/tree/v0.4.0/docs/tutorial/05-the-turning-tide/art"><code>art</code></a> holds chapter 4&#39;s pictures and view, with their scripts, unchanged, and the crab&#39;s view, <code>crab.agv</code>, which <a href="/tutorial/05-the-turning-tide/art/crab.py"><code>crab.py</code></a> generates. Run <code>python3 art/crab.py --preview crab.png</code> to see its poses.</p>
 <h2 id="play-it">Play it</h2>
 <p>Run the directory in ScummVM:</p>
 <pre><code class="language-sh">scummvm -p island agi-fanmade
@@ -244,15 +252,15 @@ note: it is declared with `let`, so it is immutable
 </ol>
 
 <h2 id="install-qvc">Install the compiler</h2>
-<p>You need the <code>qvc</code> compiler. These pages were made from version 0.3.0, which you can download:</p>
+<p>You need the <code>qvc</code> compiler. These pages were made from version 0.4.0, which you can download:</p>
 <ul class="qv-downloads">
-<li>Windows: installer for <a href="https://github.com/questive-tools/questive/releases/download/v0.3.0/qvc-v0.3.0-x86_64-pc-windows-msvc-installer.exe">64-bit</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.3.0/qvc-v0.3.0-i686-pc-windows-msvc-installer.exe">32-bit</a></li>
-<li>Debian and Ubuntu: package for <a href="https://github.com/questive-tools/questive/releases/download/v0.3.0/questive_0.3.0-1_amd64.deb">amd64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.3.0/questive_0.3.0-1_arm64.deb">arm64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.3.0/questive_0.3.0-1_i386.deb">i386</a></li>
-<li>Other Linux: archive for <a href="https://github.com/questive-tools/questive/releases/download/v0.3.0/qvc-v0.3.0-x86_64-unknown-linux-gnu.tar.gz">x86-64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.3.0/qvc-v0.3.0-aarch64-unknown-linux-gnu.tar.gz">ARM64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.3.0/qvc-v0.3.0-i686-unknown-linux-gnu.tar.gz">32-bit x86</a>; unpack it and put <code>qvc</code> on your <code>PATH</code></li>
-<li><a href="https://github.com/questive-tools/questive/releases/tag/v0.3.0">Everything in this release</a></li>
+<li>Windows: installer for <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-pc-windows-msvc-installer.exe">64-bit</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-pc-windows-msvc-installer.exe">32-bit</a></li>
+<li>Debian and Ubuntu: package for <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_amd64.deb">amd64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_arm64.deb">arm64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_i386.deb">i386</a></li>
+<li>Other Linux: archive for <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-unknown-linux-gnu.tar.gz">x86-64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-aarch64-unknown-linux-gnu.tar.gz">ARM64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-unknown-linux-gnu.tar.gz">32-bit x86</a>; unpack it and put <code>qvc</code> on your <code>PATH</code></li>
+<li><a href="https://github.com/questive-tools/questive/releases/tag/v0.4.0">Everything in this release</a></li>
 </ul>
 <p>On other systems, such as macOS, or to build it yourself, use <a href="https://www.rust-lang.org/tools/install">Rust</a> and Git. This does not need a checkout of the Questive repository, and can be run from any directory:</p>
-<pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev 2f7cba56bdef37bc77f669dfe05c3b64de625e0d --locked
+<pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev afd4f549d34d2a77a581105b969006697cb4630f --locked
 </code></pre>
 
 <h2 id="project-files">Project files</h2>
@@ -280,7 +288,7 @@ note: it is declared with `let`, so it is immutable
 </div>
 
 
-<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.3.0">Questive v0.3.0</a>.</p>
+<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.4.0">Questive v0.4.0</a>.</p>
 </article>
 <script src="/js/play.js"></script>
 

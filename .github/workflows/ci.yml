@@ -19,9 +19,25 @@ jobs:
           install-modules-with: cpanm
           install-modules-args: --with-test
       - run: prove -lr t
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node t/edit.mjs
+
+  browser:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, chrome]
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 t/browser/test_editor.py -v
+        env:
+          BROWSER: ${{ matrix.browser }}
 
   # The pages and compiled games must be what import.pl generates from the
-  # version they record.  This also builds that version's compiler.
+  # version they record.  This also builds that version's compilers.
   import:
     runs-on: ubuntu-latest
     steps:
@@ -30,6 +46,12 @@ jobs:
         with:
           perl-version: "5.42"
           install-modules-with: cpanm
+      # The compiler for web pages is only the same if Rust is.
+      - name: Install the Rust it was imported with
+        run: |
+          rust=$(jq -r .qvc.rust docs/import.json)
+          rustup toolchain install "$rust" --profile minimal --target wasm32-unknown-unknown --no-self-update
+          echo "RUSTUP_TOOLCHAIN=$rust" >> "$GITHUB_ENV"
       # import.pl works offline, so it does not know what a release contains.
       - name: Check the release downloads exist
         run: |

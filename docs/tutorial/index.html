@@ -26,6 +26,14 @@
       .qv-links { text-align: center; }
       .qv-play { text-align: center; }
       .qv-play button { font: inherit; padding: 6px 16px; cursor: pointer; }
+      .qv-edit { text-align: left; margin-bottom: 16px; }
+      .qv-edit select { font: inherit; padding: 4px; max-width: 100%; }
+      .qv-edit textarea { box-sizing: border-box; width: 100%; height: 26em; resize: vertical; font: 14px/1.4 monospace; tab-size: 4; }
+      .qv-edit pre { margin: 8px 0; }
+      .qv-edit [role=status] { scroll-margin-bottom: 80px; }
+      .qv-play .qv-edit pre button { font: inherit; padding: 0; border: 0; background: none; color: inherit; text-decoration: underline; }
+      .qv-edit-note { margin: 8px 0; }
+      .qv-edit-note:empty { display: none; }
       /* fits between the header and footer, which are fixed */
       .qv-play iframe { display: block; width: 100%; border: 0; height: clamp(420px, min(75vw + 200px, 100vh - 150px), 730px); scroll-margin-bottom: 80px; }
       .qv-source { font-size: 0.8em; text-align: center; }
@@ -47,7 +55,7 @@
       
       <h1 id="questive-tutorial">Questive tutorial</h1>
 
-<p>Each chapter is a small, complete game that you can compile and play, introducing a few language features at a time. The tutorial teaches by example; <a href="https://github.com/questive-tools/questive/blob/v0.3.0/docs/DESIGN.md">the design document</a> describes the language in more detail.</p>
+<p>Each chapter is a small, complete game that you can compile and play, introducing a few language features at a time. The tutorial teaches by example; <a href="https://github.com/questive-tools/questive/blob/v0.4.0/docs/DESIGN.md">the design document</a> describes the language in more detail.</p>
 <p>Chapter 1 is a standalone Hello World. From chapter 2 on, the chapters build one adventure, set on Gull Island and its lighthouse: each chapter extends the previous chapter&#39;s game, and keeps a complete copy of it, with its pictures and views, that compiles on its own.</p>
 <ol class="qv-games">
 <li><a href="/tutorial/01-hello-world/">Hello, World!</a><div>Features: <code>ego</code> and its starting <code>location</code>, rooms, <code>on enter</code>, <code>print</code>, <code>quit</code>, comments. Targets: AGI 2</div></li>
@@ -60,18 +68,18 @@
 <li><a href="/tutorial/08-charting-the-island/">Charting the Island</a><div>Features: Splitting a game into files with <code>use</code>, import order, resource paths relative to their file, reopening areas and rooms, adding handlers to them. Targets: AGI 2</div></li>
 <li><a href="/tutorial/09-a-light-to-carry/">A Light to Carry</a><div>Features: Managed and unmanaged objects, <code>location</code>, <code>name</code> and <code>words</code>, placed objects, typing <code>take</code>, <code>drop</code> and <code>inventory</code>, Tab, <code>on take</code> and <code>default()</code>, <code>ego.has</code>, <code>is_nowhere</code>, <code>move_to</code> and <code>remove</code>. Targets: AGI 2</div></li>
 </ol>
-<p>Standalone examples, outside the chapters, show other workflows. <a href="/examples/lighthouse-keeper/">The lighthouse keeper</a> builds its characters&#39; views from PNG frames drawn in a paint program. <a href="/examples/the-gulls-feather/">The gull&#39;s feather</a> changes <code>ego</code>&#39;s view as the game runs, with <code>ego.set_view</code>. <a href="/examples/keyboard-shortcuts/">Keyboard shortcuts</a> gives the player function keys that run the game&#39;s own code, with <code>on key</code>. <a href="/examples/postcards/">Postcards from the island</a> steps through rooms with a key, and moves the player home when an object is taken, with <code>ego.move_to</code>. <a href="/examples/the-stowaway/">The stowaway</a> stands in a pose that is not part of his walk, with <code>walk_from</code>. <a href="/examples/the-squall/">The squall</a> blows a sailor over and lets him get up before the player can walk him again, with <code>ego.walk</code>, <code>ego.play</code> and <code>with ego.suspend_control</code>, while a gull patrols the sky, with <code>walk_to</code>.</p>
+<p>Standalone examples, outside the chapters, show other workflows. <a href="/examples/lighthouse-keeper/">The lighthouse keeper</a> builds its characters&#39; views from PNG frames drawn in a paint program. <a href="/examples/the-gulls-feather/">The gull&#39;s feather</a> changes <code>ego</code>&#39;s view as the game runs, with <code>ego.set_view</code>. <a href="/examples/keyboard-shortcuts/">Keyboard shortcuts</a> gives the player function keys that run the game&#39;s own code, with <code>on key</code>. <a href="/examples/postcards/">Postcards from the island</a> steps through rooms with a key, and moves the player home when an object is taken, with <code>ego.move_to</code>. <a href="/examples/the-stowaway/">The stowaway</a> stands in a pose that is not part of his walk, with <code>walk_from</code>. <a href="/examples/the-squall/">The squall</a> blows a sailor over and lets him get up before the player can walk him again, with <code>ego.walk</code>, <code>ego.play</code> and <code>with ego.suspend_control</code>, while a gull patrols the sky, with <code>walk_to</code>. <a href="/examples/the-crab/">The crab</a> knocks him over when they touch, with <code>on touch</code>. <a href="/examples/the-keepers-chest/">The keeper&#39;s chest</a> understands commands of the author&#39;s own, with <code>verb</code>.</p>
 <h2 id="before-you-start">Before you start</h2>
 
-<p>You need the <code>qvc</code> compiler. These pages were made from version 0.3.0, which you can download:</p>
+<p>You need the <code>qvc</code> compiler. These pages were made from version 0.4.0, which you can download:</p>
 <ul class="qv-downloads">
-<li>Windows: installer for <a href="https://github.com/questive-tools/questive/releases/download/v0.3.0/qvc-v0.3.0-x86_64-pc-windows-msvc-installer.exe">64-bit</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.3.0/qvc-v0.3.0-i686-pc-windows-msvc-installer.exe">32-bit</a></li>
-<li>Debian and Ubuntu: package for <a href="https://github.com/questive-tools/questive/releases/download/v0.3.0/questive_0.3.0-1_amd64.deb">amd64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.3.0/questive_0.3.0-1_arm64.deb">arm64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.3.0/questive_0.3.0-1_i386.deb">i386</a></li>
-<li>Other Linux: archive for <a href="https://github.com/questive-tools/questive/releases/download/v0.3.0/qvc-v0.3.0-x86_64-unknown-linux-gnu.tar.gz">x86-64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.3.0/qvc-v0.3.0-aarch64-unknown-linux-gnu.tar.gz">ARM64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.3.0/qvc-v0.3.0-i686-unknown-linux-gnu.tar.gz">32-bit x86</a>; unpack it and put <code>qvc</code> on your <code>PATH</code></li>
-<li><a href="https://github.com/questive-tools/questive/releases/tag/v0.3.0">Everything in this release</a></li>
+<li>Windows: installer for <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-pc-windows-msvc-installer.exe">64-bit</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-pc-windows-msvc-installer.exe">32-bit</a></li>
+<li>Debian and Ubuntu: package for <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_amd64.deb">amd64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_arm64.deb">arm64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_i386.deb">i386</a></li>
+<li>Other Linux: archive for <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-unknown-linux-gnu.tar.gz">x86-64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-aarch64-unknown-linux-gnu.tar.gz">ARM64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-unknown-linux-gnu.tar.gz">32-bit x86</a>; unpack it and put <code>qvc</code> on your <code>PATH</code></li>
+<li><a href="https://github.com/questive-tools/questive/releases/tag/v0.4.0">Everything in this release</a></li>
 </ul>
 <p>On other systems, such as macOS, or to build it yourself, use <a href="https://www.rust-lang.org/tools/install">Rust</a> and Git. This does not need a checkout of the Questive repository, and can be run from any directory:</p>
-<pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev 2f7cba56bdef37bc77f669dfe05c3b64de625e0d --locked
+<pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev afd4f549d34d2a77a581105b969006697cb4630f --locked
 </code></pre>
 
 <p>This builds <code>qvc</code> and installs it in Cargo&#39;s <code>bin</code> directory: <code>~/.cargo/bin</code> on Linux and macOS, or <code>%USERPROFILE%\.cargo\bin</code> on Windows. Installing Rust with rustup normally puts that directory on your <code>PATH</code>. Check that the compiler runs:</p>
@@ -85,8 +93,8 @@
 <h2 id="prebuilt-games">Prebuilt games</h2>
 <p>CI compiles every chapter on each run and uploads the result as the <code>tutorial-games</code> artifact, which you can download from the run&#39;s summary page on GitHub. It has a directory per chapter, such as <code>01-hello-world/</code>, holding that chapter&#39;s AGI files, ready to play in ScummVM or to copy next to an interpreter, as the chapter describes. It contains only the generated game data, never interpreter files.</p>
 
-<p class="qv-links">[ <a href="https://github.com/questive-tools/questive/tree/v0.3.0/docs/tutorial">source on GitHub</a> ]</p>
-<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.3.0">Questive v0.3.0</a>.</p>
+<p class="qv-links">[ <a href="https://github.com/questive-tools/questive/tree/v0.4.0/docs/tutorial">source on GitHub</a> ]</p>
+<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.4.0">Questive v0.4.0</a>.</p>
 
     </div>
     <div class="nx-footer">

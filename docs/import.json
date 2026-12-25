@@ -1,5 +1,5 @@
 {
-   "commit" : "2f7cba56bdef37bc77f669dfe05c3b64de625e0d",
+   "commit" : "afd4f549d34d2a77a581105b969006697cb4630f",
    "examples" : [
       {
          "agi" : {
@@ -73,6 +73,43 @@
       },
       {
          "agi" : {
+            "download" : "/examples/the-crab/questive-the-crab-agi.zip",
+            "games" : [
+               {
+                  "files" : [
+                     "LOGDIR",
+                     "OBJECT",
+                     "PICDIR",
+                     "SNDDIR",
+                     "VIEWDIR",
+                     "VOL.0",
+                     "WORDS.TOK"
+                  ],
+                  "save" : "examples__the-crab__agi__crab",
+                  "source" : "crab.qv",
+                  "url" : "/examples/the-crab/agi/crab/"
+               }
+            ]
+         },
+         "download" : "/examples/the-crab/questive-the-crab.zip",
+         "files" : [
+            "crab.qv"
+         ],
+         "main" : [
+            "crab.qv"
+         ],
+         "shared" : [
+            "/tutorial/04-a-world-to-explore/",
+            "/tutorial/05-the-turning-tide/",
+            "/examples/lighthouse-keeper/",
+            "/examples/the-squall/",
+            "/examples/the-stowaway/"
+         ],
+         "title" : "The crab: something that knocks the player over",
+         "url" : "/examples/the-crab/"
+      },
+      {
+         "agi" : {
             "download" : "/examples/the-gulls-feather/questive-the-gulls-feather-agi.zip",
             "games" : [
                {
@@ -104,6 +141,39 @@
          ],
          "title" : "The gull's feather: changing ego's view",
          "url" : "/examples/the-gulls-feather/"
+      },
+      {
+         "agi" : {
+            "download" : "/examples/the-keepers-chest/questive-the-keepers-chest-agi.zip",
+            "games" : [
+               {
+                  "files" : [
+                     "LOGDIR",
+                     "OBJECT",
+                     "PICDIR",
+                     "SNDDIR",
+                     "VIEWDIR",
+                     "VOL.0",
+                     "WORDS.TOK"
+                  ],
+                  "save" : "examples__the-keepers-chest__agi__chest",
+                  "source" : "chest.qv",
+                  "url" : "/examples/the-keepers-chest/agi/chest/"
+               }
+            ]
+         },
+         "download" : "/examples/the-keepers-chest/questive-the-keepers-chest.zip",
+         "files" : [
+            "chest.qv"
+         ],
+         "main" : [
+            "chest.qv"
+         ],
+         "shared" : [
+            "/examples/lighthouse-keeper/"
+         ],
+         "title" : "The keeper's chest: verbs of your own",
+         "url" : "/examples/the-keepers-chest/"
       },
       {
          "agi" : {
@@ -279,8 +349,12 @@
          "url" : "/examples/the-stowaway/"
       }
    ],
+   "qvc" : {
+      "rust" : "1.99.1",
+      "url" : "/qvc/afd4f549d34d2a77a581105b969006697cb4630f/"
+   },
    "repository" : "https://github.com/questive-tools/questive",
-   "tag" : "v0.3.0",
+   "tag" : "v0.4.0",
    "tutorial" : [
       {
          "agi" : {

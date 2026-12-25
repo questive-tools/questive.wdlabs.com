@@ -17,7 +17,7 @@ package Questive::Site::Import {
   use constant GITHUB   => 'https://github.com/questive-tools/questive';
   use constant RAW      => 'https://raw.githubusercontent.com/questive-tools/questive';
   use constant SECTIONS => qw( tutorial examples );
-  use constant OUTPUT   => ( SECTIONS, 'import.json' );
+  use constant OUTPUT   => ( SECTIONS, 'qvc', 'import.json' );
   # what every compiled game has; a big one could have more volumes, to VOL.15
   use constant AGI      => qw( LOGDIR OBJECT PICDIR SNDDIR VIEWDIR VOL.0 WORDS.TOK );
 
@@ -26,12 +26,14 @@ package Questive::Site::Import {
   # ref:  the tag, branch or commit to import
   # qvc:  a compiler to trust to be the one for ref, which is otherwise built
   #       with cargo from the source being imported
+  # qvc_wasm: the same for the compiler for web pages, for tests
   sub new ($class, %args)
   {
     my $self = bless {
       root => path($args{root} // '.')->absolute,
       repo => path($args{repo})->absolute,
       qvc  => $args{qvc},
+      qvc_wasm => $args{qvc_wasm},
     }, $class;
     $self->{docs} = $self->{root}->child('docs');
     $self->_resolve_ref($args{ref} // 'HEAD');
@@ -52,6 +54,14 @@ package Questive::Site::Import {
   # published pages.
   sub compare ($self)
   {
+    # Only the same Rust gives the same bytes, so say that rather than differ.
+    my $manifest = $self->{docs}->child('import.json');
+    if(!defined $self->{qvc_wasm} && -f $manifest)
+    {
+      my $was = JSON::MaybeXS::decode_json($manifest->slurp_raw)->{qvc}->{rust} // '';
+      my $rust = $self->_rust;
+      die "docs/qvc was built with Rust $was, and this is $rust: try RUSTUP_TOOLCHAIN=$was\n" if $was && $was ne $rust;
+    }
     my $stage = $self->_generate;
     my %new = _files($stage, OUTPUT);
     my %old = _files($self->{docs}, OUTPUT);
@@ -164,6 +174,7 @@ package Questive::Site::Import {
     $self->_discover;
     $self->_copy_files;
     $self->_write_game($_) for $self->_games;
+    $self->_write_web_compiler;
     $self->_write_tutorial_index;
     $self->_write_examples_index;
     $self->_write_manifest;
@@ -484,6 +495,7 @@ package Questive::Site::Import {
       repository => GITHUB,
       commit     => $self->{commit},
       tag        => $self->{tag},
+      qvc        => { url => "/qvc/$self->{commit}/", rust => $self->_rust },
       map {
         $_ => [
           map {
@@ -583,6 +595,47 @@ package Questive::Site::Import {
     };
   }
 
+  sub _rust ($self)
+  {
+    return 'none' if defined $self->{qvc_wasm};
+    $self->{rust} //= do {
+      my($version) = (`rustc --version` // '') =~ /^rustc (\S+)/ or die "unable to run rustc: install Rust\n";
+      $version;
+    };
+  }
+
+  # The compiler for web pages, for editing the games, with its licences.  The
+  # bytes only depend on the source and the version of Rust.  They are in a
+  # directory for the commit, as qvc.js and qvc.wasm have to be from the same
+  # one, and a page or a cache may be older than the site.
+  sub _write_web_compiler ($self)
+  {
+    my $web = $self->{src}->child('web');
+    die "questive @{[ $self->_version ]} has no compiler for web pages\n" unless -f $web->child('qvc.js');
+    my $wasm = $self->{qvc_wasm};
+    if(!defined $wasm)
+    {
+      my $target = $self->{work}->child('target');
+      my $cargo = $ENV{CARGO_HOME} // path('~/.cargo')->stringify;
+      # Panic messages have paths in them.  With the rust-src component, those of
+      # Rust's own source are local ones unless they are given their usual name.
+      my($sysroot) = (`rustc --print sysroot` // '') =~ /^(.+)$/m or die "unable to find Rust's directory\n";
+      my($hash) = (`rustc -vV` // '') =~ /^commit-hash: ([0-9a-f]+)$/m or die "unable to find Rust's commit\n";
+      local $ENV{CARGO_ENCODED_RUSTFLAGS} = join "\x1f", map { "--remap-path-prefix=$_" }
+        "$cargo=/cargo", "$self->{src}=/questive", "$sysroot/lib/rustlib/src/rust=/rustc/$hash";
+      system('cargo', 'build', '--quiet', '--locked', '--package', 'questive-web', '--profile', 'web',
+        '--target', 'wasm32-unknown-unknown',
+        '--manifest-path', $self->{src}->child('Cargo.toml')->stringify, '--target-dir', "$target") == 0
+        or die "unable to build the compiler for web pages: try rustup target add wasm32-unknown-unknown\n";
+      $wasm = $target->child('wasm32-unknown-unknown/web/questive_web.wasm');
+    }
+    my $out = $self->{out}->child('qvc', $self->{commit});
+    $out->mkpath;
+    $out->child('qvc.wasm')->spew_raw(path($wasm)->slurp_raw);
+    $out->child($_->basename)->spew_raw($_->slurp_raw)
+      for $web->child('qvc.js'), map { $self->{src}->child($_) } qw( LICENSE THIRD-PARTY-NOTICES.txt );
+  }
+
   # Compile a game from its download, unpacked on its own, so that a download
   # which cannot be built is never published.  The AGI files of squall.qv are
   # published in agi/squall, and all of a game's in one zip.  That has a
@@ -636,12 +689,13 @@ package Questive::Site::Import {
   # AGI files.  Readers lose their saves if this changes, and could load another
   # game's if two were the same, so it is reversible: / is __, and any other byte
   # which the player does not allow, or _ itself, is _ and two hex digits.
+  # edit.js adds __edited, and the player allows 100 characters in all.
   sub save_name ($class, $url)
   {
     my $name = $url =~ s{^/|/$}{}gr;
     utf8::encode($name);
     $name =~ s{([^A-Za-z0-9-])}{ $1 eq '/' ? '__' : sprintf '_%02x', ord $1 }ge;
-    die "$url is too long to name saves after\n" if length $name > 100;
+    die "$url is too long to name saves after\n" if length $name > 100 - length '__edited';
     $name;
   }
 

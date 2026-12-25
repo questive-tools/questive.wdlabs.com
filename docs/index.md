@@ -48,7 +48,8 @@ interpreter, as in the screenshot at the top of this page.
 Questive is in early development. There are
 [early releases](https://github.com/questive-tools/questive/releases), and
 the [tutorial](/tutorial/) and [examples](/examples/) say
-[how to install](/tutorial/#before-you-start) the version they need.
+[how to install](/tutorial/#before-you-start) the version they need. You can
+also play and edit each game in its page, with nothing to install.
 
 The compiler builds AGI 2 games with:
 
@@ -56,11 +57,13 @@ The compiler builds AGI 2 games with:
 * characters drawn in an AGI editor, or as PNG frames in a paint program
 * variables and conditions, shown in messages
 * objects to take, drop and list by typing commands
+* something to happen when `ego` touches another character
 * function keys which run the game's own code
 * scripted movement and animation, for `ego` and other characters
 
-Games cannot define typed commands of their own yet, such as the
-`look at the fish` above: that is planned.
+A game can also declare typed commands of its own, each with a default
+response. Responses for one object or place, such as to `look at the fish`
+above, are planned.
 
 The games run in ScummVM and on Sierra's original DOS interpreter. Simple
 ones have been run on an XT-class PC.
