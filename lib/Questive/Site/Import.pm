@@ -615,7 +615,12 @@ package Questive::Site::Import {
     {
       my $target = $self->{work}->child('target');
       my $cargo = $ENV{CARGO_HOME} // path('~/.cargo')->stringify;
-      local $ENV{CARGO_ENCODED_RUSTFLAGS} = join "\x1f", map { "--remap-path-prefix=$_" } "$cargo=/cargo", "$self->{src}=/questive";
+      # Panic messages have paths in them.  With the rust-src component, those of
+      # Rust's own source are local ones unless they are given their usual name.
+      my($sysroot) = (`rustc --print sysroot` // '') =~ /^(.+)$/m or die "unable to find Rust's directory\n";
+      my($hash) = (`rustc -vV` // '') =~ /^commit-hash: ([0-9a-f]+)$/m or die "unable to find Rust's commit\n";
+      local $ENV{CARGO_ENCODED_RUSTFLAGS} = join "\x1f", map { "--remap-path-prefix=$_" }
+        "$cargo=/cargo", "$self->{src}=/questive", "$sysroot/lib/rustlib/src/rust=/rustc/$hash";
       system('cargo', 'build', '--quiet', '--locked', '--package', 'questive-web', '--profile', 'web',
         '--target', 'wasm32-unknown-unknown',
         '--manifest-path', $self->{src}->child('Cargo.toml')->stringify, '--target-dir', "$target") == 0
