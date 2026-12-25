@@ -2,6 +2,24 @@
    "commit" : "2f7cba56bdef37bc77f669dfe05c3b64de625e0d",
    "examples" : [
       {
+         "agi" : {
+            "download" : "/examples/keyboard-shortcuts/questive-keyboard-shortcuts-agi.zip",
+            "games" : [
+               {
+                  "files" : [
+                     "LOGDIR",
+                     "OBJECT",
+                     "PICDIR",
+                     "SNDDIR",
+                     "VIEWDIR",
+                     "VOL.0",
+                     "WORDS.TOK"
+                  ],
+                  "source" : "shortcuts.qv",
+                  "url" : "/examples/keyboard-shortcuts/agi/shortcuts/"
+               }
+            ]
+         },
          "download" : "/examples/keyboard-shortcuts/questive-keyboard-shortcuts.zip",
          "files" : [
             "shortcuts.qv"
@@ -18,6 +36,24 @@
          "url" : "/examples/keyboard-shortcuts/"
       },
       {
+         "agi" : {
+            "download" : "/examples/postcards/questive-postcards-agi.zip",
+            "games" : [
+               {
+                  "files" : [
+                     "LOGDIR",
+                     "OBJECT",
+                     "PICDIR",
+                     "SNDDIR",
+                     "VIEWDIR",
+                     "VOL.0",
+                     "WORDS.TOK"
+                  ],
+                  "source" : "postcards.qv",
+                  "url" : "/examples/postcards/agi/postcards/"
+               }
+            ]
+         },
          "download" : "/examples/postcards/questive-postcards.zip",
          "files" : [
             "postcards.qv"
@@ -34,6 +70,24 @@
          "url" : "/examples/postcards/"
       },
       {
+         "agi" : {
+            "download" : "/examples/the-gulls-feather/questive-the-gulls-feather-agi.zip",
+            "games" : [
+               {
+                  "files" : [
+                     "LOGDIR",
+                     "OBJECT",
+                     "PICDIR",
+                     "SNDDIR",
+                     "VIEWDIR",
+                     "VOL.0",
+                     "WORDS.TOK"
+                  ],
+                  "source" : "feather.qv",
+                  "url" : "/examples/the-gulls-feather/agi/feather/"
+               }
+            ]
+         },
          "download" : "/examples/the-gulls-feather/questive-the-gulls-feather.zip",
          "files" : [
             "feather.qv"
@@ -49,6 +103,24 @@
          "url" : "/examples/the-gulls-feather/"
       },
       {
+         "agi" : {
+            "download" : "/examples/lighthouse-keeper/questive-lighthouse-keeper-agi.zip",
+            "games" : [
+               {
+                  "files" : [
+                     "LOGDIR",
+                     "OBJECT",
+                     "PICDIR",
+                     "SNDDIR",
+                     "VIEWDIR",
+                     "VOL.0",
+                     "WORDS.TOK"
+                  ],
+                  "source" : "keeper.qv",
+                  "url" : "/examples/lighthouse-keeper/agi/keeper/"
+               }
+            ]
+         },
          "download" : "/examples/lighthouse-keeper/questive-lighthouse-keeper.zip",
          "files" : [
             "art/beach.agp",
@@ -84,6 +156,24 @@
          "url" : "/examples/lighthouse-keeper/"
       },
       {
+         "agi" : {
+            "download" : "/examples/the-squall/questive-the-squall-agi.zip",
+            "games" : [
+               {
+                  "files" : [
+                     "LOGDIR",
+                     "OBJECT",
+                     "PICDIR",
+                     "SNDDIR",
+                     "VIEWDIR",
+                     "VOL.0",
+                     "WORDS.TOK"
+                  ],
+                  "source" : "squall.qv",
+                  "url" : "/examples/the-squall/agi/squall/"
+               }
+            ]
+         },
          "download" : "/examples/the-squall/questive-the-squall.zip",
          "files" : [
             "art/frames.py",
@@ -133,6 +223,24 @@
          "url" : "/examples/the-squall/"
       },
       {
+         "agi" : {
+            "download" : "/examples/the-stowaway/questive-the-stowaway-agi.zip",
+            "games" : [
+               {
+                  "files" : [
+                     "LOGDIR",
+                     "OBJECT",
+                     "PICDIR",
+                     "SNDDIR",
+                     "VIEWDIR",
+                     "VOL.0",
+                     "WORDS.TOK"
+                  ],
+                  "source" : "stowaway.qv",
+                  "url" : "/examples/the-stowaway/agi/stowaway/"
+               }
+            ]
+         },
          "download" : "/examples/the-stowaway/questive-the-stowaway.zip",
          "files" : [
             "art/barrel/00-00.png",
@@ -169,6 +277,24 @@
    "tag" : "v0.3.0",
    "tutorial" : [
       {
+         "agi" : {
+            "download" : "/tutorial/01-hello-world/questive-01-hello-world-agi.zip",
+            "games" : [
+               {
+                  "files" : [
+                     "LOGDIR",
+                     "OBJECT",
+                     "PICDIR",
+                     "SNDDIR",
+                     "VIEWDIR",
+                     "VOL.0",
+                     "WORDS.TOK"
+                  ],
+                  "source" : "hello.qv",
+                  "url" : "/tutorial/01-hello-world/agi/hello/"
+               }
+            ]
+         },
          "download" : "/tutorial/01-hello-world/questive-01-hello-world.zip",
          "files" : [
             "hello.qv"
@@ -181,6 +307,24 @@
          "url" : "/tutorial/01-hello-world/"
       },
       {
+         "agi" : {
+            "download" : "/tutorial/02-a-room-of-your-own/questive-02-a-room-of-your-own-agi.zip",
+            "games" : [
+               {
+                  "files" : [
+                     "LOGDIR",
+                     "OBJECT",
+                     "PICDIR",
+                     "SNDDIR",
+                     "VIEWDIR",
+                     "VOL.0",
+                     "WORDS.TOK"
+                  ],
+                  "source" : "island.qv",
+                  "url" : "/tutorial/02-a-room-of-your-own/agi/island/"
+               }
+            ]
+         },
          "download" : "/tutorial/02-a-room-of-your-own/questive-02-a-room-of-your-own.zip",
          "files" : [
             "art/beach.agp",
@@ -195,6 +339,24 @@
          "url" : "/tutorial/02-a-room-of-your-own/"
       },
       {
+         "agi" : {
+            "download" : "/tutorial/03-meet-ego/questive-03-meet-ego-agi.zip",
+            "games" : [
+               {
+                  "files" : [
+                     "LOGDIR",
+                     "OBJECT",
+                     "PICDIR",
+                     "SNDDIR",
+                     "VIEWDIR",
+                     "VOL.0",
+                     "WORDS.TOK"
+                  ],
+                  "source" : "island.qv",
+                  "url" : "/tutorial/03-meet-ego/agi/island/"
+               }
+            ]
+         },
          "download" : "/tutorial/03-meet-ego/questive-03-meet-ego.zip",
          "files" : [
             "art/beach.agp",
@@ -211,6 +373,24 @@
          "url" : "/tutorial/03-meet-ego/"
       },
       {
+         "agi" : {
+            "download" : "/tutorial/04-a-world-to-explore/questive-04-a-world-to-explore-agi.zip",
+            "games" : [
+               {
+                  "files" : [
+                     "LOGDIR",
+                     "OBJECT",
+                     "PICDIR",
+                     "SNDDIR",
+                     "VIEWDIR",
+                     "VOL.0",
+                     "WORDS.TOK"
+                  ],
+                  "source" : "island.qv",
+                  "url" : "/tutorial/04-a-world-to-explore/agi/island/"
+               }
+            ]
+         },
          "download" : "/tutorial/04-a-world-to-explore/questive-04-a-world-to-explore.zip",
          "files" : [
             "art/beach.agp",
@@ -229,6 +409,24 @@
          "url" : "/tutorial/04-a-world-to-explore/"
       },
       {
+         "agi" : {
+            "download" : "/tutorial/05-the-turning-tide/questive-05-the-turning-tide-agi.zip",
+            "games" : [
+               {
+                  "files" : [
+                     "LOGDIR",
+                     "OBJECT",
+                     "PICDIR",
+                     "SNDDIR",
+                     "VIEWDIR",
+                     "VOL.0",
+                     "WORDS.TOK"
+                  ],
+                  "source" : "island.qv",
+                  "url" : "/tutorial/05-the-turning-tide/agi/island/"
+               }
+            ]
+         },
          "download" : "/tutorial/05-the-turning-tide/questive-05-the-turning-tide.zip",
          "files" : [
             "art/beach.agp",
@@ -249,6 +447,24 @@
          "url" : "/tutorial/05-the-turning-tide/"
       },
       {
+         "agi" : {
+            "download" : "/tutorial/06-out-of-sight/questive-06-out-of-sight-agi.zip",
+            "games" : [
+               {
+                  "files" : [
+                     "LOGDIR",
+                     "OBJECT",
+                     "PICDIR",
+                     "SNDDIR",
+                     "VIEWDIR",
+                     "VOL.0",
+                     "WORDS.TOK"
+                  ],
+                  "source" : "island.qv",
+                  "url" : "/tutorial/06-out-of-sight/agi/island/"
+               }
+            ]
+         },
          "download" : "/tutorial/06-out-of-sight/questive-06-out-of-sight.zip",
          "files" : [
             "art/beach.agp",
@@ -271,6 +487,24 @@
          "url" : "/tutorial/06-out-of-sight/"
       },
       {
+         "agi" : {
+            "download" : "/tutorial/07-into-the-caves/questive-07-into-the-caves-agi.zip",
+            "games" : [
+               {
+                  "files" : [
+                     "LOGDIR",
+                     "OBJECT",
+                     "PICDIR",
+                     "SNDDIR",
+                     "VIEWDIR",
+                     "VOL.0",
+                     "WORDS.TOK"
+                  ],
+                  "source" : "island.qv",
+                  "url" : "/tutorial/07-into-the-caves/agi/island/"
+               }
+            ]
+         },
          "download" : "/tutorial/07-into-the-caves/questive-07-into-the-caves.zip",
          "files" : [
             "art/beach.agp",
@@ -299,6 +533,24 @@
          "url" : "/tutorial/07-into-the-caves/"
       },
       {
+         "agi" : {
+            "download" : "/tutorial/08-charting-the-island/questive-08-charting-the-island-agi.zip",
+            "games" : [
+               {
+                  "files" : [
+                     "LOGDIR",
+                     "OBJECT",
+                     "PICDIR",
+                     "SNDDIR",
+                     "VIEWDIR",
+                     "VOL.0",
+                     "WORDS.TOK"
+                  ],
+                  "source" : "island.qv",
+                  "url" : "/tutorial/08-charting-the-island/agi/island/"
+               }
+            ]
+         },
          "download" : "/tutorial/08-charting-the-island/questive-08-charting-the-island.zip",
          "files" : [
             "art/beach.agp",
@@ -331,6 +583,24 @@
          "url" : "/tutorial/08-charting-the-island/"
       },
       {
+         "agi" : {
+            "download" : "/tutorial/09-a-light-to-carry/questive-09-a-light-to-carry-agi.zip",
+            "games" : [
+               {
+                  "files" : [
+                     "LOGDIR",
+                     "OBJECT",
+                     "PICDIR",
+                     "SNDDIR",
+                     "VIEWDIR",
+                     "VOL.0",
+                     "WORDS.TOK"
+                  ],
+                  "source" : "island.qv",
+                  "url" : "/tutorial/09-a-light-to-carry/agi/island/"
+               }
+            ]
+         },
          "download" : "/tutorial/09-a-light-to-carry/questive-09-a-light-to-carry.zip",
          "files" : [
             "art/beach.agp",

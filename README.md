@@ -16,7 +16,14 @@ not edit them here: change them there, and import again.
 New chapters and examples are found automatically.  Chapters are in the order
 of the upstream tutorial's index, and examples are sorted by title.  The import
 is validated before anything in `docs` is replaced, so a failed one leaves the
-site as it was.  With `--qvc PATH` it also compiles the game in every download.
+site as it was.
+
+Every game is compiled from its own download, and the AGI files are published
+beside its page.  The compiler is built from the imported source, which needs
+[Rust](https://www.rust-lang.org/tools/install), or use `--qvc PATH` to give
+one.  That is trusted to be from the imported commit: only its version is checked,
+which other commits share.  CI checks the games with a compiler it builds itself.
+
 `docs/import.json` records the imported tag or commit and lists each game's
 files.
 

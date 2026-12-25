@@ -1,4 +1,5 @@
 requires 'perl', '5.042';
+requires 'Archive::Zip';
 requires 'JSON::MaybeXS';
 requires 'Markdown::Perl';
 requires 'Mojo::DOM58';
@@ -11,7 +12,6 @@ requires 'Template';
 requires 'YAML::PP';
 
 on test => sub {
-  requires 'Archive::Zip';
   requires 'HTTP::Request::Common';
   requires 'Importer';
   requires 'Test2::Require::Module';
