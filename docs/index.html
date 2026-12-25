@@ -26,6 +26,14 @@
       .qv-links { text-align: center; }
       .qv-play { text-align: center; }
       .qv-play button { font: inherit; padding: 6px 16px; cursor: pointer; }
+      .qv-edit { text-align: left; margin-bottom: 16px; }
+      .qv-edit select { font: inherit; padding: 4px; max-width: 100%; }
+      .qv-edit textarea { box-sizing: border-box; width: 100%; height: 26em; resize: vertical; font: 14px/1.4 monospace; tab-size: 4; }
+      .qv-edit pre { margin: 8px 0; }
+      .qv-edit [role=status] { scroll-margin-bottom: 80px; }
+      .qv-play .qv-edit pre button { font: inherit; padding: 0; border: 0; background: none; color: inherit; text-decoration: underline; }
+      .qv-edit-note { margin: 8px 0; }
+      .qv-edit-note:empty { display: none; }
       /* fits between the header and footer, which are fixed */
       .qv-play iframe { display: block; width: 100%; border: 0; height: clamp(420px, min(75vw + 200px, 100vh - 150px), 730px); scroll-margin-bottom: 80px; }
       .qv-source { font-size: 0.8em; text-align: center; }
@@ -99,7 +107,8 @@ interpreter, as in the screenshot at the top of this page.</p>
 <p>Questive is in early development. There are
 <a href="https://github.com/questive-tools/questive/releases">early releases</a>, and
 the <a href="/tutorial/">tutorial</a> and <a href="/examples/">examples</a> say
-<a href="/tutorial/#before-you-start">how to install</a> the version they need.</p>
+<a href="/tutorial/#before-you-start">how to install</a> the version they need. You can
+also play and edit each game in its page, with nothing to install.</p>
 
 <p>The compiler builds AGI 2 games with:</p>
 
@@ -108,12 +117,14 @@ the <a href="/tutorial/">tutorial</a> and <a href="/examples/">examples</a> say
 <li>characters drawn in an AGI editor, or as PNG frames in a paint program</li>
 <li>variables and conditions, shown in messages</li>
 <li>objects to take, drop and list by typing commands</li>
+<li>something to happen when <code>ego</code> touches another character</li>
 <li>function keys which run the game's own code</li>
 <li>scripted movement and animation, for <code>ego</code> and other characters</li>
 </ul>
 
-<p>Games cannot define typed commands of their own yet, such as the
-<code>look at the fish</code> above: that is planned.</p>
+<p>A game can also declare typed commands of its own, each with a default
+response. Responses for one object or place, such as to <code>look at the fish</code>
+above, are planned.</p>
 
 <p>The games run in ScummVM and on Sierra's original DOS interpreter. Simple
 ones have been run on an XT-class PC.</p>

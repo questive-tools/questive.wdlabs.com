@@ -78,7 +78,8 @@ C<--check> the version recorded in C<docs/import.json>.
 =head2 --qvc PATH
 
 The compiler to build the games with, instead of building it from the imported
-source, which needs Rust.
+source. Rust is needed either way, as the compiler for web pages is always
+built, with C<rustup target add wasm32-unknown-unknown>.
 
 This one is trusted to be built from the imported commit. Its version must be
 the same, but many commits have the same version, so that does not prove it. If
@@ -88,6 +89,7 @@ do.
 
 =head2 --check
 
-Change nothing, and fail if C<docs> is not what importing would generate.
+Change nothing, and fail if C<docs> is not what importing would generate. It
+needs the version of Rust which C<docs/import.json> records.
 
 =cut

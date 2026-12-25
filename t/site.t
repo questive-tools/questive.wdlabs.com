@@ -44,9 +44,14 @@ foreach my $section (qw( tutorial examples ))
         ok $agi_zip->contents("$agi_top/$name/$_") eq $docs->child($agi->{url}, $_)->slurp_raw, "$_ is in the zip" for $agi->{files}->@*;
       }
       is
-        [ map { [ $_->{'data-agi'}, $_->{'data-save'}, split / /, $_->{'data-files'} ] } $page->find('.qv-play button')->each ],
+        [ map { [ $_->{'data-agi'}, $_->{'data-save'}, split / /, $_->{'data-files'} ] } $page->find('.qv-play button[data-agi]')->each ],
         [ map { [ $_->{url}, $_->{save}, $_->{files}->@* ] } $game->{agi}->{games}->@* ],
         'every compiled game has a button to play it';
+      is
+        [ map { [ $_->{'data-main'}, $_->{'data-save'} ] } $page->find('.qv-play button[data-main]')->each ],
+        [ map { [ $_->{source}, $_->{save} ] } $game->{agi}->{games}->@* ],
+        'and one to edit it';
+      is $page->at('.qv-play')->{'data-project'}, $game->{download}, 'which has the project';
       ok $page->at('script[src="/js/play.js"]'), 'has the script for it';
       is $page->at('.qv-play')->{'data-download'}, $game->{agi}->{download}, 'and the download to offer if it does not play';
       ok !$saves{$_->{save}}++, "$_->{save} is only used once" for $game->{agi}->{games}->@*;

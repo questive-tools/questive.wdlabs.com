@@ -19,19 +19,27 @@ is validated before anything in `docs` is replaced, so a failed one leaves the
 site as it was.
 
 Every game is compiled from its own download, and the AGI files are published
-beside its page.  `docs/js/play.js` plays them in
-the page, with
-[wasm-agi-player](https://github.com/questive-tools/wasm-agi-player).  The compiler
-is built from the imported source, which needs
+beside its page.  The compiler is built from the imported source, which needs
 [Rust](https://www.rust-lang.org/tools/install), or use `--qvc PATH` to give
 one.  That is trusted to be from the imported commit: only its version is checked,
 which other commits share.  CI checks the games with a compiler it builds itself.
 
+The compiler for web pages is built from the same source, into `docs/qvc`.  It
+always needs Rust, with `rustup target add wasm32-unknown-unknown`.
+
+`docs/js/play.js` plays the games in their pages, with
+[wasm-agi-player](https://github.com/questive-tools/wasm-agi-player), and
+`docs/js/edit.js` edits them, with the compiler in `docs/qvc`.
+
 `docs/import.json` records the imported tag or commit and lists each game's
 files.
 
+`prove -lr t` tests the import and the pages, and `node t/edit.mjs` compiles every
+game with the compiler for web pages.
+
 `./import.pl --check` fails if `docs` is not what importing the recorded
-version would generate.  Import again after changing `templates`, or the footer
+version would generate.  It needs the version of Rust which `docs/import.json`
+records, as in `RUSTUP_TOOLCHAIN=1.99.1 ./import.pl --check`.  Import again after changing `templates`, or the footer
 of the home page, which the generated pages copy.
 
 `./build.pl` builds the home page.

@@ -46,11 +46,15 @@ if grep -q VOLUMES "$1"; then : > "$3/VOL.1"; fi
 EOF
 chmod 0755, "$qvc";
 
+# Stands in for the compiler for web pages, which is only copied
+my $wasm = $tmp->child('qvc.wasm');
+$wasm->spew_raw("\0asm");
+
 sub commit { git('add', '-A'); git('commit', '-q', '-m', 'test') }
 
 sub import_site (%args)
 {
-  Questive::Site::Import->new( root => $root, repo => $repo, qvc => "$qvc", %args )->import_site;
+  Questive::Site::Import->new( root => $root, repo => $repo, qvc => "$qvc", qvc_wasm => "$wasm", %args )->import_site;
 }
 
 sub dom ($name) { Mojo::DOM58->new($root->child("docs/$name/index.html")->slurp_utf8) }
@@ -91,6 +95,8 @@ git('init', '-q');
 put(
   'Cargo.toml'                    => qq{[package]\nversion = "1.0.0"\n},
   'LICENSE'                       => "license\n",
+  'THIRD-PARTY-NOTICES.txt'       => "notices\n",
+  'web/qvc.js'                    => "// web\n",
   'docs/DESIGN.md'                => "# Design\n",
   'docs/tutorial/README.md'       => $index,
   'docs/tutorial/zebra/README.md' => "# 1. Zebra\n\n[start](../README.md#before-you-start) [source](z.qv) [art](art)\n\n```text\nroom z {\n}\n```\n",
@@ -161,13 +167,22 @@ subtest 'compiled games' => sub {
   like dom('examples/bbb')->at('body')->all_text, qr{add questive-bbb-agi/b to ScummVM}, 'the page says which directory';
 };
 
+subtest 'compiler for web pages' => sub {
+  my %want = ( 'qvc.wasm' => "\0asm", 'qvc.js' => "// web\n", 'LICENSE' => "license\n", 'THIRD-PARTY-NOTICES.txt' => "notices\n" );
+  is { map { $_->basename => $_->slurp_raw } $root->child('docs/qvc')->children }, \%want, 'published with its licences';
+  my $play = dom('examples/bbb')->at('.qv-play');
+  is $play->{'data-project'}, '/examples/bbb/questive-bbb.zip', 'the page has the project';
+  my $edit = $play->at('button[data-main]');
+  is [ $edit->{'data-main'}, $edit->{'data-save'} ], [ 'b.qv', 'examples__bbb__agi__b' ], 'and a button to edit it';
+};
+
 subtest 'names of saves' => sub {
   my $name = sub ($url) { Questive::Site::Import->save_name($url) };
   is $name->('/examples/the-squall/agi/squall/'), 'examples__the-squall__agi__squall', 'readable';
   my @urls = map { "/examples/$_/" } qw( a-b/agi/c a/agi/b-c a_/agi/b a/agi/_b a__agi/b a/agi/b a_2fagi/b a.b/agi/c a_2eb/agi/c A/agi/b ), "\x{e9}/agi/b", "\x{c3}\x{a9}/agi/b";
   my %names = map { $name->($_) => 1 } @urls;
   is scalar(keys %names), scalar(@urls), 'different for every game';
-  is [ grep { !/^[A-Za-z0-9_-]{1,100}$/ } keys %names ], [], 'allowed by the player';
+  is [ grep { !/^[A-Za-z0-9_-]{1,100}$/ } map { ($_, "${_}__edited") } keys %names ], [], 'allowed by the player';
   like dies { $name->('/examples/' . 'a' x 100 . '/agi/b/') }, qr/too long to name saves after/, 'too long';
 };
 
@@ -203,7 +218,7 @@ subtest 'manifest' => sub {
   like $manifest->{commit}, qr/^[0-9a-f]{40,}$/, 'commit';
 };
 
-is [ Questive::Site::Import->new( root => $root, repo => $repo, ref => 'v1', qvc => "$qvc" )->compare ], [], 'importing again gives the same files';
+is [ Questive::Site::Import->new( root => $root, repo => $repo, ref => 'v1', qvc => "$qvc", qvc_wasm => "$wasm" )->compare ], [], 'importing again gives the same files';
 
 sub refused ($name, $error, %files)
 {
@@ -229,6 +244,7 @@ refused 'game without all of its files', qr{examples/bbb: b\.qv compiled without
 refused 'game with another file', qr{examples/bbb: b\.qv compiled to unexpected AGI$}m, 'docs/examples/bbb/b.qv' => "INTERPRETER\n";
 refused 'game with a directory', qr{examples/bbb: b\.qv compiled to unexpected VOL\.1$}m, 'docs/examples/bbb/b.qv' => "DIRECTORY\n";
 refused 'no licence', qr{no LICENSE to include}, 'LICENSE' => undef;
+refused 'no compiler for web pages', qr{has no compiler for web pages}, 'web/qvc.js' => undef;
 refused 'compiler of another version', qr{is qvc 1\.0\.0, but these games are for qvc 2\.0\.0},
   'Cargo.toml' => qq{[package]\nversion = "2.0.0"\n};
 refused 'only nested sources', qr{docs/examples/bbb has no \.qv file at its top level},
