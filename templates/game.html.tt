@@ -10,12 +10,13 @@
 <article class="qv-game" data-game="[% game.url %]">
 <h1[% IF heading_id %] id="[% heading_id | html %]"[% END %]>[% heading %]</h1>
 [% INCLUDE pager %]
-<p class="qv-links">[ <a href="[% game.url %][% game.download %]" download>download project</a> | <a href="#install-qvc">install the compiler</a> | <a href="#project-files">files</a> | <a href="[% upstream %]">source on GitHub</a> ]</p>
+<p class="qv-links">[ <a href="[% game.url %][% game.download %]" download>download project</a> | <a href="[% game.url %][% game.agi_download %]" download>compiled game</a> | <a href="#install-qvc">install the compiler</a> | <a href="#project-files">files</a> | <a href="[% upstream %]">source on GitHub</a> ]</p>
 [% content %]
 <h2 id="install-qvc">Install the compiler</h2>
 [% INCLUDE install.html.tt %]
 <h2 id="project-files">Project files</h2>
 <p><a href="[% game.url %][% game.download %]" download>[% game.download %]</a> has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from <code>questive-[% game.name %]/docs/[% game.path %]</code>.</p>
+<p><a href="[% game.url %][% game.agi_download %]" download>[% game.agi_download %]</a> has the compiled game, to play without installing the compiler. Unpack it, and add <code>[% FOR a IN game.agi %][% a.source.remove('\.qv$') | html %][% UNLESS loop.last %]</code> or <code>[% END %][% END %]</code> to <a href="https://www.scummvm.org/">ScummVM</a>.</p>
 [% IF game.shared.size %]
 <p>The game uses files from these, which are in the download too:</p>
 <ul>

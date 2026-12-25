@@ -5,10 +5,12 @@ package Questive::Site::Import {
   use strict;
   use warnings;
   use 5.036;
+  use Archive::Zip ();
   use File::Find ();
   use JSON::MaybeXS ();
   use Markdown::Perl;
   use Mojo::DOM58;
+  use POSIX ();
   use Path::Tiny qw( path );
   use Template;
 
@@ -20,7 +22,7 @@ package Questive::Site::Import {
   # root: this website's checkout
   # repo: a git checkout (or bare clone) of questive-tools/questive
   # ref:  the tag, branch or commit to import
-  # qvc:  optional compiler, used to build every downloadable project
+  # qvc:  the compiler for ref, which is built with cargo if not given
   sub new ($class, %args)
   {
     my $self = bless {
@@ -395,6 +397,8 @@ package Questive::Site::Import {
       map { "docs/$_->{path}" } $game, $game->{shared}->@*,
     );
 
+    $self->_compile($game);
+
     my %shown = map { $_->all_text => 1 } $game->{dom}->find('pre.sh_questive')->each;
     my @unshown = map { { name => $_, text => _escape($self->_source($game, $_)) } }
                   grep { /\.qv$/ && !$shown{$self->_source($game, $_)} } $game->{files}->@*;
@@ -484,6 +488,7 @@ package Questive::Site::Import {
               title    => $_->{title},
               url      => $_->{url},
               download => $_->{url} . $_->{download},
+              agi      => { games => $_->{agi}, download => $_->{url} . $_->{agi_download} },
               main     => $_->{main},
               files    => [ grep { $_ ne 'README.md' } $_->{files}->@* ],
               shared   => [ map { $_->{url} } $_->{shared}->@* ],
@@ -546,32 +551,73 @@ package Questive::Site::Import {
   sub _validate ($self)
   {
     my @problems = __PACKAGE__->check_links(__PACKAGE__->site_files($self->{docs}, $self->{out}));
-    push @problems, $self->_check_builds if defined $self->{qvc};
     die join("\n", 'validation failed:', @problems), "\n" if @problems;
   }
 
-  # Unpack each download on its own and compile the game in it.
-  sub _check_builds ($self)
+  # The compiler, built from the source being imported unless one was given.
+  sub _qvc ($self)
   {
-    my @problems;
-    foreach my $game ($self->_games)
+    $self->{compiler} //= do {
+      my $qvc = $self->{qvc};
+      if(!defined $qvc)
+      {
+        my $target = $self->{work}->child('target');
+        system('cargo', 'build', '--quiet', '--release', '--locked', '--bin', 'qvc',
+          '--manifest-path', $self->{src}->child('Cargo.toml')->stringify, '--target-dir', "$target") == 0
+          or die "unable to build qvc with cargo: install Rust, or use --qvc\n";
+        $qvc = $target->child('release/qvc')->stringify;
+      }
+      my($want) = $self->{src}->child('Cargo.toml')->slurp_utf8 =~ /^version = "([^"]+)"/m;
+      open my $fh, '-|', $qvc, '--version' or die "unable to run $qvc: $!\n";
+      my $version = <$fh> // '';
+      close $fh;
+      chomp $version;
+      die "$qvc is $version, but these games are for qvc $want\n" unless $version eq "qvc $want";
+      $qvc;
+    };
+  }
+
+  # Compile a game from its download, unpacked on its own, so that a download
+  # which cannot be built is never published.  The AGI files of squall.qv are
+  # published in agi/squall, and all of a game's in one zip.
+  sub _compile ($self, $game)
+  {
+    my $dir = $self->{work}->child('build', $game->{path});
+    $dir->mkpath;
+    my $out = $self->{out}->child($game->{path});
+    system('unzip', '-q', $out->child($game->{download})->stringify, '-d', "$dir") == 0
+      or die "$game->{path}: unable to unpack $game->{download}\n";
+    die "docs/$game->{path} already has agi\n" if -e $out->child('agi');
+
+    # Fixed times, zone and permissions, so that the bytes are always the same.
+    local $ENV{TZ} = 'UTC';
+    POSIX::tzset();
+    $self->{time} //= $self->_git('show', '--no-patch', '--format=%ct', $self->{commit});
+    my $zip = Archive::Zip->new;
+
+    foreach my $main ($game->{main}->@*)
     {
-      my $dir = $self->{work}->child('build', $game->{path});
-      $dir->mkpath;
-      my $zip = $self->{out}->child($game->{path}, $game->{download});
-      if(system('unzip', '-q', "$zip", '-d', "$dir") != 0)
+      my $name = $main =~ s/\.qv$//r;
+      my $agi = $out->child('agi', $name);
+      $agi->parent->mkpath;
+      system($self->_qvc, $dir->child("questive-$game->{name}", 'docs', $game->{path}, $main)->stringify, '-o', "$agi") == 0
+        or die "$game->{path}: $main does not compile\n";
+      my @files = sort keys { _files($agi, '.') }->%*;
+      die "$game->{path}: $main compiled to nothing\n" unless @files;
+      foreach my $file (@files)
       {
-        push @problems, "$game->{path}: unable to unpack $game->{download}";
-        next;
+        my $member = $zip->addString($agi->child($file)->slurp_raw, "$name/$file");
+        $member->desiredCompressionMethod(Archive::Zip::COMPRESSION_STORED());
+        $member->setLastModFileDateTimeFromUnix($self->{time});
+        $member->unixFileAttributes(0644);
       }
-      my $project = $dir->child("questive-$game->{name}", 'docs', $game->{path});
-      foreach my $main ($game->{main}->@*)
-      {
-        push @problems, "$game->{path}: $main does not compile"
-          if system($self->{qvc}, $project->child($main)->stringify, '-o', $dir->child('out', $main)->stringify) != 0;
-      }
+      push $game->{agi}->@*, { source => $main, url => "$game->{url}agi/$name/", files => \@files };
     }
-    @problems;
+
+    $game->{agi_download} = "questive-$game->{name}-agi.zip";
+    my $file = $out->child($game->{agi_download});
+    die "docs/$game->{path} already has $game->{agi_download}\n" if -e $file;
+    $zip->writeToFileNamed("$file") == Archive::Zip::AZ_OK() or die "unable to write $file\n";
   }
 
   sub _publish ($self, $stage)

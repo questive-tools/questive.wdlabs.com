@@ -31,11 +31,21 @@ sub put (%files)
   }
 }
 
+# Stands in for the compiler: qvc SOURCE -o DIR
+my $qvc = $tmp->child('qvc');
+$qvc->spew_utf8(<<'EOF');
+#!/bin/sh
+if [ "$1" = --version ]; then echo "qvc 1.0.0"; exit; fi
+if grep -q BROKEN "$1"; then exit 1; fi
+mkdir "$3" && cp "$1" "$3/VOL.0" && : > "$3/SNDDIR"
+EOF
+chmod 0755, "$qvc";
+
 sub commit { git('add', '-A'); git('commit', '-q', '-m', 'test') }
 
 sub import_site (%args)
 {
-  Questive::Site::Import->new( root => $root, repo => $repo, %args )->import_site;
+  Questive::Site::Import->new( root => $root, repo => $repo, qvc => "$qvc", %args )->import_site;
 }
 
 sub dom ($name) { Mojo::DOM58->new($root->child("docs/$name/index.html")->slurp_utf8) }
@@ -74,6 +84,7 @@ path('docs/js/sh_questive.js')->copy($root->child('docs/js/sh_questive.js'));
 
 git('init', '-q');
 put(
+  'Cargo.toml'                    => qq{[package]\nversion = "1.0.0"\n},
   'LICENSE'                       => "license\n",
   'docs/DESIGN.md'                => "# Design\n",
   'docs/tutorial/README.md'       => $index,
@@ -128,6 +139,17 @@ subtest 'download has shared resources, including indirect ones' => sub {
   ok !$have{'questive-aaa/docs/tutorial/apple/a.qv'}, 'nothing unrelated';
 };
 
+subtest 'compiled games' => sub {
+  my($game) = grep { $_->{url} eq '/examples/bbb/' } decode_json($root->child('docs/import.json')->slurp_raw)->{examples}->@*;
+  is $game->{agi}, {
+    download => '/examples/bbb/questive-bbb-agi.zip',
+    games    => [ { source => 'b.qv', url => '/examples/bbb/agi/b/', files => [ 'SNDDIR', 'VOL.0' ] } ],
+  }, 'manifest';
+  my $source = $root->child('docs/examples/bbb/b.qv')->slurp_raw;
+  is $root->child('docs/examples/bbb/agi/b/VOL.0')->slurp_raw, $source, 'published';
+  is(Archive::Zip->new($root->child('docs/examples/bbb/questive-bbb-agi.zip')->stringify)->contents('b/VOL.0'), $source, 'in the zip');
+};
+
 subtest 'compiler' => sub {
   my $commit = decode_json($root->child('docs/import.json')->slurp_raw)->{commit};
   foreach my $page (qw( tutorial tutorial/zebra examples/aaa ))
@@ -160,7 +182,7 @@ subtest 'manifest' => sub {
   like $manifest->{commit}, qr/^[0-9a-f]{40,}$/, 'commit';
 };
 
-is [ Questive::Site::Import->new( root => $root, repo => $repo, ref => 'v1' )->compare ], [], 'importing again gives the same files';
+is [ Questive::Site::Import->new( root => $root, repo => $repo, ref => 'v1', qvc => "$qvc" )->compare ], [], 'importing again gives the same files';
 
 sub refused ($name, $error, %files)
 {
@@ -181,6 +203,9 @@ refused 'missing resource', qr/missing resource gone\.agp/, 'docs/examples/bbb/b
 refused 'chapter not in the index', qr{missing from docs/tutorial/README\.md: /tutorial/new/},
   'docs/tutorial/new/README.md' => "# New\n", 'docs/tutorial/new/n.qv' => "room n {\n}\n";
 
+refused 'game which does not compile', qr{examples/bbb: b\.qv does not compile}, 'docs/examples/bbb/b.qv' => "BROKEN\n";
+refused 'compiler of another version', qr{is qvc 1\.0\.0, but these games are for qvc 2\.0\.0},
+  'Cargo.toml' => qq{[package]\nversion = "2.0.0"\n};
 refused 'only nested sources', qr{docs/examples/bbb has no \.qv file at its top level},
   'docs/examples/bbb/b.qv' => undef, 'docs/examples/bbb/src/b.qv' => "room b {\n}\n";
 

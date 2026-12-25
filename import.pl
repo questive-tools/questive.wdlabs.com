@@ -77,8 +77,8 @@ C<--check> the version recorded in C<docs/import.json>.
 
 =head2 --qvc PATH
 
-Also unpack every download and compile its game with this compiler, which
-should be built from the same ref.
+The compiler to build the games with, which must be from the same ref. The
+default is to build it from the imported source, which needs Rust.
 
 =head2 --check
 

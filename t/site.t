@@ -30,6 +30,15 @@ foreach my $section (qw( tutorial examples ))
       ok $link{$game->{download}}, 'links to download';
       ok scalar($game->{main}->@*), 'has a source to compile';
       like $page->at('#install-qvc ~ pre')->all_text, qr/--rev $manifest->{commit}\b/, 'says how to install the matching compiler';
+      my $agi_zip = Archive::Zip->new($docs->child($game->{agi}->{download})->stringify);
+      ok $link{$game->{agi}->{download}}, 'links to compiled game';
+      is [ map { $_->{source} } $game->{agi}->{games}->@* ], $game->{main}, 'every source is compiled';
+      foreach my $agi ($game->{agi}->{games}->@*)
+      {
+        my($name) = $agi->{url} =~ m{([^/]+)/$};
+        is $agi->{files}, bag { item $_ for qw( LOGDIR OBJECT PICDIR SNDDIR VIEWDIR VOL.0 WORDS.TOK ); end }, 'has the AGI files, and no interpreter';
+        ok $agi_zip->contents("$name/$_") eq $docs->child($agi->{url}, $_)->slurp_raw, "$_ is in the zip" for $agi->{files}->@*;
+      }
       my $zip = Archive::Zip->new($docs->child($game->{download})->stringify);
       my($prefix) = $game->{download} =~ m{([^/]+)\.zip$};
       foreach my $file ($game->{files}->@*)
