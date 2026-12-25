@@ -34,8 +34,10 @@ function createCompiler(qvc) {
     cancel();
     return new Promise((resolve, reject) => {
       worker ??= new Worker('/js/compile.js', { type: 'module' });
-      pending = { resolve };
+      const mine = pending = { resolve };
       worker.onmessage = ({ data }) => {
+        // sent just before it was cancelled
+        if (pending !== mine) return;
         pending = null;
         if (data.error) reject(data);
         else resolve(data);
@@ -43,6 +45,7 @@ function createCompiler(qvc) {
       // the worker itself did not load, or was stopped by the browser
       worker.onerror = event => {
         event.preventDefault?.();
+        if (pending !== mine) return;
         end();
         reject({ error: event.message || 'the worker failed', loading: true });
       };
@@ -68,8 +71,9 @@ function fingerprint(files) {
 
 // Makes the editor for a game, whose main source file is main, in the project
 // in a zip from an upstream commit.  start is play.js's, to play a compiled
-// game, and returns what stops that one.
-export async function createEditor({ zip, commit, game, main, save, start }) {
+// game, and returns what stops that one.  request says that one is about to be
+// compiled to play.
+export async function createEditor({ zip, commit, game, main, save, request, start }) {
   const compiler = createCompiler(`/qvc/${commit}/`);
   let [{ files, comment }] = await Promise.all([readProject(zip, 'default'), compiler.load()]);
   // It may be an old one which the browser kept.
@@ -211,6 +215,8 @@ export async function createEditor({ zip, commit, game, main, save, start }) {
   reset.addEventListener('click', () => {
     const names = Object.keys(lost);
     if (!confirm(`Discard your changes to this game?${names.length ? ` That includes ${names.join(', ')}, which it no longer has.` : ''}`)) return;
+    // it is of the changes
+    stopCompiling();
     Object.assign(text, original);
     lost = {};
     keep();
@@ -241,6 +247,7 @@ export async function createEditor({ zip, commit, game, main, save, start }) {
   cancel.addEventListener('click', () => { stopCompiling(); run.focus(); });
   close.addEventListener('click', () => { stopGame(); run.focus(); });
   run.addEventListener('click', async () => {
+    request();
     say('Compiling…');
     compiling(true);
     let compiled;
@@ -280,6 +287,6 @@ export async function createEditor({ zip, commit, game, main, save, start }) {
       : 'This game has changed since you made these changes, which may not suit it now. Reset it to get the new one.',
     names.length ? `It no longer has ${names.join(', ')}: your changes to that are kept, and are in the download.` : '',
   ].join(' ').trim());
-  // stopCompiling is for when another game is started
+  // stopCompiling is for when another game is asked for
   return { panel, stopCompiling, stop: () => { stopCompiling(); stopGame(); } };
 }

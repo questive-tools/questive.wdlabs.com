@@ -50,13 +50,18 @@
       onstop?.();
     };
 
+    // What was asked for last is played, so this ends what any editor is still
+    // compiling, however soon that would be done.
+    const request = () => {
+      for (const editor of editors) editor.stopCompiling();
+    };
+
     // Plays files, a promise of them by name.  from is the button for it, and
     // onstop is called when the game is closed.  Returns a function which closes
     // this game, and does nothing once another is being played.
     const start = ({ from, files, save, edited = false, onstop }) => {
       stop();
-      // what was asked for last is played
-      for (const editor of editors) editor.stopCompiling();
+      request();
       const frame = document.createElement('iframe');
       const game = current = { from, frame, files, save, edited, onstop, label: from.textContent };
       const fail = text => {
@@ -139,6 +144,7 @@
               game: play.closest('[data-game]').dataset.game,
               main: button.dataset.main,
               save: button.dataset.save,
+              request,
               start: game => start({ ...game, edited: true }),
             });
             editors.push(editor);

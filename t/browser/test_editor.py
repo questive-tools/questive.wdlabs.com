@@ -89,12 +89,14 @@ def rezip(change):
 
 
 def slow(seconds):
-    """Makes the compiler hold up whatever runs it."""
+    """Makes the compiler hold up whatever runs it.  A source which says
+    "takes N ms" changes how long that is."""
     def changed(data):
         start = b'export async function compile('
         assert start in data
         return data.replace(start, b'''export function compile(...args) {
-          const end = Date.now() + %d; while (Date.now() < end); return real(...args); }
+          const source = new TextDecoder().decode(args[2][args[1]]);
+          const end = Date.now() + Number(source.match(/takes (\\d+) ms/)?.[1] ?? %d); while (Date.now() < end); return real(...args); }
           async function real(''' % (seconds * 1000))
     return changed
 
@@ -250,6 +252,23 @@ class EditorTest(unittest.TestCase):
         time.sleep(3)
         self.assertIsNone(self.playing())
 
+    def test_reset_while_compiling(self):
+        CHANGES[self.compiler('qvc.js')] = slow(2)
+        self.open()
+        self.edit('A squall', 'My squall')
+        self.press('Play your version')
+        browser.js('window.confirm = () => false')
+        self.press('Reset')
+        until('the game', self.playing)  # it was not reset
+        self.press('Close the game')
+        self.press('Play your version')
+        browser.js('window.confirm = () => true')
+        self.press('Reset')
+        self.assertEqual(self.text('status'), 'This is the original again.')
+        self.assertNotIn('Stop compiling', self.buttons())
+        time.sleep(3)
+        self.assertIsNone(self.playing())
+
     # ---- storage
 
     def test_storage_which_fails(self):
@@ -307,7 +326,9 @@ class EditorTest(unittest.TestCase):
 
     # ---- two games in a page
 
-    def test_editors_only_stop_their_own_game(self):
+    def open_two(self):
+        """Opens two editors.  Each is put first, so the other's is 0, and
+        the usual one 1."""
         def second(page):
             edit = re.search(rb'<button type="button" data-main=.*?</button>', page)[0]
             return page.replace(edit, edit + edit.replace(b'__squall"', b'__other"').replace(b'>Edit<', b'>Edit other<'))
@@ -315,7 +336,24 @@ class EditorTest(unittest.TestCase):
         self.open()
         self.press('Edit other')
         until('both', lambda: browser.js("return document.querySelectorAll('.qv-edit').length") == 2)
-        # each is put first, so the other's is
+
+    def test_last_request_of_two_editors_is_played(self):
+        CHANGES[self.compiler('qvc.js')] = slow(0)
+        self.open_two()
+        self.edit('//', '// takes 2000 ms', 1)
+        self.edit('//', '// takes 4000 ms', 0)
+        self.press('Play your version', 1)
+        self.press('Play your version', 0)
+        played = []
+        def other():
+            played.append(self.playing())
+            return played[-1] == 'examples__the-squall__agi__other__edited'
+        until('the other game', other)
+        self.assertEqual(set(played[:-1]), {None}, 'not the first, which takes less time')
+        self.assertEqual(browser.js("return document.querySelectorAll('.qv-edit [role=status]')[1].textContent"), 'Stopped compiling.')
+
+    def test_editors_only_stop_their_own_game(self):
+        self.open_two()
         self.press('Play your version', 0)
         other = 'examples__the-squall__agi__other__edited'
         until('the other game', lambda: self.playing() == other)
