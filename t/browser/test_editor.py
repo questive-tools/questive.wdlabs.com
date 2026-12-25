@@ -104,6 +104,7 @@ class EditorTest(unittest.TestCase):
         CHANGES.clear()
         browser.open(f'http://127.0.0.1:{port}/js/zip.js')
         browser.js('localStorage.clear()')
+        REQUESTS.clear()
 
     def go(self, path=SQUALL):
         browser.open(f'http://127.0.0.1:{port}{path}')
@@ -161,7 +162,7 @@ class EditorTest(unittest.TestCase):
 
     def test_play(self):
         self.go()
-        self.assertFalse([r for r in REQUESTS[REQUESTS.index(SQUALL):] if re.search(r'edit|compile|qvc|\.zip|/agi/', r)], 'loads nothing')
+        self.assertFalse([r for r in REQUESTS if re.search(r'edit|compile|qvc|\.zip|/agi/', r)], 'loads nothing')
         self.press('Play in your browser')
         until('the game', lambda: self.playing() == 'examples__the-squall__agi__squall')
         self.press('Close the game')
