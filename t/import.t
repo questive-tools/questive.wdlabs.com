@@ -168,9 +168,12 @@ subtest 'compiled games' => sub {
 };
 
 subtest 'compiler for web pages' => sub {
+  my $commit = decode_json($root->child('docs/import.json')->slurp_raw)->{commit};
   my %want = ( 'qvc.wasm' => "\0asm", 'qvc.js' => "// web\n", 'LICENSE' => "license\n", 'THIRD-PARTY-NOTICES.txt' => "notices\n" );
-  is { map { $_->basename => $_->slurp_raw } $root->child('docs/qvc')->children }, \%want, 'published with its licences';
+  is { map { $_->basename => $_->slurp_raw } $root->child('docs/qvc', $commit)->children }, \%want, 'published with its licences';
+  is [ map { $_->basename } $root->child('docs/qvc')->children ], [ $commit ], 'for this commit only';
   my $play = dom('examples/bbb')->at('.qv-play');
+  is $play->{'data-commit'}, $commit, 'the page has the commit';
   is $play->{'data-project'}, '/examples/bbb/questive-bbb.zip', 'the page has the project';
   my $edit = $play->at('button[data-main]');
   is [ $edit->{'data-main'}, $edit->{'data-save'} ], [ 'b.qv', 'examples__bbb__agi__b' ], 'and a button to edit it';

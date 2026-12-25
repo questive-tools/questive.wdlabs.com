@@ -495,7 +495,7 @@ package Questive::Site::Import {
       repository => GITHUB,
       commit     => $self->{commit},
       tag        => $self->{tag},
-      qvc        => { url => '/qvc/', rust => $self->_rust },
+      qvc        => { url => "/qvc/$self->{commit}/", rust => $self->_rust },
       map {
         $_ => [
           map {
@@ -605,7 +605,9 @@ package Questive::Site::Import {
   }
 
   # The compiler for web pages, for editing the games, with its licences.  The
-  # bytes only depend on the source and the version of Rust.
+  # bytes only depend on the source and the version of Rust.  They are in a
+  # directory for the commit, as qvc.js and qvc.wasm have to be from the same
+  # one, and a page or a cache may be older than the site.
   sub _write_web_compiler ($self)
   {
     my $web = $self->{src}->child('web');
@@ -627,7 +629,7 @@ package Questive::Site::Import {
         or die "unable to build the compiler for web pages: try rustup target add wasm32-unknown-unknown\n";
       $wasm = $target->child('wasm32-unknown-unknown/web/questive_web.wasm');
     }
-    my $out = $self->{out}->child('qvc');
+    my $out = $self->{out}->child('qvc', $self->{commit});
     $out->mkpath;
     $out->child('qvc.wasm')->spew_raw(path($wasm)->slurp_raw);
     $out->child($_->basename)->spew_raw($_->slurp_raw)

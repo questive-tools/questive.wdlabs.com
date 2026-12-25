@@ -7,7 +7,8 @@
 // Nothing is loaded until a button is pressed.
 //
 // Beside each is a button to edit it, with data-main, its main source file.
-// data-project is the zip of the project.  edit.js does the rest.
+// data-project is the zip of the project, and data-commit the upstream commit
+// that and the compiler are from.  edit.js does the rest.
 (() => {
   'use strict';
 
@@ -26,6 +27,7 @@
   for (const play of document.querySelectorAll('.qv-play')) {
     const status = play.querySelector('[role=status]');
     let current = null;
+    const editors = [];
 
     const sorry = (text, game) => {
       if (game?.edited) return status.replaceChildren(text);
@@ -49,9 +51,12 @@
     };
 
     // Plays files, a promise of them by name.  from is the button for it, and
-    // onstop is called when the game is closed.
+    // onstop is called when the game is closed.  Returns a function which closes
+    // this game, and does nothing once another is being played.
     const start = ({ from, files, save, edited = false, onstop }) => {
       stop();
+      // what was asked for last is played
+      for (const editor of editors) editor.stopCompiling();
       const frame = document.createElement('iframe');
       const game = current = { from, frame, files, save, edited, onstop, label: from.textContent };
       const fail = text => {
@@ -75,6 +80,7 @@
       frame.src = PLAYER;
       play.append(frame);
       frame.scrollIntoView({ block: 'nearest' });
+      return () => { if (current === game) stop(); };
     };
 
     window.addEventListener('message', async event => {
@@ -119,35 +125,38 @@
 
     for (const button of play.querySelectorAll('button[data-main]')) {
       const label = button.textContent;
-      let panel = null;
+      let editor = null;
       button.setAttribute('aria-expanded', 'false');
       button.addEventListener('click', async () => {
-        if (!panel) {
+        if (!editor) {
           button.disabled = true;
           status.textContent = 'Loading the editor…';
           try {
             const { createEditor } = await import('/js/edit.js');
-            panel = await createEditor({
+            editor = await createEditor({
               zip: play.dataset.project,
+              commit: play.dataset.commit,
               game: play.closest('[data-game]').dataset.game,
               main: button.dataset.main,
               save: button.dataset.save,
               start: game => start({ ...game, edited: true }),
-              stop,
             });
-            panel.hidden = true;
+            editors.push(editor);
+            editor.panel.hidden = true;
             status.textContent = '';
             // before the player, if there is one
-            play.querySelector('p').after(panel);
+            play.querySelector('p').after(editor.panel);
           } catch (error) {
             console.error(error);
-            status.textContent = 'The editor did not load.';
+            // the page may be older than the site
+            status.textContent = 'The editor did not load. Reload the page to try again.';
           }
           button.disabled = false;
-          if (!panel) return;
+          if (!editor) return;
         }
-        // the edited game's controls are in the panel
-        if (!panel.hidden && current?.edited) stop();
+        const { panel, stop: stopEditor } = editor;
+        // its game's controls are in the panel
+        if (!panel.hidden) stopEditor();
         panel.hidden = !panel.hidden;
         button.textContent = panel.hidden ? label : 'Close the editor';
         button.setAttribute('aria-expanded', String(!panel.hidden));

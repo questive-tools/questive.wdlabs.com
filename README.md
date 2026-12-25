@@ -24,8 +24,8 @@ beside its page.  The compiler is built from the imported source, which needs
 one.  That is trusted to be from the imported commit: only its version is checked,
 which other commits share.  CI checks the games with a compiler it builds itself.
 
-The compiler for web pages is built from the same source, into `docs/qvc`.  It
-always needs Rust, with `rustup target add wasm32-unknown-unknown`.
+The compiler for web pages is built from the same source, into a directory of
+`docs/qvc` named after the commit.  It always needs Rust, with `rustup target add wasm32-unknown-unknown`.
 
 `docs/js/play.js` plays the games in their pages, with
 [wasm-agi-player](https://github.com/questive-tools/wasm-agi-player), and
@@ -35,7 +35,9 @@ always needs Rust, with `rustup target add wasm32-unknown-unknown`.
 files.
 
 `prove -lr t` tests the import and the pages, and `node t/edit.mjs` compiles every
-game with the compiler for web pages.
+game with the compiler for web pages.  `python3 t/browser/test_editor.py` tests the
+editor in Firefox, with geckodriver, or with `BROWSER=chrome` in Chrome, with
+chromedriver.
 
 `./import.pl --check` fails if `docs` is not what importing the recorded
 version would generate.  It needs the version of Rust which `docs/import.json`

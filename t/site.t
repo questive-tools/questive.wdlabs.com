@@ -52,6 +52,7 @@ foreach my $section (qw( tutorial examples ))
         [ map { [ $_->{source}, $_->{save} ] } $game->{agi}->{games}->@* ],
         'and one to edit it';
       is $page->at('.qv-play')->{'data-project'}, $game->{download}, 'which has the project';
+      is "/qvc/@{[ $page->at('.qv-play')->{'data-commit'} ]}/", $manifest->{qvc}->{url}, 'and the compiler from the same commit';
       ok $page->at('script[src="/js/play.js"]'), 'has the script for it';
       is $page->at('.qv-play')->{'data-download'}, $game->{agi}->{download}, 'and the download to offer if it does not play';
       ok !$saves{$_->{save}}++, "$_->{save} is only used once" for $game->{agi}->{games}->@*;

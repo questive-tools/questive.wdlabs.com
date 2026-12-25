@@ -24,6 +24,18 @@ jobs:
           node-version: "22"
       - run: node t/edit.mjs
 
+  browser:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, chrome]
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 t/browser/test_editor.py -v
+        env:
+          BROWSER: ${{ matrix.browser }}
+
   # The pages and compiled games must be what import.pl generates from the
   # version they record.  This also builds that version's compilers.
   import:
