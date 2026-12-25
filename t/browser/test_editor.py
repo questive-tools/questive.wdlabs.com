@@ -128,6 +128,8 @@ class EditorTest(unittest.TestCase):
           button.scrollIntoView({ block: 'center' });
           return true;''', label, n)
         self.assertTrue(found, f'{label} button')
+        # until that is drawn, Chrome can send the click to a game which was there
+        browser.js('return new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))')
         browser.click('#pressed')
         self.assertTrue(browser.js('return window.clicked'), f'the click on {label} arrived; ' + str(browser.js('''
           const place = node => { const r = node?.getBoundingClientRect(); return r && [r.x, r.y, r.width, r.height].map(Math.round); };
