@@ -51,9 +51,9 @@
     };
 
     // What was asked for last is played, so this ends what any editor is still
-    // compiling, however soon that would be done.
+    // compiling to play, however soon that would be done.
     const request = () => {
-      for (const editor of editors) editor.stopCompiling();
+      for (const editor of editors) editor.stopCompilingToPlay();
     };
 
     // Plays files, a promise of them by name.  from is the button for it, and
@@ -103,8 +103,9 @@
         case 'agi-started':
           clearTimeout(game.timer);
           status.textContent = '';
-          // give it the keyboard, unless the reader has moved on
-          if ([game.from, document.body].includes(document.activeElement)) game.frame.focus();
+          // give it the keyboard, unless the reader has moved on, but leave the
+          // page where they have scrolled it
+          if ([game.from, document.body].includes(document.activeElement)) game.frame.focus({ preventScroll: true });
           break;
         // the player shows what went wrong, and can try again
         case 'agi-error':

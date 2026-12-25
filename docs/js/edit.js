@@ -129,7 +129,7 @@ export async function createEditor({ zip, commit, game, main, save, request, sta
       stored = false;
     }
     warning.textContent = stored ? ''
-      : edited() ? 'Your browser did not store your changes, so they will be lost when you leave this page. Download them to keep them.'
+      : edited() ? 'Your browser did not store your changes, so they will be lost when you leave this page. Download the project to keep them.'
         : 'Your browser did not remove your stored changes, so they may be back when you return to this page.';
   }
 
@@ -146,7 +146,8 @@ export async function createEditor({ zip, commit, game, main, save, request, sta
   const run = button('Play your version');
   const cancel = button('Stop compiling', { hidden: true });
   const close = button('Close the game', { hidden: true });
-  const download = button('Download');
+  const download = button('Download project');
+  const downloadGame = button('Download compiled game');
   const reset = button('Reset');
   const warning = element('p', { className: 'qv-edit-note' });
   warning.setAttribute('role', 'alert');
@@ -155,7 +156,7 @@ export async function createEditor({ zip, commit, game, main, save, request, sta
   const messages = element('div', {}, note, output);
   messages.setAttribute('role', 'status');
   const panel = element('section', { className: 'qv-edit' },
-    element('p', {}, element('label', {}, 'File ', select), ' ', run, ' ', cancel, ' ', close, ' ', download, ' ', reset),
+    element('p', {}, element('label', {}, 'File ', select), ' ', run, ' ', cancel, ' ', close, ' ', download, ' ', downloadGame, ' ', reset),
     warning, area, messages);
   panel.setAttribute('aria-label', 'Editor');
 
@@ -206,11 +207,15 @@ export async function createEditor({ zip, commit, game, main, save, request, sta
     keep();
     update();
   });
+  function offer(name, contents) {
+    const href = URL.createObjectURL(makeZip(contents));
+    element('a', { href, download: `${name}.zip` }).click();
+    setTimeout(() => URL.revokeObjectURL(href), 60000);
+  }
+
   download.addEventListener('click', () => {
     const extra = Object.entries(lost).map(([name, edit]) => [dir + name, new TextEncoder().encode(edit)]);
-    const href = URL.createObjectURL(makeZip({ ...source(), ...Object.fromEntries(extra) }));
-    element('a', { href, download: `${base}-edited.zip` }).click();
-    setTimeout(() => URL.revokeObjectURL(href), 60000);
+    offer(`${base}-edited`, { ...source(), ...Object.fromEntries(extra) });
   });
   reset.addEventListener('click', () => {
     const names = Object.keys(lost);
@@ -230,6 +235,8 @@ export async function createEditor({ zip, commit, game, main, save, request, sta
   // stops this editor's game, if it is still the one being played
   let stopGame = () => {};
   let slow;
+  // whether what is being compiled is to be played, rather than downloaded
+  let toPlay = false;
 
   function compiling(on) {
     clearTimeout(slow);
@@ -246,8 +253,10 @@ export async function createEditor({ zip, commit, game, main, save, request, sta
 
   cancel.addEventListener('click', () => { stopCompiling(); run.focus(); });
   close.addEventListener('click', () => { stopGame(); run.focus(); });
-  run.addEventListener('click', async () => {
-    request();
+  // Compiles what is in the editor, and says what is wrong with it.  Gives the
+  // files, or null if it failed, or undefined if something else was asked for.
+  async function build(play) {
+    toPlay = play;
     say('Compiling…');
     compiling(true);
     let compiled;
@@ -256,27 +265,46 @@ export async function createEditor({ zip, commit, game, main, save, request, sta
     } catch ({ error, loading }) {
       console.error(error);
       compiling(false);
-      stopGame();
-      return say(loading ? 'The compiler did not load. Reload the page to try again.' : 'The compiler failed, which is a bug in it.');
+      say(loading ? 'The compiler did not load. Reload the page to try again.' : 'The compiler failed, which is a bug in it.');
+      return null;
     }
     // cancelled, or pressed again
-    if (!compiled) return;
+    if (!compiled) return undefined;
     compiling(false);
     if (!compiled.files) {
-      stopGame();
       say('It does not compile:', compiled.diagnostics);
       messages.scrollIntoView({ block: 'nearest' });
-      return;
+      return null;
     }
     say(compiled.diagnostics ? 'It compiles, with warnings:' : '', compiled.diagnostics);
+    return compiled.files;
+  }
+
+  run.addEventListener('click', async () => {
+    request();
+    const built = await build(true);
+    if (built === null) stopGame();
+    if (!built) return;
     stopGame = start({
       from: run,
       // apart from the original's saves, which are for another program
       save: `${save}__edited`,
-      files: Promise.resolve(Object.fromEntries(Object.entries(compiled.files).map(([name, data]) => [name, data.buffer]))),
+      files: Promise.resolve(Object.fromEntries(Object.entries(built).map(([name, data]) => [name, data.buffer]))),
       onstop: () => { close.hidden = true; },
     });
     close.hidden = false;
+  });
+  // laid out as import.pl does the original's.  This leaves alone what is being played.
+  downloadGame.addEventListener('click', async () => {
+    const built = await build(false);
+    if (!built) return;
+    const name = `${base}-edited-agi`;
+    const directory = `${name}/${main.replace(/\.qv$/, '')}`;
+    offer(name, {
+      [`${name}/LICENSE`]: files[`${base}/LICENSE`],
+      ...Object.fromEntries(Object.entries(built).map(([file, data]) => [`${directory}/${file}`, data])),
+    });
+    if (!note.textContent) say(`To play it, unpack the download and add ${directory} to ScummVM.`);
   });
 
   show(main);
@@ -285,8 +313,12 @@ export async function createEditor({ zip, commit, game, main, save, request, sta
   say([
     !edited() ? '' : project === current ? 'These are your changes from last time.'
       : 'This game has changed since you made these changes, which may not suit it now. Reset it to get the new one.',
-    names.length ? `It no longer has ${names.join(', ')}: your changes to that are kept, and are in the download.` : '',
+    names.length ? `It no longer has ${names.join(', ')}: your changes to that are kept, and are in the project's download.` : '',
   ].join(' ').trim());
-  // stopCompiling is for when another game is asked for
-  return { panel, stopCompiling, stop: () => { stopCompiling(); stopGame(); } };
+  return {
+    panel,
+    // for when another game is asked for
+    stopCompilingToPlay: () => { if (toPlay) stopCompiling(); },
+    stop: () => { stopCompiling(); stopGame(); },
+  };
 }
