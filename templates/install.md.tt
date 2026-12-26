@@ -1,0 +1,22 @@
+[% IF source.release -%]
+[%- base = source.repo _ '/releases/download/' _ source.tag -%]
+[%- v = source.release -%]
+You need the `qvc` compiler. These pages were made from version [% v %], which you can download:
+
+* Windows: installer for [64-bit]([% base %]/qvc-v[% v %]-x86_64-pc-windows-msvc-installer.exe) or [32-bit]([% base %]/qvc-v[% v %]-i686-pc-windows-msvc-installer.exe)
+* Debian and Ubuntu: package for [amd64]([% base %]/questive_[% v %]-1_amd64.deb), [arm64]([% base %]/questive_[% v %]-1_arm64.deb) or [i386]([% base %]/questive_[% v %]-1_i386.deb)
+* Other Linux: archive for [x86-64]([% base %]/qvc-v[% v %]-x86_64-unknown-linux-gnu.tar.gz), [ARM64]([% base %]/qvc-v[% v %]-aarch64-unknown-linux-gnu.tar.gz) or [32-bit x86]([% base %]/qvc-v[% v %]-i686-unknown-linux-gnu.tar.gz); unpack it and put `qvc` on your `PATH`
+* [Everything in this release]([% source.repo %]/releases/tag/[% source.tag %])
+
+On other systems, such as macOS, or to build it yourself, use [Rust](https://www.rust-lang.org/tools/install) and Git. This does not need a checkout of the Questive repository, and can be run from any directory:
+[%- ELSE -%]
+You need the `qvc` compiler. With [Rust](https://www.rust-lang.org/tools/install) and Git installed, this installs the version these pages were made from. It does not need a checkout of the Questive repository, and can be run from any directory:
+[%- END %]
+
+```sh
+cargo install --git [% source.repo %] --rev [% source.commit %] --locked
+```
+[%- UNLESS source.tag %]
+
+The latest release may be too old for these games.
+[%- END %]

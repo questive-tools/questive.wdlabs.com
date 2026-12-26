@@ -58,21 +58,21 @@
         [ <a href="/">home</a> | <a href="/tutorial/">tutorial</a> | <a href="/examples/">examples</a> | <a href="https://github.com/questive-tools/questive/blob/main/docs/DESIGN.md">design</a> | <a href="https://github.com/questive-tools">source</a> ]
       </div>
       
-      <h1>Questive examples</h1>
+      <h1 id="questive-examples">Questive examples</h1>
+
 <p>Small, complete games which each show one thing. They stand on their own, but assume that you can build and play a game as the <a href="/tutorial/">tutorial</a> describes.</p>
 <ul class="qv-games">
-<li><a href="/examples/keyboard-shortcuts/">Keyboard shortcuts</a><div>On the lighthouse keeper's island, F6 changes who the player is, the keeper, a gull or a crab, wherever the player is, and F8 changes something about the place the player is in. This example shows on key, which runs a room's or an area's own code when the player presses a function key, without typing a command and without stopping ego.</div></li>
-<li><a href="/examples/postcards/">Postcards from the island</a><div>The lighthouse keeper's island, seen as four postcards: the beach, the cove, the mouth of the caves and the pool inside them, each a room with a picture of its own. F2 shows the next one, and the keeper stays where he stands, as if he had stepped into the next picture. This example shows ego.move_to, which moves the player to a room without walking off an edge, from a key or from taking an object.</div></li>
+<li><a href="/examples/keyboard-shortcuts/">Keyboard shortcuts</a><div>On the lighthouse keeper&#39;s island, F6 changes who the player is, the keeper, a gull or a crab, wherever the player is, and F8 changes something about the place the player is in. This example shows on key, which runs a room&#39;s or an area&#39;s own code when the player presses a function key, without typing a command and without stopping ego.</div></li>
+<li><a href="/examples/postcards/">Postcards from the island</a><div>The lighthouse keeper&#39;s island, seen as four postcards: the beach, the cove, the mouth of the caves and the pool inside them, each a room with a picture of its own. F2 shows the next one, and the keeper stays where he stands, as if he had stepped into the next picture. This example shows ego.move_to, which moves the player to a room without walking off an edge, from a key or from taking an object.</div></li>
 <li><a href="/examples/the-crab/">The crab: something that knocks the player over</a><div>A crab scuttles to and fro across the beach. If it touches the sailor, he falls over, away from it, and gets up by himself. This example shows on touch, which runs when ego and another object begin to touch.</div></li>
-<li><a href="/examples/the-gulls-feather/">The gull's feather: changing ego's view</a><div>The lighthouse keeper finds a gull's feather on the shore, and while he carries it, he is a gull. This example shows ego.set_view, which gives ego another view as the game runs, both at once in an object's handler and as a room is drawn.</div></li>
-<li><a href="/examples/the-keepers-chest/">The keeper's chest: verbs of your own</a><div>An old chest lies on the shore, and the player can look at it, and try to unlock it. This example shows verb, which adds commands to a game beyond the built-in take, drop and inventory.</div></li>
+<li><a href="/examples/the-gulls-feather/">The gull&#39;s feather: changing ego&#39;s view</a><div>The lighthouse keeper finds a gull&#39;s feather on the shore, and while he carries it, he is a gull. This example shows ego.set_view, which gives ego another view as the game runs, both at once in an object&#39;s handler and as a room is drawn.</div></li>
+<li><a href="/examples/the-keepers-chest/">The keeper&#39;s chest: verbs of your own</a><div>An old chest lies on the shore, and the player can look at it, and try to unlock it. This example shows verb, which adds commands to a game beyond the built-in take, drop and inventory.</div></li>
 <li><a href="/examples/lighthouse-keeper/">The lighthouse keeper: views drawn as PNG frames</a><div>This example is a single room whose characters are drawn as PNG images, one file per frame, rather than in an AGI view editor. qvc reads the frames, checks them and builds the AGI views itself. It shows the workflow for an artist who draws in an ordinary paint program, such as Aseprite, GIMP or Krita.</div></li>
 <li><a href="/examples/the-squall/">The squall: a reaction the player cannot walk out of</a><div>A squall is coming in, and a gust of wind blows a sailor off his feet. He is pushed back, falls, gets up, and only then can the player walk him again. This example shows a scripted reaction: ego.walk and ego.play move and animate ego at the same time, inside with ego.suspend_control, which gives control back by itself. Meanwhile a gull flies to and fro overhead, with walk_to and on walk_end.</div></li>
 <li><a href="/examples/the-stowaway/">The stowaway: a standing pose outside the walk</a><div>A sailor slips ashore. He walks with a swing of his arms, stands with his hands on his hips, and hides in a barrel. This example shows walk_from, which keeps the pose ego stands in out of its walk.</div></li>
 </ul>
+<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.4.0/docs/examples">Questive v0.4.0</a>.</p>
 
-<p class="qv-links">[ <a href="https://github.com/questive-tools/questive/tree/v0.4.0/docs/examples">source on GitHub</a> ]</p>
-<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.4.0">Questive v0.4.0</a>.</p>
 
     </div>
     <div class="nx-footer">

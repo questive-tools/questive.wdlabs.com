@@ -104,7 +104,7 @@ put(
   'docs/tutorial/zebra/README.md' => "# 1. Zebra\n\n[start](../README.md#before-you-start) [source](z.qv) [art](art)\n\n```text\nroom z {\n}\n```\n",
   'docs/tutorial/zebra/z.qv'      => "room z {\n}\n",
   'docs/tutorial/zebra/art/z.agp' => "z",
-  'docs/tutorial/apple/README.md' => "# 2. Apple\n\n## What's `new`?\n\n## Same\n\n## Same\n\n[self](#whats-new) [two](#same-1)\n",
+  'docs/tutorial/apple/README.md' => "# 2. Apple\n\n## What's `new`?\n\n## Same\n\n## Same\n\n[self](#whats-new) [two](#same-1)\n\n`[code](gone.md)`\n",
   'docs/tutorial/apple/a.qv'      => "room a {\n}\n",
   'docs/examples/aaa/README.md'   => "# The last: &lt;one&gt;\n\nAbout & this.\n\n![frame](../bbb/art/00-00.png)\n",
   'docs/examples/aaa/a.qv'        => qq{picture p {\n    file = "../bbb/art/b.agp";\n}\n},
@@ -140,6 +140,40 @@ subtest 'content' => sub {
   is $aaa->at('article img')->{src}, '/examples/bbb/art/00-00.png', 'image';
   ok !$aaa->at('div.nx-banner'), 'no home page banner';
   ok -f $root->child('docs/tutorial/zebra/art/z.agp'), 'resources are copied';
+};
+
+subtest 'markdown' => sub {
+  my $md = sub ($name) { $root->child("docs/$name/index.md")->slurp_utf8 };
+  my $zebra = $md->('tutorial/zebra');
+  like $zebra, qr{^# 1\. Zebra\n\n\[start\]\(/tutorial/#before-you-start\) \[source\]\(/tutorial/zebra/z\.qv\) \[art\]\(https://github\.com/questive-tools/questive/tree/v1/docs/tutorial/zebra/art\)\n}, 'links are rewritten';
+  like $zebra, qr{^```text\nroom z \{\n\}\n```$}m, 'source is as it was';
+  like $zebra, qr{\]\(/tutorial/zebra/questive-zebra\.zip\)}, 'links to download';
+  like $md->('tutorial/apple'), qr{^### a\.qv\n\n```questive\nroom a \{\n\}\n```$}m, 'source the README leaves out is listed';
+  like $zebra, qr{^\* \[art/z\.agp\]\(/tutorial/zebra/art/z\.agp\)$}m, 'files';
+  like $md->('examples/bbb'), qr{^\[!\[art/00-00\.png\]\(/examples/bbb/art/00-00\.png\)\]\(/examples/bbb/art/00-00\.png "art/00-00\.png"\)$}m, 'frames';
+  like $md->('tutorial/apple'), qr{^`\[code\]\(gone\.md\)`$}m, 'code is not rewritten';
+  like $md->('examples/aaa'), qr{^!\[frame\]\(/examples/bbb/art/00-00\.png\)$}m, 'image';
+  my $tutorial = $md->('tutorial');
+  like $tutorial, qr{^\| \[1\. Zebra\]\(/tutorial/zebra/\) \| `one` \|$}m, 'chapters';
+  like $tutorial, qr{^## Before you start\n\nYou need.*^cargo install --git \S+ --rev [0-9a-f]+ --locked$}ms, 'says how to install the matching compiler';
+  unlike $tutorial, qr/--path \.|from this repository/, 'and does not need a checkout';
+  like $md->('examples'), qr{^\* \[early\]\(/examples/bbb/\): Text\.\n\* \[The last: \\<one\\>\]\(/examples/aaa/\): About \\& this\.$}m, 'examples';
+};
+
+subtest 'pages are made from the markdown' => sub {
+  my $import = Questive::Site::Import->new( root => $root, repo => $repo, ref => 'v1', qvc => "$qvc", qvc_wasm => "$wasm" );
+  my $mock = mock 'Questive::Site::Import' => ( around => [
+    _write_markdown => sub ($orig, $self, $path, @args) {
+      $self->$orig($path, @args);
+      my $file = $self->{out}->child($path, 'index.md');
+      $file->spew_utf8($file->slurp_utf8 =~ s{\A(# .*\n)}{$1\nOnly in $path/index.md\n}r);
+    },
+  ]);
+  my $out = $import->_generate;
+  foreach my $path (qw( tutorial tutorial/zebra tutorial/apple examples examples/aaa examples/bbb ))
+  {
+    like $out->child($path, 'index.html')->slurp_utf8, qr{<p>Only in \Q$path\E/index\.md</p>}, $path;
+  }
 };
 
 subtest 'download has shared resources, including indirect ones' => sub {
@@ -203,13 +237,13 @@ subtest 'compiler' => sub {
 
 subtest 'release downloads' => sub {
   my $pages = sub { map { dom($_) } qw( tutorial tutorial/zebra examples/aaa ) };
-  is [ map { $_->find('.qv-downloads')->size } $pages->() ], [ 0, 0, 0 ], 'none for a tag which is not a version';
+  is [ map { $_->find('a[href*="/releases/download/"]')->size } $pages->() ], [ 0, 0, 0 ], 'none for a tag which is not a version';
   git('tag', 'v1.2.3');
   import_site( ref => 'v1.2.3' );
   my $base = 'https://github.com/questive-tools/questive/releases/download/v1.2.3';
   foreach my $page ($pages->())
   {
-    my %href = map { $_ => 1 } links($page, '.qv-downloads')->@*;
+    my %href = map { $_ => 1 } links($page, '')->@*;
     ok $href{"$base/$_"}, $_ for 'qvc-v1.2.3-x86_64-pc-windows-msvc-installer.exe', 'questive_1.2.3-1_amd64.deb';
     like $page->at('body')->all_text, qr/cargo install --git/, 'cargo is still there';
   }
@@ -240,6 +274,7 @@ sub refused ($name, $error, %files)
 
 refused 'broken link', qr/broken link nowhere\.md/, 'docs/examples/bbb/README.md' => "# early\n\n[x](nowhere.md)\n";
 refused 'broken anchor', qr/no such anchor .*#nowhere/, 'docs/examples/bbb/README.md' => "# early\n\n[x](../aaa/README.md#nowhere)\n";
+refused 'link which is not inline', qr{docs/examples/bbb/README\.md: only inline links}, 'docs/examples/bbb/README.md' => "# early\n\n[x][y]\n\n[y]: ../aaa/README.md\n";
 refused 'missing resource', qr/missing resource gone\.agp/, 'docs/examples/bbb/b.qv' => qq{picture p {\n    file = "gone.agp";\n}\n};
 refused 'chapter not in the index', qr{missing from docs/tutorial/README\.md: /tutorial/new/},
   'docs/tutorial/new/README.md' => "# New\n", 'docs/tutorial/new/n.qv' => "room n {\n}\n";

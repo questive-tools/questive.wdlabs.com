@@ -173,10 +173,17 @@ package Questive::Site::Import {
 
     $self->_discover;
     $self->_copy_files;
-    $self->_write_game($_) for $self->_games;
+    $self->_build_game($_) for $self->_games;
     $self->_write_web_compiler;
-    $self->_write_tutorial_index;
-    $self->_write_examples_index;
+
+    # The Markdown is all written first, and then the pages are made from it.
+    $self->_write_game_markdown($_) for $self->_games;
+    $self->_write_tutorial_markdown;
+    $self->_write_examples_markdown;
+    $self->_write_game_page($_) for $self->_games;
+    $self->_write_tutorial_page;
+    $self->_write_examples_page;
+
     $self->_write_manifest;
     $self->_validate;
 
@@ -196,7 +203,8 @@ package Questive::Site::Import {
         next unless -d $child;
         my $name = $child->basename;
         die "docs/$section/$name has no README.md\n" unless -f $child->child('README.md');
-        my $dom = $self->_render("docs/$section/$name/README.md");
+        my $markdown = $self->_import_markdown("docs/$section/$name/README.md");
+        my $dom = _render($markdown);
         my $h1 = $dom->at('h1') // die "docs/$section/$name/README.md has no title\n";
         my %game = (
           section => $section,
@@ -204,12 +212,12 @@ package Questive::Site::Import {
           path    => "$section/$name",
           url     => "/$section/$name/",
           title   => $h1->all_text,
-          heading => $h1->content,
-          id      => $h1->{id},
+          markdown => $markdown,
           files   => [ sort keys { _files($child, '.') }->%* ],
         );
-        $h1->remove;
-        $game{dom} = $dom;
+        my $p = $dom->at('p');
+        $game{about} = $p ? $p->all_text : '';
+        $game{shown} = { map { $_->all_text => 1 } $dom->find('pre.sh_questive')->each };
         # As in upstream's CI, the sources at the top level are the ones to
         # compile, and any others are imported by them.
         $game{main} = [ grep { m{^[^/]+\.qv$} } $game{files}->@* ];
@@ -221,7 +229,8 @@ package Questive::Site::Import {
     }
 
     # The upstream index decides the order of the chapters.
-    my $index = $self->{tutorial_index} = $self->_render('docs/tutorial/README.md');
+    $self->{tutorial_markdown} = $self->_import_markdown('docs/tutorial/README.md');
+    my $index = _render($self->{tutorial_markdown});
     my %chapter = map { $_->{url} => $_ } $self->{games}->{tutorial}->@*;
     my(@order, %seen);
     foreach my $a ($index->find('a[href]')->each)
@@ -323,12 +332,36 @@ package Questive::Site::Import {
     $self->{src}->child('docs', $game->{path}, $file)->slurp_utf8;
   }
 
-  # Render a Markdown file from the source tree, with anchors like GitHub's
-  # and links which work on the website.
-  sub _render ($self, $file)
+  sub _convert ($markdown)
   {
-    my $html = Markdown::Perl->new( mode => 'github' )->convert($self->{src}->child($file)->slurp_utf8);
-    my $dom = Mojo::DOM58->new($html);
+    Mojo::DOM58->new(Markdown::Perl->new( mode => 'github' )->convert($markdown));
+  }
+
+  # A Markdown file from the source tree, with links which work on the website.
+  # Only inline links are rewritten, so check that they were all found.
+  sub _import_markdown ($self, $file)
+  {
+    my $old = $self->{src}->child($file)->slurp_utf8;
+    my $new = $old =~ s{
+        (?<code> ^[ ]*(?<fence>```+|~~~+) .*? ^[ ]*\g{fence} | (?<!`)(?<tick>`+)(?!`) .+? (?<!`)\g{tick}(?!`) )
+      | (?<before> (?<image> !\[[^\[\]]* )? \]\( ) (?<url> [^()\s]+ )
+    }{ $+{code} // do {
+      my($before, $image, $url) = @+{qw( before image url )};
+      $before . $self->_rewrite($file, $url, defined $image);
+    } }gemsxr;
+    my $links = sub ($markdown) {
+      map { defined $_->{href} ? [ $_->{href}, 0 ] : [ $_->{src}, 1 ] } _convert($markdown)->find('a[href], img[src]')->each;
+    };
+    my @want = map { $self->_rewrite($file, @$_) } $links->($old);
+    my @have = map { $_->[0] } $links->($new);
+    die "$file: only inline links can be rewritten in Markdown\n" unless join("\n", @have) eq join("\n", @want);
+    $new;
+  }
+
+  # Render Markdown as HTML, with anchors like GitHub's.
+  sub _render ($markdown)
+  {
+    my $dom = _convert($markdown);
 
     my %count;
     foreach my $h ($dom->find('h1, h2, h3, h4, h5, h6')->each)
@@ -341,16 +374,15 @@ package Questive::Site::Import {
       $h->attr(id => $n ? "$id-$n" : $id);
     }
 
-    $_->attr(href => $self->_rewrite($file, $_->attr('href'))) for $dom->find('a[href]')->each;
-    $_->attr(src  => $self->_rewrite($file, $_->attr('src'), 1)) for $dom->find('img[src]')->each;
     $_->wrap('<div class="qv-table"></div>') for $dom->find('table')->each;
 
     # Upstream labels Questive source as text, like compiler output.
     foreach my $code ($dom->find('pre > code')->each)
     {
       my $text = $code->all_text;
-      next unless ($code->attr('class') // '') eq 'language-text';
-      next if $text =~ /^\s*-->/m || $text !~ /[;{}]\s*$/m;
+      my $class = $code->attr('class') // '';
+      next unless $class eq 'language-questive'
+        || ($class eq 'language-text' && $text !~ /^\s*-->/m && $text =~ /[;{}]\s*$/m);
       $code->parent->replace('<pre class="sh_questive">' . _escape($text) . '</pre>');
     }
 
@@ -379,7 +411,7 @@ package Questive::Site::Import {
   }
 
   # The site has the same layout as the source tree, except that each
-  # README.md is an index.html.
+  # README.md is an index.md, and the index.html made from it.
   sub _copy_files ($self)
   {
     foreach my $section (SECTIONS)
@@ -395,7 +427,8 @@ package Questive::Site::Import {
     }
   }
 
-  sub _write_game ($self, $game)
+  # The downloads of a game
+  sub _build_game ($self, $game)
   {
     my $dir = $self->{out}->child($game->{path});
     $dir->mkpath;
@@ -413,28 +446,84 @@ package Questive::Site::Import {
 
     $self->_compile($game);
 
-    my %shown = map { $_->all_text => 1 } $game->{dom}->find('pre.sh_questive')->each;
-    my @unshown = map { { name => $_, text => _escape($self->_source($game, $_)) } }
-                  grep { /\.qv$/ && !$shown{$self->_source($game, $_)} } $game->{files}->@*;
+  }
+
+  sub _write_game_markdown ($self, $game)
+  {
+    my @unshown = map {
+      my $text = $self->_source($game, $_);
+      # longer than any in the source
+      my($ticks) = sort { length $b <=> length $a } '``', $text =~ /(`+)/g;
+      { name => $_, text => $text, fence => "$ticks`" };
+    } grep { /\.qv$/ && !$game->{shown}->{$self->_source($game, $_)} } $game->{files}->@*;
 
     my @files = grep { $_ ne 'README.md' } $game->{files}->@*;
-    $self->_page("$game->{path}/index.html", 'game.html.tt', {
-      title    => _escape($game->{title}),
-      heading    => $game->{heading},
-      heading_id => $game->{id},
+    $self->_write_markdown($game->{path}, 'game.md.tt', {
       game     => $game,
-      content  => $game->{dom}->to_string,
-      upstream => join('/', GITHUB, 'tree', $self->_version, 'docs', $game->{path}),
+      content  => $game->{markdown},
       unshown  => \@unshown,
       files    => [ grep { !/\.png$/i } @files ],
       frames   => [ grep {  /\.png$/i } @files ],
     });
   }
 
-  sub _write_tutorial_index ($self)
+  sub _write_tutorial_markdown ($self)
   {
-    my $dom = $self->{tutorial_index};
-    my $h1 = $dom->at('h1') // die "docs/tutorial/README.md has no title\n";
+    # A reader of the website may not have a checkout to install from.
+    my $how = $self->_process('install.md.tt', {});
+    my $markdown = $self->{tutorial_markdown};
+    $markdown =~ s{(?:(?:^(?!\#)[^\n]+\n)+\n)?^```\w*\ncargo install\b[^\n]*--path \.[^\n]*\n```\n}{$how}m
+      or die "docs/tutorial/README.md does not say how to install the compiler in a fenced block\n";
+    $self->_write_markdown('tutorial', 'games.md.tt', { content => $markdown });
+  }
+
+  sub _write_examples_markdown ($self)
+  {
+    $self->_write_markdown('examples', 'examples.md.tt', { games => $self->{games}->{examples} });
+  }
+
+  # The parts of a page, from the Markdown which has been written for it.
+  sub _read_markdown ($self, $path)
+  {
+    my $dom = _render($self->{out}->child($path, 'index.md')->slurp_utf8);
+    my $h1 = $dom->at('h1') // die "$path/index.md has no title\n";
+    my %vars = ( title => _escape($h1->all_text), heading => $h1->content, heading_id => $h1->{id} );
+    $h1->remove;
+    # source.md.tt is at the end
+    $dom->find('p')->last->attr(class => 'qv-source');
+    ($dom, %vars);
+  }
+
+  sub _write_game_page ($self, $game)
+  {
+    my($dom, %vars) = $self->_read_markdown($game->{path});
+
+    # These are the last ones, as the game's own text is before them.
+    my $install = $dom->find('h2')->grep(sub { $_->all_text eq 'Install the compiler' })->last;
+    $install->attr(id => 'install-qvc');
+    my $files = $dom->find('h2')->grep(sub { $_->all_text eq 'Project files' })->last;
+    foreach my $a ($files->following->map(sub { $_->find('a[href^="/"]')->each })->each)
+    {
+      $a->attr(download => undef) unless $a->{href} =~ m{/$} || $a->at('img');
+    }
+    foreach my $p ($files->following('p')->grep(sub { $_->at('a > img') })->each)
+    {
+      $p->tag('div')->attr(class => 'qv-frames');
+    }
+
+    $self->_page("$game->{path}/index.html", 'game.html.tt', {
+      %vars,
+      game       => $game,
+      content    => $dom->to_string,
+      upstream   => join('/', GITHUB, 'tree', $self->_version, 'docs', $game->{path}),
+      install_id => $install->{id},
+      files_id   => $files->{id},
+    });
+  }
+
+  sub _write_tutorial_page ($self)
+  {
+    my($dom, %vars) = $self->_read_markdown('tutorial');
     my $first = $self->{games}->{tutorial}->[0]->{url};
 
     # The chapter table becomes a list, which also fits on a phone.
@@ -448,12 +537,6 @@ package Questive::Site::Import {
       my $a = $cells[0] && $cells[0]->at('a[href]') or next;
       $cells{$a->{href}} = join '. ', map { _escape($heads[$_]) . ': ' . $cells[$_]->content } 1..$#cells;
     }
-    # A reader of the website may not have a checkout to install from.
-    my $install = $dom->find('pre')->first(sub { $_->all_text =~ /^cargo install\b.*--path \./m })
-      // die "docs/tutorial/README.md does not say how to install the compiler\n";
-    my $intro = $install->previous;
-    $intro->remove if $intro && $intro->tag eq 'p';
-    $install->replace($self->_process('install.html.tt', {}));
 
     my $n = 0;
     my $list = join '', map {
@@ -464,29 +547,22 @@ package Questive::Site::Import {
     } $self->{games}->{tutorial}->@*;
     $table->replace(qq{<ol class="qv-games">\n$list</ol>\n});
 
-    my %vars = ( title => _escape($h1->all_text), heading => $h1->content, heading_id => $h1->{id} );
-    $h1->remove;
-    $self->_page('tutorial/index.html', 'games.html.tt', {
-      %vars,
-      content  => $dom->to_string,
-      upstream => join('/', GITHUB, 'tree', $self->_version, 'docs/tutorial'),
-    });
+    $self->_page('tutorial/index.html', 'games.html.tt', { %vars, content => $dom->to_string });
   }
 
-  sub _write_examples_index ($self)
+  sub _write_examples_page ($self)
   {
-    my $list = join '', map {
-      my $title = _escape($_->{title});
-      my $p = $_->{dom}->at('p');
-      my $about = $p ? '<div>' . _escape($p->all_text) . '</div>' : '';
-      qq{<li><a href="$_->{url}">$title</a>$about</li>\n};
-    } $self->{games}->{examples}->@*;
-    $self->_page('examples/index.html', 'games.html.tt', {
-      title    => 'Questive examples',
-      heading  => 'Questive examples',
-      content  => qq{<p>Small, complete games which each show one thing. They stand on their own, but assume that you can build and play a game as the <a href="/tutorial/">tutorial</a> describes.</p>\n<ul class="qv-games">\n$list</ul>\n},
-      upstream => join('/', GITHUB, 'tree', $self->_version, 'docs/examples'),
-    });
+    my($dom, %vars) = $self->_read_markdown('examples');
+    my $list = $dom->at('ul');
+    $list->attr(class => 'qv-games');
+    # each is a link, and then what the example is about
+    foreach my $item ($list->children('li')->each)
+    {
+      my $a = $item->at('a')->to_string;
+      my $about = $item->content =~ s/^\s*\Q$a\E(?::\s*)?//r;
+      $item->content($a . ($about =~ /\S/ ? "<div>$about</div>" : ''));
+    }
+    $self->_page('examples/index.html', 'games.html.tt', { %vars, content => $dom->to_string });
   }
 
   sub _write_manifest ($self)
@@ -522,6 +598,7 @@ package Questive::Site::Import {
     my $tt = Template->new(
       INCLUDE_PATH => [ $self->{root}->child('templates')->stringify ],
       ENCODING     => 'utf8',
+      FILTERS      => { markdown => \&_escape_markdown },
       %options,
     );
     my $html = '';
@@ -561,6 +638,17 @@ package Questive::Site::Import {
     die "$name would overwrite an upstream file\n" if -e $file;
     $file->parent->mkpath;
     $file->spew_utf8($html);
+  }
+
+  # The Markdown of the page in the directory $path.
+  sub _write_markdown ($self, $path, $template, $vars)
+  {
+    my $file = $self->{out}->child($path, 'index.md');
+    die "$path/index.md would overwrite an upstream file\n" if -e $file;
+    $file->spew_utf8($self->_process($template, {
+      upstream => join('/', GITHUB, 'tree', $self->_version, 'docs', $path),
+      %$vars,
+    }));
   }
 
   sub _validate ($self)
@@ -788,6 +876,9 @@ package Questive::Site::Import {
     my %escape = ( '&' => '&amp;', '<' => '&lt;', '>' => '&gt;', '"' => '&quot;' );
     $text =~ s/([&<>"])/$escape{$1}/gr;
   }
+
+  # Text as Markdown, on one line
+  sub _escape_markdown ($text) { $text =~ s/\s+/ /gr =~ s/([\\`*_\[\]<>&])/\\$1/gr }
 
 }
 

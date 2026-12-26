@@ -31,6 +31,11 @@ The compiler for web pages is built from the same source, into a directory of
 [wasm-agi-player](https://github.com/questive-tools/wasm-agi-player), and
 `docs/js/edit.js` edits them, with the compiler in `docs/qvc`.
 
+Every page is made from the `index.md` beside it.  The import writes those first,
+from the upstream `README.md` files and `templates/*.md.tt`, and then makes each
+`index.html` from its `index.md`.  `templates/*.html.tt` only add what is not
+content, such as navigation and the buttons to play and edit.
+
 `docs/import.json` records the imported tag or commit and lists each game's
 files.
 
@@ -44,7 +49,7 @@ version would generate.  It needs the version of Rust which `docs/import.json`
 records, as in `RUSTUP_TOOLCHAIN=1.99.1 ./import.pl --check`.  Import again after changing `templates`, or the footer
 of the home page, which the generated pages copy.
 
-`./build.pl` builds the home page.
+`./build.pl` builds the home page, from `docs/index.md`.
 
 `extra/icon/lighthouse.py` makes the icons, which are the lighthouse in the
 picture of the tutorial's first room.  It also makes `extra/icon/avatar.png`, for
