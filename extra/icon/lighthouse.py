@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Generates the site's icons, docs/favicon.ico and docs/images/lighthouse-*.png.
+"""Generates the site's icons, docs/favicon.ico and docs/images/lighthouse-*.png,
+and avatar.png beside this, for the GitHub organization.
 
 They are the lighthouse on Gull Island, from the first room of the tutorial's
 adventure.  The largest is cut from that room's picture, beach.agp, as it is
@@ -106,6 +107,14 @@ def cut():
     return [[CLEAR] * size for _ in range(space - space // 2)] + icon + [[CLEAR] * size for _ in range(space // 2)]
 
 
+def avatar(scale=20):
+    """The lighthouse as it is in the picture, with the sky and headland around it."""
+    left, top, size = 124, 4, 48
+    screen = beach.render((ART / 'beach.agp').read_bytes())
+    return [[c for c in screen[y][left:left + size // 2] for _ in range(2 * scale)]
+            for y in range(top, top + size) for _ in range(scale)]
+
+
 def png(pixels):
     def chunk(kind, body):
         return struct.pack('>I', len(body)) + kind + body + struct.pack('>I', zlib.crc32(kind + body))
@@ -151,6 +160,7 @@ def main():
     for size, data in images.items():
         (DOCS / f'images/lighthouse-{size}.png').write_bytes(data)
     (DOCS / 'favicon.ico').write_bytes(ico(images))
+    Path(__file__).with_name('avatar.png').write_bytes(png(avatar()))
     if args.preview:
         args.preview.write_bytes(png(preview(icons)))
 
