@@ -47,4 +47,5 @@ of the home page, which the generated pages copy.
 `./build.pl` builds the home page.
 
 `extra/icon/lighthouse.py` makes the icons, which are the lighthouse in the
-picture of the tutorial's first room.
+picture of the tutorial's first room.  It also makes `extra/icon/avatar.png`, for
+the GitHub organization, which has to be uploaded by hand.
