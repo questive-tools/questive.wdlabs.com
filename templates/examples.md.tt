@@ -1,0 +1,8 @@
+# Questive examples
+
+Small, complete games which each show one thing. They stand on their own, but assume that you can build and play a game as the [tutorial](/tutorial/) describes.
+
+[% FOR game IN games -%]
+* [[% game.title | markdown %]]([% game.url %])[% IF game.about != '' %]: [% game.about | markdown %][% END %]
+[% END %]
+[% INCLUDE source.md.tt -%]

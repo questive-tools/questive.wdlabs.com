@@ -127,6 +127,53 @@ warning: `art/keeper/00-01.png` has colours that are not in the EGA palette, whi
 
 The frames are original drawings made for Questive, MIT licensed like the rest of the repository. An artist would draw them in a paint program; here they are drawn as rows of letters in [`art/frames.py`](/examples/lighthouse-keeper/art/frames.py), which writes the PNG files, so that the drawing can be reviewed as text. It never deletes a file: if a frame it would write has been changed, or a view's directory holds `.png` files it does not draw, it stops without writing anything, so an artist's own changes to the example are never lost. `--overwrite` replaces changed frames, and `--out DIR` writes a fresh copy elsewhere. `art/beach.agp` is a copy of chapter 4's beach.
 
----
+## Install the compiler
 
-[Download project](/examples/lighthouse-keeper/questive-lighthouse-keeper.zip) | [Compiled game](/examples/lighthouse-keeper/questive-lighthouse-keeper-agi.zip) | [Install the compiler](/tutorial/#before-you-start) | [Source on GitHub](https://github.com/questive-tools/questive/tree/v0.4.0/docs/examples/lighthouse-keeper)
+You need the `qvc` compiler. These pages were made from version 0.4.0, which you can download:
+
+* Windows: installer for [64-bit](https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-pc-windows-msvc-installer.exe) or [32-bit](https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-pc-windows-msvc-installer.exe)
+* Debian and Ubuntu: package for [amd64](https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_amd64.deb), [arm64](https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_arm64.deb) or [i386](https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_i386.deb)
+* Other Linux: archive for [x86-64](https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-unknown-linux-gnu.tar.gz), [ARM64](https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-aarch64-unknown-linux-gnu.tar.gz) or [32-bit x86](https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-unknown-linux-gnu.tar.gz); unpack it and put `qvc` on your `PATH`
+* [Everything in this release](https://github.com/questive-tools/questive/releases/tag/v0.4.0)
+
+On other systems, such as macOS, or to build it yourself, use [Rust](https://www.rust-lang.org/tools/install) and Git. This does not need a checkout of the Questive repository, and can be run from any directory:
+
+```sh
+cargo install --git https://github.com/questive-tools/questive --rev afd4f549d34d2a77a581105b969006697cb4630f --locked
+```
+
+## Project files
+
+[questive-lighthouse-keeper.zip](/examples/lighthouse-keeper/questive-lighthouse-keeper.zip) has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from `questive-lighthouse-keeper/docs/examples/lighthouse-keeper`.
+
+[questive-lighthouse-keeper-agi.zip](/examples/lighthouse-keeper/questive-lighthouse-keeper-agi.zip) has the compiled game, to play without installing the compiler. Unpack it, and add `questive-lighthouse-keeper-agi/keeper` to [ScummVM](https://www.scummvm.org/).
+
+The files are:
+
+* [art/beach.agp](/examples/lighthouse-keeper/art/beach.agp)
+* [art/beach.py](/examples/lighthouse-keeper/art/beach.py)
+* [art/frames.py](/examples/lighthouse-keeper/art/frames.py)
+* [keeper.qv](/examples/lighthouse-keeper/keeper.qv)
+
+[![art/gull/00-00.png](/examples/lighthouse-keeper/art/gull/00-00.png)](/examples/lighthouse-keeper/art/gull/00-00.png "art/gull/00-00.png")
+[![art/gull/00-01.png](/examples/lighthouse-keeper/art/gull/00-01.png)](/examples/lighthouse-keeper/art/gull/00-01.png "art/gull/00-01.png")
+[![art/gull/00-02.png](/examples/lighthouse-keeper/art/gull/00-02.png)](/examples/lighthouse-keeper/art/gull/00-02.png "art/gull/00-02.png")
+[![art/gull/00-03.png](/examples/lighthouse-keeper/art/gull/00-03.png)](/examples/lighthouse-keeper/art/gull/00-03.png "art/gull/00-03.png")
+[![art/keeper/00-00.png](/examples/lighthouse-keeper/art/keeper/00-00.png)](/examples/lighthouse-keeper/art/keeper/00-00.png "art/keeper/00-00.png")
+[![art/keeper/00-01.png](/examples/lighthouse-keeper/art/keeper/00-01.png)](/examples/lighthouse-keeper/art/keeper/00-01.png "art/keeper/00-01.png")
+[![art/keeper/00-02.png](/examples/lighthouse-keeper/art/keeper/00-02.png)](/examples/lighthouse-keeper/art/keeper/00-02.png "art/keeper/00-02.png")
+[![art/keeper/00-03.png](/examples/lighthouse-keeper/art/keeper/00-03.png)](/examples/lighthouse-keeper/art/keeper/00-03.png "art/keeper/00-03.png")
+[![art/keeper/01-00.png](/examples/lighthouse-keeper/art/keeper/01-00.png)](/examples/lighthouse-keeper/art/keeper/01-00.png "art/keeper/01-00.png")
+[![art/keeper/01-01.png](/examples/lighthouse-keeper/art/keeper/01-01.png)](/examples/lighthouse-keeper/art/keeper/01-01.png "art/keeper/01-01.png")
+[![art/keeper/01-02.png](/examples/lighthouse-keeper/art/keeper/01-02.png)](/examples/lighthouse-keeper/art/keeper/01-02.png "art/keeper/01-02.png")
+[![art/keeper/01-03.png](/examples/lighthouse-keeper/art/keeper/01-03.png)](/examples/lighthouse-keeper/art/keeper/01-03.png "art/keeper/01-03.png")
+[![art/keeper/02-00.png](/examples/lighthouse-keeper/art/keeper/02-00.png)](/examples/lighthouse-keeper/art/keeper/02-00.png "art/keeper/02-00.png")
+[![art/keeper/02-01.png](/examples/lighthouse-keeper/art/keeper/02-01.png)](/examples/lighthouse-keeper/art/keeper/02-01.png "art/keeper/02-01.png")
+[![art/keeper/02-02.png](/examples/lighthouse-keeper/art/keeper/02-02.png)](/examples/lighthouse-keeper/art/keeper/02-02.png "art/keeper/02-02.png")
+[![art/keeper/02-03.png](/examples/lighthouse-keeper/art/keeper/02-03.png)](/examples/lighthouse-keeper/art/keeper/02-03.png "art/keeper/02-03.png")
+[![art/keeper/03-00.png](/examples/lighthouse-keeper/art/keeper/03-00.png)](/examples/lighthouse-keeper/art/keeper/03-00.png "art/keeper/03-00.png")
+[![art/keeper/03-01.png](/examples/lighthouse-keeper/art/keeper/03-01.png)](/examples/lighthouse-keeper/art/keeper/03-01.png "art/keeper/03-01.png")
+[![art/keeper/03-02.png](/examples/lighthouse-keeper/art/keeper/03-02.png)](/examples/lighthouse-keeper/art/keeper/03-02.png "art/keeper/03-02.png")
+[![art/keeper/03-03.png](/examples/lighthouse-keeper/art/keeper/03-03.png)](/examples/lighthouse-keeper/art/keeper/03-03.png "art/keeper/03-03.png")
+
+Generated from [Questive v0.4.0](https://github.com/questive-tools/questive/tree/v0.4.0/docs/examples/lighthouse-keeper).

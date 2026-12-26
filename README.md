@@ -31,8 +31,10 @@ The compiler for web pages is built from the same source, into a directory of
 [wasm-agi-player](https://github.com/questive-tools/wasm-agi-player), and
 `docs/js/edit.js` edits them, with the compiler in `docs/qvc`.
 
-Each page's Markdown is beside it, as `index.md`, with links which work on the
-website.
+Every page is made from the `index.md` beside it.  The import writes those first,
+from the upstream `README.md` files and `templates/*.md.tt`, and then makes each
+`index.html` from its `index.md`.  `templates/*.html.tt` only add what is not
+content, such as navigation and the buttons to play and edit.
 
 `docs/import.json` records the imported tag or commit and lists each game's
 files.

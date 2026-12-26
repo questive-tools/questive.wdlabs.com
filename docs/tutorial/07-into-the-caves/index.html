@@ -457,10 +457,9 @@ note: a variable `$candle` is declared in area `caves`
 <li>Give the island an <code>on enter</code> that prints a welcome. When does it appear, and when do the beach&#39;s gulls appear?</li>
 <li>Move the pool&#39;s <code>if $candle == 0 { picture = dark_pool_picture; }</code> from its <code>on draw</code> to the start of its <code>on enter</code>, and remove the empty <code>on draw</code>. What do you see when you come back to the pool after the candle has gone out? Why does <code>on draw</code> avoid it?</li>
 </ol>
-
 <h2 id="install-qvc">Install the compiler</h2>
 <p>You need the <code>qvc</code> compiler. These pages were made from version 0.4.0, which you can download:</p>
-<ul class="qv-downloads">
+<ul>
 <li>Windows: installer for <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-pc-windows-msvc-installer.exe">64-bit</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-pc-windows-msvc-installer.exe">32-bit</a></li>
 <li>Debian and Ubuntu: package for <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_amd64.deb">amd64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_arm64.deb">arm64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_i386.deb">i386</a></li>
 <li>Other Linux: archive for <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-unknown-linux-gnu.tar.gz">x86-64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-aarch64-unknown-linux-gnu.tar.gz">ARM64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-unknown-linux-gnu.tar.gz">32-bit x86</a>; unpack it and put <code>qvc</code> on your <code>PATH</code></li>
@@ -469,31 +468,30 @@ note: a variable `$candle` is declared in area `caves`
 <p>On other systems, such as macOS, or to build it yourself, use <a href="https://www.rust-lang.org/tools/install">Rust</a> and Git. This does not need a checkout of the Questive repository, and can be run from any directory:</p>
 <pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev afd4f549d34d2a77a581105b969006697cb4630f --locked
 </code></pre>
-
 <h2 id="project-files">Project files</h2>
-<p><a href="/tutorial/07-into-the-caves/questive-07-into-the-caves.zip" download>questive-07-into-the-caves.zip</a> has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from <code>questive-07-into-the-caves/docs/tutorial/07-into-the-caves</code>.</p>
-<p><a href="/tutorial/07-into-the-caves/questive-07-into-the-caves-agi.zip" download>questive-07-into-the-caves-agi.zip</a> has the compiled game, to play without installing the compiler. Unpack it, and add <code>questive-07-into-the-caves-agi/island</code> to <a href="https://www.scummvm.org/">ScummVM</a>.</p>
-
-<ul class="qv-files">
-<li><a href="/tutorial/07-into-the-caves/art/beach.agp" download>art/beach.agp</a></li>
-<li><a href="/tutorial/07-into-the-caves/art/beach.py" download>art/beach.py</a></li>
-<li><a href="/tutorial/07-into-the-caves/art/cave_mouth.agp" download>art/cave_mouth.agp</a></li>
-<li><a href="/tutorial/07-into-the-caves/art/cave_mouth.py" download>art/cave_mouth.py</a></li>
-<li><a href="/tutorial/07-into-the-caves/art/cove.agp" download>art/cove.agp</a></li>
-<li><a href="/tutorial/07-into-the-caves/art/cove.py" download>art/cove.py</a></li>
-<li><a href="/tutorial/07-into-the-caves/art/crab.agv" download>art/crab.agv</a></li>
-<li><a href="/tutorial/07-into-the-caves/art/crab.py" download>art/crab.py</a></li>
-<li><a href="/tutorial/07-into-the-caves/art/dark_cave_mouth.agp" download>art/dark_cave_mouth.agp</a></li>
-<li><a href="/tutorial/07-into-the-caves/art/dark_underground_pool.agp" download>art/dark_underground_pool.agp</a></li>
-<li><a href="/tutorial/07-into-the-caves/art/ego.agv" download>art/ego.agv</a></li>
-<li><a href="/tutorial/07-into-the-caves/art/ego.py" download>art/ego.py</a></li>
-<li><a href="/tutorial/07-into-the-caves/art/gull.agv" download>art/gull.agv</a></li>
-<li><a href="/tutorial/07-into-the-caves/art/gull.py" download>art/gull.py</a></li>
-<li><a href="/tutorial/07-into-the-caves/art/underground_pool.agp" download>art/underground_pool.agp</a></li>
-<li><a href="/tutorial/07-into-the-caves/art/underground_pool.py" download>art/underground_pool.py</a></li>
-<li><a href="/tutorial/07-into-the-caves/island.qv" download>island.qv</a></li>
+<p><a download href="/tutorial/07-into-the-caves/questive-07-into-the-caves.zip">questive-07-into-the-caves.zip</a> has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from <code>questive-07-into-the-caves/docs/tutorial/07-into-the-caves</code>.</p>
+<p><a download href="/tutorial/07-into-the-caves/questive-07-into-the-caves-agi.zip">questive-07-into-the-caves-agi.zip</a> has the compiled game, to play without installing the compiler. Unpack it, and add <code>questive-07-into-the-caves-agi/island</code> to <a href="https://www.scummvm.org/">ScummVM</a>.</p>
+<p>The files are:</p>
+<ul>
+<li><a download href="/tutorial/07-into-the-caves/art/beach.agp">art/beach.agp</a></li>
+<li><a download href="/tutorial/07-into-the-caves/art/beach.py">art/beach.py</a></li>
+<li><a download href="/tutorial/07-into-the-caves/art/cave_mouth.agp">art/cave_mouth.agp</a></li>
+<li><a download href="/tutorial/07-into-the-caves/art/cave_mouth.py">art/cave_mouth.py</a></li>
+<li><a download href="/tutorial/07-into-the-caves/art/cove.agp">art/cove.agp</a></li>
+<li><a download href="/tutorial/07-into-the-caves/art/cove.py">art/cove.py</a></li>
+<li><a download href="/tutorial/07-into-the-caves/art/crab.agv">art/crab.agv</a></li>
+<li><a download href="/tutorial/07-into-the-caves/art/crab.py">art/crab.py</a></li>
+<li><a download href="/tutorial/07-into-the-caves/art/dark_cave_mouth.agp">art/dark_cave_mouth.agp</a></li>
+<li><a download href="/tutorial/07-into-the-caves/art/dark_underground_pool.agp">art/dark_underground_pool.agp</a></li>
+<li><a download href="/tutorial/07-into-the-caves/art/ego.agv">art/ego.agv</a></li>
+<li><a download href="/tutorial/07-into-the-caves/art/ego.py">art/ego.py</a></li>
+<li><a download href="/tutorial/07-into-the-caves/art/gull.agv">art/gull.agv</a></li>
+<li><a download href="/tutorial/07-into-the-caves/art/gull.py">art/gull.py</a></li>
+<li><a download href="/tutorial/07-into-the-caves/art/underground_pool.agp">art/underground_pool.agp</a></li>
+<li><a download href="/tutorial/07-into-the-caves/art/underground_pool.py">art/underground_pool.py</a></li>
+<li><a download href="/tutorial/07-into-the-caves/island.qv">island.qv</a></li>
 </ul>
-
+<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.4.0/docs/tutorial/07-into-the-caves">Questive v0.4.0</a>.</p>
 
 
 
@@ -503,7 +501,6 @@ note: a variable `$candle` is declared in area `caves`
 </div>
 
 
-<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.4.0">Questive v0.4.0</a>.</p>
 </article>
 <script src="/js/play.js"></script>
 

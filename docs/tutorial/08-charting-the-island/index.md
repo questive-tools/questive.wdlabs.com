@@ -547,6 +547,49 @@ Declaring a room again in another area, setting a room's `picture` in two parts 
 3. Add `picture = beach_picture;` to the beach in `world/chart.qv`. What does `qvc` say?
 4. Give the chart an `on enter` for the island's caves that prints how many places are charted so far. When does it run, compared with the caves' own `on enter`?
 
----
+## Install the compiler
 
-[Download project](/tutorial/08-charting-the-island/questive-08-charting-the-island.zip) | [Compiled game](/tutorial/08-charting-the-island/questive-08-charting-the-island-agi.zip) | [Install the compiler](/tutorial/#before-you-start) | [Source on GitHub](https://github.com/questive-tools/questive/tree/v0.4.0/docs/tutorial/08-charting-the-island)
+You need the `qvc` compiler. These pages were made from version 0.4.0, which you can download:
+
+* Windows: installer for [64-bit](https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-pc-windows-msvc-installer.exe) or [32-bit](https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-pc-windows-msvc-installer.exe)
+* Debian and Ubuntu: package for [amd64](https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_amd64.deb), [arm64](https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_arm64.deb) or [i386](https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_i386.deb)
+* Other Linux: archive for [x86-64](https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-unknown-linux-gnu.tar.gz), [ARM64](https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-aarch64-unknown-linux-gnu.tar.gz) or [32-bit x86](https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-unknown-linux-gnu.tar.gz); unpack it and put `qvc` on your `PATH`
+* [Everything in this release](https://github.com/questive-tools/questive/releases/tag/v0.4.0)
+
+On other systems, such as macOS, or to build it yourself, use [Rust](https://www.rust-lang.org/tools/install) and Git. This does not need a checkout of the Questive repository, and can be run from any directory:
+
+```sh
+cargo install --git https://github.com/questive-tools/questive --rev afd4f549d34d2a77a581105b969006697cb4630f --locked
+```
+
+## Project files
+
+[questive-08-charting-the-island.zip](/tutorial/08-charting-the-island/questive-08-charting-the-island.zip) has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from `questive-08-charting-the-island/docs/tutorial/08-charting-the-island`.
+
+[questive-08-charting-the-island-agi.zip](/tutorial/08-charting-the-island/questive-08-charting-the-island-agi.zip) has the compiled game, to play without installing the compiler. Unpack it, and add `questive-08-charting-the-island-agi/island` to [ScummVM](https://www.scummvm.org/).
+
+The files are:
+
+* [art/beach.agp](/tutorial/08-charting-the-island/art/beach.agp)
+* [art/beach.py](/tutorial/08-charting-the-island/art/beach.py)
+* [art/cave\_mouth.agp](/tutorial/08-charting-the-island/art/cave_mouth.agp)
+* [art/cave\_mouth.py](/tutorial/08-charting-the-island/art/cave_mouth.py)
+* [art/cove.agp](/tutorial/08-charting-the-island/art/cove.agp)
+* [art/cove.py](/tutorial/08-charting-the-island/art/cove.py)
+* [art/crab.agv](/tutorial/08-charting-the-island/art/crab.agv)
+* [art/crab.py](/tutorial/08-charting-the-island/art/crab.py)
+* [art/dark\_cave\_mouth.agp](/tutorial/08-charting-the-island/art/dark_cave_mouth.agp)
+* [art/dark\_underground\_pool.agp](/tutorial/08-charting-the-island/art/dark_underground_pool.agp)
+* [art/ego.agv](/tutorial/08-charting-the-island/art/ego.agv)
+* [art/ego.py](/tutorial/08-charting-the-island/art/ego.py)
+* [art/gull.agv](/tutorial/08-charting-the-island/art/gull.agv)
+* [art/gull.py](/tutorial/08-charting-the-island/art/gull.py)
+* [art/resources.qv](/tutorial/08-charting-the-island/art/resources.qv)
+* [art/underground\_pool.agp](/tutorial/08-charting-the-island/art/underground_pool.agp)
+* [art/underground\_pool.py](/tutorial/08-charting-the-island/art/underground_pool.py)
+* [island.qv](/tutorial/08-charting-the-island/island.qv)
+* [world/caves.qv](/tutorial/08-charting-the-island/world/caves.qv)
+* [world/chart.qv](/tutorial/08-charting-the-island/world/chart.qv)
+* [world/island.qv](/tutorial/08-charting-the-island/world/island.qv)
+
+Generated from [Questive v0.4.0](https://github.com/questive-tools/questive/tree/v0.4.0/docs/tutorial/08-charting-the-island).

@@ -126,6 +126,37 @@ error: `on touch` cannot be used with `ego`
 
 If the crab is shown where the sailor comes in, they touch at once, right after `on enter`. Unless that is what you want, show it somewhere else.
 
----
+## Install the compiler
 
-[Download project](/examples/the-crab/questive-the-crab.zip) | [Compiled game](/examples/the-crab/questive-the-crab-agi.zip) | [Install the compiler](/tutorial/#before-you-start) | [Source on GitHub](https://github.com/questive-tools/questive/tree/v0.4.0/docs/examples/the-crab)
+You need the `qvc` compiler. These pages were made from version 0.4.0, which you can download:
+
+* Windows: installer for [64-bit](https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-pc-windows-msvc-installer.exe) or [32-bit](https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-pc-windows-msvc-installer.exe)
+* Debian and Ubuntu: package for [amd64](https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_amd64.deb), [arm64](https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_arm64.deb) or [i386](https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_i386.deb)
+* Other Linux: archive for [x86-64](https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-unknown-linux-gnu.tar.gz), [ARM64](https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-aarch64-unknown-linux-gnu.tar.gz) or [32-bit x86](https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-unknown-linux-gnu.tar.gz); unpack it and put `qvc` on your `PATH`
+* [Everything in this release](https://github.com/questive-tools/questive/releases/tag/v0.4.0)
+
+On other systems, such as macOS, or to build it yourself, use [Rust](https://www.rust-lang.org/tools/install) and Git. This does not need a checkout of the Questive repository, and can be run from any directory:
+
+```sh
+cargo install --git https://github.com/questive-tools/questive --rev afd4f549d34d2a77a581105b969006697cb4630f --locked
+```
+
+## Project files
+
+[questive-the-crab.zip](/examples/the-crab/questive-the-crab.zip) has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from `questive-the-crab/docs/examples/the-crab`.
+
+[questive-the-crab-agi.zip](/examples/the-crab/questive-the-crab-agi.zip) has the compiled game, to play without installing the compiler. Unpack it, and add `questive-the-crab-agi/crab` to [ScummVM](https://www.scummvm.org/).
+
+The game uses files from these, which are in the download too:
+
+* [4. A World to Explore](/tutorial/04-a-world-to-explore/)
+* [5. The Turning Tide](/tutorial/05-the-turning-tide/)
+* [The lighthouse keeper: views drawn as PNG frames](/examples/lighthouse-keeper/)
+* [The squall: a reaction the player cannot walk out of](/examples/the-squall/)
+* [The stowaway: a standing pose outside the walk](/examples/the-stowaway/)
+
+The files are:
+
+* [crab.qv](/examples/the-crab/crab.qv)
+
+Generated from [Questive v0.4.0](https://github.com/questive-tools/questive/tree/v0.4.0/docs/examples/the-crab).

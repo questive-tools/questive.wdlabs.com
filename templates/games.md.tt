@@ -1,4 +1,2 @@
 [% content %]
----
-
-[Source on GitHub]([% upstream %])
+[% INCLUDE source.md.tt -%]

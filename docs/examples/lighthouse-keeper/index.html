@@ -168,10 +168,9 @@ art/keeper/03-00.png  03-01.png  03-02.png  03-03.png    # loop 3: walking up
 <p><code>palette = normalize</code> only changes colours. A frame with partly transparent pixels, pairs that differ or an odd width is still an error. The default, <code>palette = strict</code>, is the one to finish with, so that every colour in the game is one the artist chose.</p>
 <h2 id="the-artwork">The artwork</h2>
 <p>The frames are original drawings made for Questive, MIT licensed like the rest of the repository. An artist would draw them in a paint program; here they are drawn as rows of letters in <a href="/examples/lighthouse-keeper/art/frames.py"><code>art/frames.py</code></a>, which writes the PNG files, so that the drawing can be reviewed as text. It never deletes a file: if a frame it would write has been changed, or a view&#39;s directory holds <code>.png</code> files it does not draw, it stops without writing anything, so an artist&#39;s own changes to the example are never lost. <code>--overwrite</code> replaces changed frames, and <code>--out DIR</code> writes a fresh copy elsewhere. <code>art/beach.agp</code> is a copy of chapter 4&#39;s beach.</p>
-
 <h2 id="install-qvc">Install the compiler</h2>
 <p>You need the <code>qvc</code> compiler. These pages were made from version 0.4.0, which you can download:</p>
-<ul class="qv-downloads">
+<ul>
 <li>Windows: installer for <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-pc-windows-msvc-installer.exe">64-bit</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-pc-windows-msvc-installer.exe">32-bit</a></li>
 <li>Debian and Ubuntu: package for <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_amd64.deb">amd64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_arm64.deb">arm64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_i386.deb">i386</a></li>
 <li>Other Linux: archive for <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-unknown-linux-gnu.tar.gz">x86-64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-aarch64-unknown-linux-gnu.tar.gz">ARM64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-unknown-linux-gnu.tar.gz">32-bit x86</a>; unpack it and put <code>qvc</code> on your <code>PATH</code></li>
@@ -180,46 +179,41 @@ art/keeper/03-00.png  03-01.png  03-02.png  03-03.png    # loop 3: walking up
 <p>On other systems, such as macOS, or to build it yourself, use <a href="https://www.rust-lang.org/tools/install">Rust</a> and Git. This does not need a checkout of the Questive repository, and can be run from any directory:</p>
 <pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev afd4f549d34d2a77a581105b969006697cb4630f --locked
 </code></pre>
-
 <h2 id="project-files">Project files</h2>
-<p><a href="/examples/lighthouse-keeper/questive-lighthouse-keeper.zip" download>questive-lighthouse-keeper.zip</a> has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from <code>questive-lighthouse-keeper/docs/examples/lighthouse-keeper</code>.</p>
-<p><a href="/examples/lighthouse-keeper/questive-lighthouse-keeper-agi.zip" download>questive-lighthouse-keeper-agi.zip</a> has the compiled game, to play without installing the compiler. Unpack it, and add <code>questive-lighthouse-keeper-agi/keeper</code> to <a href="https://www.scummvm.org/">ScummVM</a>.</p>
-
-<ul class="qv-files">
-<li><a href="/examples/lighthouse-keeper/art/beach.agp" download>art/beach.agp</a></li>
-<li><a href="/examples/lighthouse-keeper/art/beach.py" download>art/beach.py</a></li>
-<li><a href="/examples/lighthouse-keeper/art/frames.py" download>art/frames.py</a></li>
-<li><a href="/examples/lighthouse-keeper/keeper.qv" download>keeper.qv</a></li>
+<p><a download href="/examples/lighthouse-keeper/questive-lighthouse-keeper.zip">questive-lighthouse-keeper.zip</a> has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from <code>questive-lighthouse-keeper/docs/examples/lighthouse-keeper</code>.</p>
+<p><a download href="/examples/lighthouse-keeper/questive-lighthouse-keeper-agi.zip">questive-lighthouse-keeper-agi.zip</a> has the compiled game, to play without installing the compiler. Unpack it, and add <code>questive-lighthouse-keeper-agi/keeper</code> to <a href="https://www.scummvm.org/">ScummVM</a>.</p>
+<p>The files are:</p>
+<ul>
+<li><a download href="/examples/lighthouse-keeper/art/beach.agp">art/beach.agp</a></li>
+<li><a download href="/examples/lighthouse-keeper/art/beach.py">art/beach.py</a></li>
+<li><a download href="/examples/lighthouse-keeper/art/frames.py">art/frames.py</a></li>
+<li><a download href="/examples/lighthouse-keeper/keeper.qv">keeper.qv</a></li>
 </ul>
-
-<div class="qv-frames">
-<a href="/examples/lighthouse-keeper/art/gull/00-00.png" title="art/gull/00-00.png"><img src="/examples/lighthouse-keeper/art/gull/00-00.png" alt="art/gull/00-00.png" /></a>
-<a href="/examples/lighthouse-keeper/art/gull/00-01.png" title="art/gull/00-01.png"><img src="/examples/lighthouse-keeper/art/gull/00-01.png" alt="art/gull/00-01.png" /></a>
-<a href="/examples/lighthouse-keeper/art/gull/00-02.png" title="art/gull/00-02.png"><img src="/examples/lighthouse-keeper/art/gull/00-02.png" alt="art/gull/00-02.png" /></a>
-<a href="/examples/lighthouse-keeper/art/gull/00-03.png" title="art/gull/00-03.png"><img src="/examples/lighthouse-keeper/art/gull/00-03.png" alt="art/gull/00-03.png" /></a>
-<a href="/examples/lighthouse-keeper/art/keeper/00-00.png" title="art/keeper/00-00.png"><img src="/examples/lighthouse-keeper/art/keeper/00-00.png" alt="art/keeper/00-00.png" /></a>
-<a href="/examples/lighthouse-keeper/art/keeper/00-01.png" title="art/keeper/00-01.png"><img src="/examples/lighthouse-keeper/art/keeper/00-01.png" alt="art/keeper/00-01.png" /></a>
-<a href="/examples/lighthouse-keeper/art/keeper/00-02.png" title="art/keeper/00-02.png"><img src="/examples/lighthouse-keeper/art/keeper/00-02.png" alt="art/keeper/00-02.png" /></a>
-<a href="/examples/lighthouse-keeper/art/keeper/00-03.png" title="art/keeper/00-03.png"><img src="/examples/lighthouse-keeper/art/keeper/00-03.png" alt="art/keeper/00-03.png" /></a>
-<a href="/examples/lighthouse-keeper/art/keeper/01-00.png" title="art/keeper/01-00.png"><img src="/examples/lighthouse-keeper/art/keeper/01-00.png" alt="art/keeper/01-00.png" /></a>
-<a href="/examples/lighthouse-keeper/art/keeper/01-01.png" title="art/keeper/01-01.png"><img src="/examples/lighthouse-keeper/art/keeper/01-01.png" alt="art/keeper/01-01.png" /></a>
-<a href="/examples/lighthouse-keeper/art/keeper/01-02.png" title="art/keeper/01-02.png"><img src="/examples/lighthouse-keeper/art/keeper/01-02.png" alt="art/keeper/01-02.png" /></a>
-<a href="/examples/lighthouse-keeper/art/keeper/01-03.png" title="art/keeper/01-03.png"><img src="/examples/lighthouse-keeper/art/keeper/01-03.png" alt="art/keeper/01-03.png" /></a>
-<a href="/examples/lighthouse-keeper/art/keeper/02-00.png" title="art/keeper/02-00.png"><img src="/examples/lighthouse-keeper/art/keeper/02-00.png" alt="art/keeper/02-00.png" /></a>
-<a href="/examples/lighthouse-keeper/art/keeper/02-01.png" title="art/keeper/02-01.png"><img src="/examples/lighthouse-keeper/art/keeper/02-01.png" alt="art/keeper/02-01.png" /></a>
-<a href="/examples/lighthouse-keeper/art/keeper/02-02.png" title="art/keeper/02-02.png"><img src="/examples/lighthouse-keeper/art/keeper/02-02.png" alt="art/keeper/02-02.png" /></a>
-<a href="/examples/lighthouse-keeper/art/keeper/02-03.png" title="art/keeper/02-03.png"><img src="/examples/lighthouse-keeper/art/keeper/02-03.png" alt="art/keeper/02-03.png" /></a>
-<a href="/examples/lighthouse-keeper/art/keeper/03-00.png" title="art/keeper/03-00.png"><img src="/examples/lighthouse-keeper/art/keeper/03-00.png" alt="art/keeper/03-00.png" /></a>
-<a href="/examples/lighthouse-keeper/art/keeper/03-01.png" title="art/keeper/03-01.png"><img src="/examples/lighthouse-keeper/art/keeper/03-01.png" alt="art/keeper/03-01.png" /></a>
-<a href="/examples/lighthouse-keeper/art/keeper/03-02.png" title="art/keeper/03-02.png"><img src="/examples/lighthouse-keeper/art/keeper/03-02.png" alt="art/keeper/03-02.png" /></a>
-<a href="/examples/lighthouse-keeper/art/keeper/03-03.png" title="art/keeper/03-03.png"><img src="/examples/lighthouse-keeper/art/keeper/03-03.png" alt="art/keeper/03-03.png" /></a>
-</div>
+<div class="qv-frames"><a href="/examples/lighthouse-keeper/art/gull/00-00.png" title="art/gull/00-00.png"><img alt="art/gull/00-00.png" src="/examples/lighthouse-keeper/art/gull/00-00.png"></a>
+<a href="/examples/lighthouse-keeper/art/gull/00-01.png" title="art/gull/00-01.png"><img alt="art/gull/00-01.png" src="/examples/lighthouse-keeper/art/gull/00-01.png"></a>
+<a href="/examples/lighthouse-keeper/art/gull/00-02.png" title="art/gull/00-02.png"><img alt="art/gull/00-02.png" src="/examples/lighthouse-keeper/art/gull/00-02.png"></a>
+<a href="/examples/lighthouse-keeper/art/gull/00-03.png" title="art/gull/00-03.png"><img alt="art/gull/00-03.png" src="/examples/lighthouse-keeper/art/gull/00-03.png"></a>
+<a href="/examples/lighthouse-keeper/art/keeper/00-00.png" title="art/keeper/00-00.png"><img alt="art/keeper/00-00.png" src="/examples/lighthouse-keeper/art/keeper/00-00.png"></a>
+<a href="/examples/lighthouse-keeper/art/keeper/00-01.png" title="art/keeper/00-01.png"><img alt="art/keeper/00-01.png" src="/examples/lighthouse-keeper/art/keeper/00-01.png"></a>
+<a href="/examples/lighthouse-keeper/art/keeper/00-02.png" title="art/keeper/00-02.png"><img alt="art/keeper/00-02.png" src="/examples/lighthouse-keeper/art/keeper/00-02.png"></a>
+<a href="/examples/lighthouse-keeper/art/keeper/00-03.png" title="art/keeper/00-03.png"><img alt="art/keeper/00-03.png" src="/examples/lighthouse-keeper/art/keeper/00-03.png"></a>
+<a href="/examples/lighthouse-keeper/art/keeper/01-00.png" title="art/keeper/01-00.png"><img alt="art/keeper/01-00.png" src="/examples/lighthouse-keeper/art/keeper/01-00.png"></a>
+<a href="/examples/lighthouse-keeper/art/keeper/01-01.png" title="art/keeper/01-01.png"><img alt="art/keeper/01-01.png" src="/examples/lighthouse-keeper/art/keeper/01-01.png"></a>
+<a href="/examples/lighthouse-keeper/art/keeper/01-02.png" title="art/keeper/01-02.png"><img alt="art/keeper/01-02.png" src="/examples/lighthouse-keeper/art/keeper/01-02.png"></a>
+<a href="/examples/lighthouse-keeper/art/keeper/01-03.png" title="art/keeper/01-03.png"><img alt="art/keeper/01-03.png" src="/examples/lighthouse-keeper/art/keeper/01-03.png"></a>
+<a href="/examples/lighthouse-keeper/art/keeper/02-00.png" title="art/keeper/02-00.png"><img alt="art/keeper/02-00.png" src="/examples/lighthouse-keeper/art/keeper/02-00.png"></a>
+<a href="/examples/lighthouse-keeper/art/keeper/02-01.png" title="art/keeper/02-01.png"><img alt="art/keeper/02-01.png" src="/examples/lighthouse-keeper/art/keeper/02-01.png"></a>
+<a href="/examples/lighthouse-keeper/art/keeper/02-02.png" title="art/keeper/02-02.png"><img alt="art/keeper/02-02.png" src="/examples/lighthouse-keeper/art/keeper/02-02.png"></a>
+<a href="/examples/lighthouse-keeper/art/keeper/02-03.png" title="art/keeper/02-03.png"><img alt="art/keeper/02-03.png" src="/examples/lighthouse-keeper/art/keeper/02-03.png"></a>
+<a href="/examples/lighthouse-keeper/art/keeper/03-00.png" title="art/keeper/03-00.png"><img alt="art/keeper/03-00.png" src="/examples/lighthouse-keeper/art/keeper/03-00.png"></a>
+<a href="/examples/lighthouse-keeper/art/keeper/03-01.png" title="art/keeper/03-01.png"><img alt="art/keeper/03-01.png" src="/examples/lighthouse-keeper/art/keeper/03-01.png"></a>
+<a href="/examples/lighthouse-keeper/art/keeper/03-02.png" title="art/keeper/03-02.png"><img alt="art/keeper/03-02.png" src="/examples/lighthouse-keeper/art/keeper/03-02.png"></a>
+<a href="/examples/lighthouse-keeper/art/keeper/03-03.png" title="art/keeper/03-03.png"><img alt="art/keeper/03-03.png" src="/examples/lighthouse-keeper/art/keeper/03-03.png"></a></div>
+<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.4.0/docs/examples/lighthouse-keeper">Questive v0.4.0</a>.</p>
 
 
 
 
-
-<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.4.0">Questive v0.4.0</a>.</p>
 </article>
 <script src="/js/play.js"></script>
 

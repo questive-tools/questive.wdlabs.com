@@ -148,6 +148,9 @@ subtest 'markdown' => sub {
   like $zebra, qr{^# 1\. Zebra\n\n\[start\]\(/tutorial/#before-you-start\) \[source\]\(/tutorial/zebra/z\.qv\) \[art\]\(https://github\.com/questive-tools/questive/tree/v1/docs/tutorial/zebra/art\)\n}, 'links are rewritten';
   like $zebra, qr{^```text\nroom z \{\n\}\n```$}m, 'source is as it was';
   like $zebra, qr{\]\(/tutorial/zebra/questive-zebra\.zip\)}, 'links to download';
+  like $md->('tutorial/apple'), qr{^### a\.qv\n\n```questive\nroom a \{\n\}\n```$}m, 'source the README leaves out is listed';
+  like $zebra, qr{^\* \[art/z\.agp\]\(/tutorial/zebra/art/z\.agp\)$}m, 'files';
+  like $md->('examples/bbb'), qr{^\[!\[art/00-00\.png\]\(/examples/bbb/art/00-00\.png\)\]\(/examples/bbb/art/00-00\.png "art/00-00\.png"\)$}m, 'frames';
   like $md->('tutorial/apple'), qr{^`\[code\]\(gone\.md\)`$}m, 'code is not rewritten';
   like $md->('examples/aaa'), qr{^!\[frame\]\(/examples/bbb/art/00-00\.png\)$}m, 'image';
   my $tutorial = $md->('tutorial');
@@ -155,6 +158,22 @@ subtest 'markdown' => sub {
   like $tutorial, qr{^## Before you start\n\nYou need.*^cargo install --git \S+ --rev [0-9a-f]+ --locked$}ms, 'says how to install the matching compiler';
   unlike $tutorial, qr/--path \.|from this repository/, 'and does not need a checkout';
   like $md->('examples'), qr{^\* \[early\]\(/examples/bbb/\): Text\.\n\* \[The last: \\<one\\>\]\(/examples/aaa/\): About \\& this\.$}m, 'examples';
+};
+
+subtest 'pages are made from the markdown' => sub {
+  my $import = Questive::Site::Import->new( root => $root, repo => $repo, ref => 'v1', qvc => "$qvc", qvc_wasm => "$wasm" );
+  my $mock = mock 'Questive::Site::Import' => ( around => [
+    _write_markdown => sub ($orig, $self, $path, @args) {
+      $self->$orig($path, @args);
+      my $file = $self->{out}->child($path, 'index.md');
+      $file->spew_utf8($file->slurp_utf8 =~ s{\A(# .*\n)}{$1\nOnly in $path/index.md\n}r);
+    },
+  ]);
+  my $out = $import->_generate;
+  foreach my $path (qw( tutorial tutorial/zebra tutorial/apple examples examples/aaa examples/bbb ))
+  {
+    like $out->child($path, 'index.html')->slurp_utf8, qr{<p>Only in \Q$path\E/index\.md</p>}, $path;
+  }
 };
 
 subtest 'download has shared resources, including indirect ones' => sub {
@@ -218,13 +237,13 @@ subtest 'compiler' => sub {
 
 subtest 'release downloads' => sub {
   my $pages = sub { map { dom($_) } qw( tutorial tutorial/zebra examples/aaa ) };
-  is [ map { $_->find('.qv-downloads')->size } $pages->() ], [ 0, 0, 0 ], 'none for a tag which is not a version';
+  is [ map { $_->find('a[href*="/releases/download/"]')->size } $pages->() ], [ 0, 0, 0 ], 'none for a tag which is not a version';
   git('tag', 'v1.2.3');
   import_site( ref => 'v1.2.3' );
   my $base = 'https://github.com/questive-tools/questive/releases/download/v1.2.3';
   foreach my $page ($pages->())
   {
-    my %href = map { $_ => 1 } links($page, '.qv-downloads')->@*;
+    my %href = map { $_ => 1 } links($page, '')->@*;
     ok $href{"$base/$_"}, $_ for 'qvc-v1.2.3-x86_64-pc-windows-msvc-installer.exe', 'questive_1.2.3-1_amd64.deb';
     like $page->at('body')->all_text, qr/cargo install --git/, 'cargo is still there';
   }

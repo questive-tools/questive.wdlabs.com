@@ -1,4 +1,36 @@
+[%- dir = "questive-$game.name" -%]
 [% content %]
----
+## Install the compiler
 
-[Download project]([% game.url %][% game.download %]) | [Compiled game]([% game.url %][% game.agi_download %]) | [Install the compiler](/tutorial/#before-you-start) | [Source on GitHub]([% upstream %])
+[% INCLUDE install.md.tt %]
+## Project files
+
+[[% game.download %]]([% game.url %][% game.download %]) has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from `[% dir %]/docs/[% game.path %]`.
+
+[[% game.agi_download %]]([% game.url %][% game.agi_download %]) has the compiled game, to play without installing the compiler. Unpack it, and add [% FOR a IN game.agi %]`[% game.agi_download.remove('\.zip$') %]/[% a.source.remove('\.qv$') %]`[% UNLESS loop.last %] or [% END %][% END %] to [ScummVM](https://www.scummvm.org/).
+
+[% IF game.shared.size -%]
+The game uses files from these, which are in the download too:
+
+[% FOR other IN game.shared -%]
+* [[% other.title | markdown %]]([% other.url %])
+[% END %]
+[% END -%]
+The files are:
+
+[% FOR file IN files -%]
+* [[% file | markdown %]]([% game.url %][% file | url %])
+[% END %]
+[% IF frames.size -%]
+[% FOR file IN frames -%]
+[![[% file | markdown %]]([% game.url %][% file | url %])]([% game.url %][% file | url %] "[% file | markdown %]")
+[% END %]
+[% END -%]
+[% FOR source IN unshown -%]
+### [% source.name | markdown %]
+
+[% source.fence %]questive
+[% source.text %][% source.fence %]
+
+[% END -%]
+[% INCLUDE source.md.tt -%]

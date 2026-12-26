@@ -73,6 +73,12 @@ foreach my $section (qw( tutorial examples ))
   }
 }
 
+subtest 'markdown' => sub {
+  my $files = Questive::Site::Import->site_files($docs);
+  is [ grep { /\.html$/ && !$files->{s/\.html$/.md/r} } sort keys %$files ], [], 'every page has the Markdown it is made from';
+  is [ grep { /\.md$/ && !$files->{s/\.md$/.html/r} } sort keys %$files ], [], 'and all Markdown has a page';
+};
+
 subtest 'icons' => sub {
   my $png_size = sub ($data) { join 'x', unpack 'x16 N N', $data };
   my @pages = ('index.html', 'tutorial/index.html', 'examples/index.html',

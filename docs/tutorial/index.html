@@ -75,9 +75,8 @@
 </ol>
 <p>Standalone examples, outside the chapters, show other workflows. <a href="/examples/lighthouse-keeper/">The lighthouse keeper</a> builds its characters&#39; views from PNG frames drawn in a paint program. <a href="/examples/the-gulls-feather/">The gull&#39;s feather</a> changes <code>ego</code>&#39;s view as the game runs, with <code>ego.set_view</code>. <a href="/examples/keyboard-shortcuts/">Keyboard shortcuts</a> gives the player function keys that run the game&#39;s own code, with <code>on key</code>. <a href="/examples/postcards/">Postcards from the island</a> steps through rooms with a key, and moves the player home when an object is taken, with <code>ego.move_to</code>. <a href="/examples/the-stowaway/">The stowaway</a> stands in a pose that is not part of his walk, with <code>walk_from</code>. <a href="/examples/the-squall/">The squall</a> blows a sailor over and lets him get up before the player can walk him again, with <code>ego.walk</code>, <code>ego.play</code> and <code>with ego.suspend_control</code>, while a gull patrols the sky, with <code>walk_to</code>. <a href="/examples/the-crab/">The crab</a> knocks him over when they touch, with <code>on touch</code>. <a href="/examples/the-keepers-chest/">The keeper&#39;s chest</a> understands commands of the author&#39;s own, with <code>verb</code>.</p>
 <h2 id="before-you-start">Before you start</h2>
-
 <p>You need the <code>qvc</code> compiler. These pages were made from version 0.4.0, which you can download:</p>
-<ul class="qv-downloads">
+<ul>
 <li>Windows: installer for <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-pc-windows-msvc-installer.exe">64-bit</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-pc-windows-msvc-installer.exe">32-bit</a></li>
 <li>Debian and Ubuntu: package for <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_amd64.deb">amd64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_arm64.deb">arm64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_i386.deb">i386</a></li>
 <li>Other Linux: archive for <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-unknown-linux-gnu.tar.gz">x86-64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-aarch64-unknown-linux-gnu.tar.gz">ARM64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-unknown-linux-gnu.tar.gz">32-bit x86</a>; unpack it and put <code>qvc</code> on your <code>PATH</code></li>
@@ -86,7 +85,6 @@
 <p>On other systems, such as macOS, or to build it yourself, use <a href="https://www.rust-lang.org/tools/install">Rust</a> and Git. This does not need a checkout of the Questive repository, and can be run from any directory:</p>
 <pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev afd4f549d34d2a77a581105b969006697cb4630f --locked
 </code></pre>
-
 <p>This builds <code>qvc</code> and installs it in Cargo&#39;s <code>bin</code> directory: <code>~/.cargo/bin</code> on Linux and macOS, or <code>%USERPROFILE%\.cargo\bin</code> on Windows. Installing Rust with rustup normally puts that directory on your <code>PATH</code>. Check that the compiler runs:</p>
 <pre><code class="language-sh">qvc --version
 </code></pre>
@@ -97,9 +95,8 @@
 <p>Every chapter is compiled by <code>cargo test</code>, so the examples keep working as the compiler changes.</p>
 <h2 id="prebuilt-games">Prebuilt games</h2>
 <p>CI compiles every chapter on each run and uploads the result as the <code>tutorial-games</code> artifact, which you can download from the run&#39;s summary page on GitHub. It has a directory per chapter, such as <code>01-hello-world/</code>, holding that chapter&#39;s AGI files, ready to play in ScummVM or to copy next to an interpreter, as the chapter describes. It contains only the generated game data, never interpreter files.</p>
+<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.4.0/docs/tutorial">Questive v0.4.0</a>.</p>
 
-<p class="qv-links">[ <a href="https://github.com/questive-tools/questive/tree/v0.4.0/docs/tutorial">source on GitHub</a> ]</p>
-<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.4.0">Questive v0.4.0</a>.</p>
 
     </div>
     <div class="nx-footer">

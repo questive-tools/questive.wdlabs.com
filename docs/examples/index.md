@@ -11,6 +11,4 @@ Small, complete games which each show one thing. They stand on their own, but as
 * [The squall: a reaction the player cannot walk out of](/examples/the-squall/): A squall is coming in, and a gust of wind blows a sailor off his feet. He is pushed back, falls, gets up, and only then can the player walk him again. This example shows a scripted reaction: ego.walk and ego.play move and animate ego at the same time, inside with ego.suspend\_control, which gives control back by itself. Meanwhile a gull flies to and fro overhead, with walk\_to and on walk\_end.
 * [The stowaway: a standing pose outside the walk](/examples/the-stowaway/): A sailor slips ashore. He walks with a swing of his arms, stands with his hands on his hips, and hides in a barrel. This example shows walk\_from, which keeps the pose ego stands in out of its walk.
 
----
-
-[Source on GitHub](https://github.com/questive-tools/questive/tree/v0.4.0/docs/examples)
+Generated from [Questive v0.4.0](https://github.com/questive-tools/questive/tree/v0.4.0/docs/examples).

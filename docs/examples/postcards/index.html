@@ -208,10 +208,9 @@ object shell {
   = note: `ego.move_to` can be used in `on key`, `on walk_end`, `on play_end`, `on take` and `on drop`
 </code></pre>
 <p>Each visit to a room starts afresh, so stepping through the rooms any number of times never runs out of anything, unlike changing one room&#39;s picture again and again, which <code>on key</code> cannot do on AGI.</p>
-
 <h2 id="install-qvc">Install the compiler</h2>
 <p>You need the <code>qvc</code> compiler. These pages were made from version 0.4.0, which you can download:</p>
-<ul class="qv-downloads">
+<ul>
 <li>Windows: installer for <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-pc-windows-msvc-installer.exe">64-bit</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-pc-windows-msvc-installer.exe">32-bit</a></li>
 <li>Debian and Ubuntu: package for <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_amd64.deb">amd64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_arm64.deb">arm64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_i386.deb">i386</a></li>
 <li>Other Linux: archive for <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-unknown-linux-gnu.tar.gz">x86-64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-aarch64-unknown-linux-gnu.tar.gz">ARM64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-unknown-linux-gnu.tar.gz">32-bit x86</a>; unpack it and put <code>qvc</code> on your <code>PATH</code></li>
@@ -220,27 +219,24 @@ object shell {
 <p>On other systems, such as macOS, or to build it yourself, use <a href="https://www.rust-lang.org/tools/install">Rust</a> and Git. This does not need a checkout of the Questive repository, and can be run from any directory:</p>
 <pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev afd4f549d34d2a77a581105b969006697cb4630f --locked
 </code></pre>
-
 <h2 id="project-files">Project files</h2>
-<p><a href="/examples/postcards/questive-postcards.zip" download>questive-postcards.zip</a> has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from <code>questive-postcards/docs/examples/postcards</code>.</p>
-<p><a href="/examples/postcards/questive-postcards-agi.zip" download>questive-postcards-agi.zip</a> has the compiled game, to play without installing the compiler. Unpack it, and add <code>questive-postcards-agi/postcards</code> to <a href="https://www.scummvm.org/">ScummVM</a>.</p>
-
+<p><a download href="/examples/postcards/questive-postcards.zip">questive-postcards.zip</a> has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from <code>questive-postcards/docs/examples/postcards</code>.</p>
+<p><a download href="/examples/postcards/questive-postcards-agi.zip">questive-postcards-agi.zip</a> has the compiled game, to play without installing the compiler. Unpack it, and add <code>questive-postcards-agi/postcards</code> to <a href="https://www.scummvm.org/">ScummVM</a>.</p>
 <p>The game uses files from these, which are in the download too:</p>
 <ul>
 <li><a href="/tutorial/04-a-world-to-explore/">4. A World to Explore</a></li>
 <li><a href="/tutorial/09-a-light-to-carry/">9. A Light to Carry</a></li>
 <li><a href="/examples/lighthouse-keeper/">The lighthouse keeper: views drawn as PNG frames</a></li>
 </ul>
-
-<ul class="qv-files">
-<li><a href="/examples/postcards/postcards.qv" download>postcards.qv</a></li>
+<p>The files are:</p>
+<ul>
+<li><a download href="/examples/postcards/postcards.qv">postcards.qv</a></li>
 </ul>
+<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.4.0/docs/examples/postcards">Questive v0.4.0</a>.</p>
 
 
 
 
-
-<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.4.0">Questive v0.4.0</a>.</p>
 </article>
 <script src="/js/play.js"></script>
 

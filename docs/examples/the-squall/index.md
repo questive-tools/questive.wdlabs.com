@@ -171,6 +171,69 @@ error: no view `ego` can have has loop 6
 
 If `ego` can have several views and only some of them have the loop, test `ego.has_loop(4)` before playing it. Otherwise the game stops with a message when `ego` has a view without it.
 
----
+## Install the compiler
 
-[Download project](/examples/the-squall/questive-the-squall.zip) | [Compiled game](/examples/the-squall/questive-the-squall-agi.zip) | [Install the compiler](/tutorial/#before-you-start) | [Source on GitHub](https://github.com/questive-tools/questive/tree/v0.4.0/docs/examples/the-squall)
+You need the `qvc` compiler. These pages were made from version 0.4.0, which you can download:
+
+* Windows: installer for [64-bit](https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-pc-windows-msvc-installer.exe) or [32-bit](https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-pc-windows-msvc-installer.exe)
+* Debian and Ubuntu: package for [amd64](https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_amd64.deb), [arm64](https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_arm64.deb) or [i386](https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_i386.deb)
+* Other Linux: archive for [x86-64](https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-unknown-linux-gnu.tar.gz), [ARM64](https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-aarch64-unknown-linux-gnu.tar.gz) or [32-bit x86](https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-unknown-linux-gnu.tar.gz); unpack it and put `qvc` on your `PATH`
+* [Everything in this release](https://github.com/questive-tools/questive/releases/tag/v0.4.0)
+
+On other systems, such as macOS, or to build it yourself, use [Rust](https://www.rust-lang.org/tools/install) and Git. This does not need a checkout of the Questive repository, and can be run from any directory:
+
+```sh
+cargo install --git https://github.com/questive-tools/questive --rev afd4f549d34d2a77a581105b969006697cb4630f --locked
+```
+
+## Project files
+
+[questive-the-squall.zip](/examples/the-squall/questive-the-squall.zip) has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from `questive-the-squall/docs/examples/the-squall`.
+
+[questive-the-squall-agi.zip](/examples/the-squall/questive-the-squall-agi.zip) has the compiled game, to play without installing the compiler. Unpack it, and add `questive-the-squall-agi/squall` to [ScummVM](https://www.scummvm.org/).
+
+The game uses files from these, which are in the download too:
+
+* [4. A World to Explore](/tutorial/04-a-world-to-explore/)
+* [The lighthouse keeper: views drawn as PNG frames](/examples/lighthouse-keeper/)
+* [The stowaway: a standing pose outside the walk](/examples/the-stowaway/)
+
+The files are:
+
+* [art/frames.py](/examples/the-squall/art/frames.py)
+* [squall.qv](/examples/the-squall/squall.qv)
+
+[![art/gull/00-00.png](/examples/the-squall/art/gull/00-00.png)](/examples/the-squall/art/gull/00-00.png "art/gull/00-00.png")
+[![art/gull/00-01.png](/examples/the-squall/art/gull/00-01.png)](/examples/the-squall/art/gull/00-01.png "art/gull/00-01.png")
+[![art/gull/00-02.png](/examples/the-squall/art/gull/00-02.png)](/examples/the-squall/art/gull/00-02.png "art/gull/00-02.png")
+[![art/gull/00-03.png](/examples/the-squall/art/gull/00-03.png)](/examples/the-squall/art/gull/00-03.png "art/gull/00-03.png")
+[![art/gull/01-00.png](/examples/the-squall/art/gull/01-00.png)](/examples/the-squall/art/gull/01-00.png "art/gull/01-00.png")
+[![art/gull/01-01.png](/examples/the-squall/art/gull/01-01.png)](/examples/the-squall/art/gull/01-01.png "art/gull/01-01.png")
+[![art/gull/01-02.png](/examples/the-squall/art/gull/01-02.png)](/examples/the-squall/art/gull/01-02.png "art/gull/01-02.png")
+[![art/gull/01-03.png](/examples/the-squall/art/gull/01-03.png)](/examples/the-squall/art/gull/01-03.png "art/gull/01-03.png")
+[![art/sailor/00-00.png](/examples/the-squall/art/sailor/00-00.png)](/examples/the-squall/art/sailor/00-00.png "art/sailor/00-00.png")
+[![art/sailor/00-01.png](/examples/the-squall/art/sailor/00-01.png)](/examples/the-squall/art/sailor/00-01.png "art/sailor/00-01.png")
+[![art/sailor/00-02.png](/examples/the-squall/art/sailor/00-02.png)](/examples/the-squall/art/sailor/00-02.png "art/sailor/00-02.png")
+[![art/sailor/00-03.png](/examples/the-squall/art/sailor/00-03.png)](/examples/the-squall/art/sailor/00-03.png "art/sailor/00-03.png")
+[![art/sailor/00-04.png](/examples/the-squall/art/sailor/00-04.png)](/examples/the-squall/art/sailor/00-04.png "art/sailor/00-04.png")
+[![art/sailor/01-00.png](/examples/the-squall/art/sailor/01-00.png)](/examples/the-squall/art/sailor/01-00.png "art/sailor/01-00.png")
+[![art/sailor/01-01.png](/examples/the-squall/art/sailor/01-01.png)](/examples/the-squall/art/sailor/01-01.png "art/sailor/01-01.png")
+[![art/sailor/01-02.png](/examples/the-squall/art/sailor/01-02.png)](/examples/the-squall/art/sailor/01-02.png "art/sailor/01-02.png")
+[![art/sailor/01-03.png](/examples/the-squall/art/sailor/01-03.png)](/examples/the-squall/art/sailor/01-03.png "art/sailor/01-03.png")
+[![art/sailor/01-04.png](/examples/the-squall/art/sailor/01-04.png)](/examples/the-squall/art/sailor/01-04.png "art/sailor/01-04.png")
+[![art/sailor/02-00.png](/examples/the-squall/art/sailor/02-00.png)](/examples/the-squall/art/sailor/02-00.png "art/sailor/02-00.png")
+[![art/sailor/02-01.png](/examples/the-squall/art/sailor/02-01.png)](/examples/the-squall/art/sailor/02-01.png "art/sailor/02-01.png")
+[![art/sailor/02-02.png](/examples/the-squall/art/sailor/02-02.png)](/examples/the-squall/art/sailor/02-02.png "art/sailor/02-02.png")
+[![art/sailor/03-00.png](/examples/the-squall/art/sailor/03-00.png)](/examples/the-squall/art/sailor/03-00.png "art/sailor/03-00.png")
+[![art/sailor/03-01.png](/examples/the-squall/art/sailor/03-01.png)](/examples/the-squall/art/sailor/03-01.png "art/sailor/03-01.png")
+[![art/sailor/03-02.png](/examples/the-squall/art/sailor/03-02.png)](/examples/the-squall/art/sailor/03-02.png "art/sailor/03-02.png")
+[![art/sailor/04-00.png](/examples/the-squall/art/sailor/04-00.png)](/examples/the-squall/art/sailor/04-00.png "art/sailor/04-00.png")
+[![art/sailor/04-01.png](/examples/the-squall/art/sailor/04-01.png)](/examples/the-squall/art/sailor/04-01.png "art/sailor/04-01.png")
+[![art/sailor/04-02.png](/examples/the-squall/art/sailor/04-02.png)](/examples/the-squall/art/sailor/04-02.png "art/sailor/04-02.png")
+[![art/sailor/04-03.png](/examples/the-squall/art/sailor/04-03.png)](/examples/the-squall/art/sailor/04-03.png "art/sailor/04-03.png")
+[![art/sailor/05-00.png](/examples/the-squall/art/sailor/05-00.png)](/examples/the-squall/art/sailor/05-00.png "art/sailor/05-00.png")
+[![art/sailor/05-01.png](/examples/the-squall/art/sailor/05-01.png)](/examples/the-squall/art/sailor/05-01.png "art/sailor/05-01.png")
+[![art/sailor/05-02.png](/examples/the-squall/art/sailor/05-02.png)](/examples/the-squall/art/sailor/05-02.png "art/sailor/05-02.png")
+[![art/sailor/05-03.png](/examples/the-squall/art/sailor/05-03.png)](/examples/the-squall/art/sailor/05-03.png "art/sailor/05-03.png")
+
+Generated from [Questive v0.4.0](https://github.com/questive-tools/questive/tree/v0.4.0/docs/examples/the-squall).

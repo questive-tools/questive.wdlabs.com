@@ -193,10 +193,9 @@ note: the starting room&#39;s `on draw` can give `ego` view `gull_view` here
 <p>Every <code>set_view</code> in the starting room&#39;s <code>on draw</code> counts, whatever its condition, as <code>qvc</code> does not work out whether <code>ego</code> can carry the feather when the game starts.</p>
 <h2 id="limits">Limits</h2>
 <p>Each view <code>ego</code> may have counts towards what a room may load (see <a href="https://github.com/questive-tools/questive/blob/v0.4.0/docs/agi-backend.md#changing-egos-view">Changing ego&#39;s view</a> in the AGI backend), and its walking loops are checked like those of <code>ego</code>&#39;s own view. The gull&#39;s single loop never turns to face the way it flies: with one loop, the interpreter never changes it.</p>
-
 <h2 id="install-qvc">Install the compiler</h2>
 <p>You need the <code>qvc</code> compiler. These pages were made from version 0.4.0, which you can download:</p>
-<ul class="qv-downloads">
+<ul>
 <li>Windows: installer for <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-pc-windows-msvc-installer.exe">64-bit</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-pc-windows-msvc-installer.exe">32-bit</a></li>
 <li>Debian and Ubuntu: package for <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_amd64.deb">amd64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_arm64.deb">arm64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_i386.deb">i386</a></li>
 <li>Other Linux: archive for <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-unknown-linux-gnu.tar.gz">x86-64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-aarch64-unknown-linux-gnu.tar.gz">ARM64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-unknown-linux-gnu.tar.gz">32-bit x86</a>; unpack it and put <code>qvc</code> on your <code>PATH</code></li>
@@ -205,26 +204,23 @@ note: the starting room&#39;s `on draw` can give `ego` view `gull_view` here
 <p>On other systems, such as macOS, or to build it yourself, use <a href="https://www.rust-lang.org/tools/install">Rust</a> and Git. This does not need a checkout of the Questive repository, and can be run from any directory:</p>
 <pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev afd4f549d34d2a77a581105b969006697cb4630f --locked
 </code></pre>
-
 <h2 id="project-files">Project files</h2>
-<p><a href="/examples/the-gulls-feather/questive-the-gulls-feather.zip" download>questive-the-gulls-feather.zip</a> has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from <code>questive-the-gulls-feather/docs/examples/the-gulls-feather</code>.</p>
-<p><a href="/examples/the-gulls-feather/questive-the-gulls-feather-agi.zip" download>questive-the-gulls-feather-agi.zip</a> has the compiled game, to play without installing the compiler. Unpack it, and add <code>questive-the-gulls-feather-agi/feather</code> to <a href="https://www.scummvm.org/">ScummVM</a>.</p>
-
+<p><a download href="/examples/the-gulls-feather/questive-the-gulls-feather.zip">questive-the-gulls-feather.zip</a> has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from <code>questive-the-gulls-feather/docs/examples/the-gulls-feather</code>.</p>
+<p><a download href="/examples/the-gulls-feather/questive-the-gulls-feather-agi.zip">questive-the-gulls-feather-agi.zip</a> has the compiled game, to play without installing the compiler. Unpack it, and add <code>questive-the-gulls-feather-agi/feather</code> to <a href="https://www.scummvm.org/">ScummVM</a>.</p>
 <p>The game uses files from these, which are in the download too:</p>
 <ul>
 <li><a href="/tutorial/04-a-world-to-explore/">4. A World to Explore</a></li>
 <li><a href="/examples/lighthouse-keeper/">The lighthouse keeper: views drawn as PNG frames</a></li>
 </ul>
-
-<ul class="qv-files">
-<li><a href="/examples/the-gulls-feather/feather.qv" download>feather.qv</a></li>
+<p>The files are:</p>
+<ul>
+<li><a download href="/examples/the-gulls-feather/feather.qv">feather.qv</a></li>
 </ul>
+<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.4.0/docs/examples/the-gulls-feather">Questive v0.4.0</a>.</p>
 
 
 
 
-
-<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.4.0">Questive v0.4.0</a>.</p>
 </article>
 <script src="/js/play.js"></script>
 

@@ -115,6 +115,31 @@ If the file cannot be found, the error points at the path. If the file is not a 
 3. Change `art/beach.py` to give the boat a different colour, regenerate the picture and rebuild the game.
 4. Move `island.qv` into another directory. What do you have to change so that it still finds its picture?
 
----
+## Install the compiler
 
-[Download project](/tutorial/02-a-room-of-your-own/questive-02-a-room-of-your-own.zip) | [Compiled game](/tutorial/02-a-room-of-your-own/questive-02-a-room-of-your-own-agi.zip) | [Install the compiler](/tutorial/#before-you-start) | [Source on GitHub](https://github.com/questive-tools/questive/tree/v0.4.0/docs/tutorial/02-a-room-of-your-own)
+You need the `qvc` compiler. These pages were made from version 0.4.0, which you can download:
+
+* Windows: installer for [64-bit](https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-pc-windows-msvc-installer.exe) or [32-bit](https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-pc-windows-msvc-installer.exe)
+* Debian and Ubuntu: package for [amd64](https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_amd64.deb), [arm64](https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_arm64.deb) or [i386](https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_i386.deb)
+* Other Linux: archive for [x86-64](https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-unknown-linux-gnu.tar.gz), [ARM64](https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-aarch64-unknown-linux-gnu.tar.gz) or [32-bit x86](https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-unknown-linux-gnu.tar.gz); unpack it and put `qvc` on your `PATH`
+* [Everything in this release](https://github.com/questive-tools/questive/releases/tag/v0.4.0)
+
+On other systems, such as macOS, or to build it yourself, use [Rust](https://www.rust-lang.org/tools/install) and Git. This does not need a checkout of the Questive repository, and can be run from any directory:
+
+```sh
+cargo install --git https://github.com/questive-tools/questive --rev afd4f549d34d2a77a581105b969006697cb4630f --locked
+```
+
+## Project files
+
+[questive-02-a-room-of-your-own.zip](/tutorial/02-a-room-of-your-own/questive-02-a-room-of-your-own.zip) has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from `questive-02-a-room-of-your-own/docs/tutorial/02-a-room-of-your-own`.
+
+[questive-02-a-room-of-your-own-agi.zip](/tutorial/02-a-room-of-your-own/questive-02-a-room-of-your-own-agi.zip) has the compiled game, to play without installing the compiler. Unpack it, and add `questive-02-a-room-of-your-own-agi/island` to [ScummVM](https://www.scummvm.org/).
+
+The files are:
+
+* [art/beach.agp](/tutorial/02-a-room-of-your-own/art/beach.agp)
+* [art/beach.py](/tutorial/02-a-room-of-your-own/art/beach.py)
+* [island.qv](/tutorial/02-a-room-of-your-own/island.qv)
+
+Generated from [Questive v0.4.0](https://github.com/questive-tools/questive/tree/v0.4.0/docs/tutorial/02-a-room-of-your-own).
