@@ -104,7 +104,7 @@ put(
   'docs/tutorial/zebra/README.md' => "# 1. Zebra\n\n[start](../README.md#before-you-start) [source](z.qv) [art](art)\n\n```text\nroom z {\n}\n```\n",
   'docs/tutorial/zebra/z.qv'      => "room z {\n}\n",
   'docs/tutorial/zebra/art/z.agp' => "z",
-  'docs/tutorial/apple/README.md' => "# 2. Apple\n\n## What's `new`?\n\n## Same\n\n## Same\n\n[self](#whats-new) [two](#same-1)\n",
+  'docs/tutorial/apple/README.md' => "# 2. Apple\n\n## What's `new`?\n\n## Same\n\n## Same\n\n[self](#whats-new) [two](#same-1)\n\n`[code](gone.md)`\n",
   'docs/tutorial/apple/a.qv'      => "room a {\n}\n",
   'docs/examples/aaa/README.md'   => "# The last: &lt;one&gt;\n\nAbout & this.\n\n![frame](../bbb/art/00-00.png)\n",
   'docs/examples/aaa/a.qv'        => qq{picture p {\n    file = "../bbb/art/b.agp";\n}\n},
@@ -140,6 +140,21 @@ subtest 'content' => sub {
   is $aaa->at('article img')->{src}, '/examples/bbb/art/00-00.png', 'image';
   ok !$aaa->at('div.nx-banner'), 'no home page banner';
   ok -f $root->child('docs/tutorial/zebra/art/z.agp'), 'resources are copied';
+};
+
+subtest 'markdown' => sub {
+  my $md = sub ($name) { $root->child("docs/$name/index.md")->slurp_utf8 };
+  my $zebra = $md->('tutorial/zebra');
+  like $zebra, qr{^# 1\. Zebra\n\n\[start\]\(/tutorial/#before-you-start\) \[source\]\(/tutorial/zebra/z\.qv\) \[art\]\(https://github\.com/questive-tools/questive/tree/v1/docs/tutorial/zebra/art\)\n}, 'links are rewritten';
+  like $zebra, qr{^```text\nroom z \{\n\}\n```$}m, 'source is as it was';
+  like $zebra, qr{\]\(/tutorial/zebra/questive-zebra\.zip\)}, 'links to download';
+  like $md->('tutorial/apple'), qr{^`\[code\]\(gone\.md\)`$}m, 'code is not rewritten';
+  like $md->('examples/aaa'), qr{^!\[frame\]\(/examples/bbb/art/00-00\.png\)$}m, 'image';
+  my $tutorial = $md->('tutorial');
+  like $tutorial, qr{^\| \[1\. Zebra\]\(/tutorial/zebra/\) \| `one` \|$}m, 'chapters';
+  like $tutorial, qr{^## Before you start\n\nYou need.*^cargo install --git \S+ --rev [0-9a-f]+ --locked$}ms, 'says how to install the matching compiler';
+  unlike $tutorial, qr/--path \.|from this repository/, 'and does not need a checkout';
+  like $md->('examples'), qr{^\* \[early\]\(/examples/bbb/\): Text\.\n\* \[The last: \\<one\\>\]\(/examples/aaa/\): About \\& this\.$}m, 'examples';
 };
 
 subtest 'download has shared resources, including indirect ones' => sub {
@@ -240,6 +255,7 @@ sub refused ($name, $error, %files)
 
 refused 'broken link', qr/broken link nowhere\.md/, 'docs/examples/bbb/README.md' => "# early\n\n[x](nowhere.md)\n";
 refused 'broken anchor', qr/no such anchor .*#nowhere/, 'docs/examples/bbb/README.md' => "# early\n\n[x](../aaa/README.md#nowhere)\n";
+refused 'link which is not inline', qr{docs/examples/bbb/README\.md: only inline links}, 'docs/examples/bbb/README.md' => "# early\n\n[x][y]\n\n[y]: ../aaa/README.md\n";
 refused 'missing resource', qr/missing resource gone\.agp/, 'docs/examples/bbb/b.qv' => qq{picture p {\n    file = "gone.agp";\n}\n};
 refused 'chapter not in the index', qr{missing from docs/tutorial/README\.md: /tutorial/new/},
   'docs/tutorial/new/README.md' => "# New\n", 'docs/tutorial/new/n.qv' => "room n {\n}\n";

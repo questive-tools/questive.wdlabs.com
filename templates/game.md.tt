@@ -1,0 +1,4 @@
+[% content %]
+---
+
+[Download project]([% game.url %][% game.download %]) | [Compiled game]([% game.url %][% game.agi_download %]) | [Install the compiler](/tutorial/#before-you-start) | [Source on GitHub]([% upstream %])

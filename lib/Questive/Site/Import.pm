@@ -327,8 +327,8 @@ package Questive::Site::Import {
   # and links which work on the website.
   sub _render ($self, $file)
   {
-    my $html = Markdown::Perl->new( mode => 'github' )->convert($self->{src}->child($file)->slurp_utf8);
-    my $dom = Mojo::DOM58->new($html);
+    my $markdown = $self->{src}->child($file)->slurp_utf8;
+    my $dom = _convert($markdown);
 
     my %count;
     foreach my $h ($dom->find('h1, h2, h3, h4, h5, h6')->each)
@@ -343,6 +343,7 @@ package Questive::Site::Import {
 
     $_->attr(href => $self->_rewrite($file, $_->attr('href'))) for $dom->find('a[href]')->each;
     $_->attr(src  => $self->_rewrite($file, $_->attr('src'), 1)) for $dom->find('img[src]')->each;
+    $self->{markdown}->{$file} = $self->_rewrite_markdown($file, $markdown, $dom);
     $_->wrap('<div class="qv-table"></div>') for $dom->find('table')->each;
 
     # Upstream labels Questive source as text, like compiler output.
@@ -355,6 +356,27 @@ package Questive::Site::Import {
     }
 
     $dom;
+  }
+
+  sub _convert ($markdown)
+  {
+    Mojo::DOM58->new(Markdown::Perl->new( mode => 'github' )->convert($markdown));
+  }
+
+  # The Markdown with the same links as $dom, its page, to publish beside it.
+  # Only inline links are rewritten, so check that they were all found.
+  sub _rewrite_markdown ($self, $file, $markdown, $dom)
+  {
+    $markdown =~ s{
+        (?<code> ^[ ]*(?<fence>```+|~~~+) .*? ^[ ]*\g{fence} | (?<!`)(?<tick>`+)(?!`) .+? (?<!`)\g{tick}(?!`) )
+      | (?<before> (?<image> !\[[^\[\]]* )? \]\( ) (?<url> [^()\s]+ )
+    }{ $+{code} // do {
+      my($before, $image, $url) = @+{qw( before image url )};
+      $before . $self->_rewrite($file, $url, defined $image);
+    } }gemsx;
+    my $links = sub ($dom) { join "\n", map { $_->attr('href') // $_->attr('src') } $dom->find('a[href], img[src]')->each };
+    die "$file: only inline links can be rewritten in Markdown\n" unless $links->(_convert($markdown)) eq $links->($dom);
+    $markdown;
   }
 
   sub _rewrite ($self, $file, $url, $image=0)
@@ -379,7 +401,7 @@ package Questive::Site::Import {
   }
 
   # The site has the same layout as the source tree, except that each
-  # README.md is an index.html.
+  # README.md is an index.html, and an index.md with the same links.
   sub _copy_files ($self)
   {
     foreach my $section (SECTIONS)
@@ -429,6 +451,11 @@ package Questive::Site::Import {
       files    => [ grep { !/\.png$/i } @files ],
       frames   => [ grep {  /\.png$/i } @files ],
     });
+    $self->_write_markdown($game->{path}, 'game.md.tt', {
+      game     => $game,
+      content  => $self->{markdown}->{"docs/$game->{path}/README.md"},
+      upstream => join('/', GITHUB, 'tree', $self->_version, 'docs', $game->{path}),
+    });
   }
 
   sub _write_tutorial_index ($self)
@@ -471,6 +498,15 @@ package Questive::Site::Import {
       content  => $dom->to_string,
       upstream => join('/', GITHUB, 'tree', $self->_version, 'docs/tutorial'),
     });
+
+    my $markdown = $self->{markdown}->{'docs/tutorial/README.md'};
+    my $how = $self->_process('install.md.tt', {});
+    $markdown =~ s{(?:(?:^(?!\#)[^\n]+\n)+\n)?^```\w*\ncargo install\b[^\n]*--path \.[^\n]*\n```\n}{$how}m
+      or die "docs/tutorial/README.md does not say how to install the compiler in a fenced block\n";
+    $self->_write_markdown('tutorial', 'games.md.tt', {
+      content  => $markdown,
+      upstream => join('/', GITHUB, 'tree', $self->_version, 'docs/tutorial'),
+    });
   }
 
   sub _write_examples_index ($self)
@@ -485,6 +521,16 @@ package Questive::Site::Import {
       title    => 'Questive examples',
       heading  => 'Questive examples',
       content  => qq{<p>Small, complete games which each show one thing. They stand on their own, but assume that you can build and play a game as the <a href="/tutorial/">tutorial</a> describes.</p>\n<ul class="qv-games">\n$list</ul>\n},
+      upstream => join('/', GITHUB, 'tree', $self->_version, 'docs/examples'),
+    });
+
+    my $items = join '', map {
+      my $p = $_->{dom}->at('p');
+      my $about = $p ? ': ' . _escape_markdown($p->all_text) : '';
+      "* [@{[ _escape_markdown($_->{title}) ]}]($_->{url})$about\n";
+    } $self->{games}->{examples}->@*;
+    $self->_write_markdown('examples', 'games.md.tt', {
+      content  => "# Questive examples\n\nSmall, complete games which each show one thing. They stand on their own, but assume that you can build and play a game as the [tutorial](/tutorial/) describes.\n\n$items",
       upstream => join('/', GITHUB, 'tree', $self->_version, 'docs/examples'),
     });
   }
@@ -561,6 +607,14 @@ package Questive::Site::Import {
     die "$name would overwrite an upstream file\n" if -e $file;
     $file->parent->mkpath;
     $file->spew_utf8($html);
+  }
+
+  # The Markdown of the page in the directory $path.
+  sub _write_markdown ($self, $path, $template, $vars)
+  {
+    my $file = $self->{out}->child($path, 'index.md');
+    die "$path/index.md would overwrite an upstream file\n" if -e $file;
+    $file->spew_utf8($self->_process($template, $vars));
   }
 
   sub _validate ($self)
@@ -788,6 +842,9 @@ package Questive::Site::Import {
     my %escape = ( '&' => '&amp;', '<' => '&lt;', '>' => '&gt;', '"' => '&quot;' );
     $text =~ s/([&<>"])/$escape{$1}/gr;
   }
+
+  # Text as Markdown, on one line
+  sub _escape_markdown ($text) { $text =~ s/\s+/ /gr =~ s/([\\`*_\[\]<>&])/\\$1/gr }
 
 }
 

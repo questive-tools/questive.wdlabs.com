@@ -22,6 +22,9 @@ foreach my $section (qw( tutorial examples ))
   my $index = Mojo::DOM58->new($docs->child($section, 'index.html')->slurp_utf8);
   is [ map { $_->{href} } $index->find('.qv-games > li > a')->each ], [ map { $_->{url} } @games ], "$section list is complete";
 
+  my $markdown = $docs->child($section, 'index.md')->slurp_utf8;
+  is [ grep { index($markdown, "]($_->{url})") < 0 } @games ], [], "$section Markdown list is complete";
+
   foreach my $game (@games)
   {
     subtest $game->{url} => sub {
@@ -29,6 +32,7 @@ foreach my $section (qw( tutorial examples ))
       my %listing = map { $_->all_text => 1 } $page->find('pre.sh_questive')->each;
       my %link    = map { $_->{href}   => 1 } $page->find('a[href]')->each;
       ok $link{$game->{download}}, 'links to download';
+      like $docs->child($game->{url}, 'index.md')->slurp_utf8, qr/^# \Q$game->{title}\E\n.*\]\(\Q$game->{download}\E\)/s, 'has Markdown, which does too';
       ok scalar($game->{main}->@*), 'has a source to compile';
       like $page->at('#install-qvc ~ pre')->all_text, qr/--rev $manifest->{commit}\b/, 'says how to install the matching compiler';
       my $agi_zip = Archive::Zip->new($docs->child($game->{agi}->{download})->stringify);

@@ -1,0 +1,9 @@
+[% IF source.release -%]
+You need the `qvc` compiler. These pages were made from version [% source.release %], which you can [download]([% source.repo %]/releases/tag/[% source.tag %]) for Windows and Linux. On other systems, or to build it yourself, use [Rust](https://www.rust-lang.org/tools/install) and Git. This does not need a checkout of the Questive repository, and can be run from any directory:
+[%- ELSE -%]
+You need the `qvc` compiler. With [Rust](https://www.rust-lang.org/tools/install) and Git installed, this installs the version these pages were made from. It does not need a checkout of the Questive repository, and can be run from any directory:
+[%- END %]
+
+```sh
+cargo install --git [% source.repo %] --rev [% source.commit %] --locked
+```
