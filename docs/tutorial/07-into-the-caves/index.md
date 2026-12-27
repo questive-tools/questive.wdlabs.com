@@ -378,7 +378,7 @@ cd docs/tutorial/07-into-the-caves
 qvc island.qv -o island
 ```
 
-[`art`](https://github.com/questive-tools/questive/tree/v0.5.0/docs/tutorial/07-into-the-caves/art) holds chapter 6's pictures and views, with their scripts, and the pictures of the two new rooms, lit and dark: `cave_mouth.agp` and `dark_cave_mouth.agp`, which [`cave_mouth.py`](/tutorial/07-into-the-caves/art/cave_mouth.py) generates, and `underground_pool.agp` and `dark_underground_pool.agp`, which [`underground_pool.py`](/tutorial/07-into-the-caves/art/underground_pool.py) generates. [`cove.py`](/tutorial/07-into-the-caves/art/cove.py) now draws the mouth of the cave, under the steps. Run `python3 art/cave_mouth.py --preview cave_mouth.png --dark dark_cave_mouth.png` to see the pictures.
+[`art`](https://github.com/questive-tools/questive/tree/v0.6.0/docs/tutorial/07-into-the-caves/art) holds chapter 6's pictures and views, with their scripts, and the pictures of the two new rooms, lit and dark: `cave_mouth.agp` and `dark_cave_mouth.agp`, which [`cave_mouth.py`](/tutorial/07-into-the-caves/art/cave_mouth.py) generates, and `underground_pool.agp` and `dark_underground_pool.agp`, which [`underground_pool.py`](/tutorial/07-into-the-caves/art/underground_pool.py) generates. [`cove.py`](/tutorial/07-into-the-caves/art/cove.py) now draws the mouth of the cave, under the steps. Run `python3 art/cave_mouth.py --preview cave_mouth.png --dark dark_cave_mouth.png` to see the pictures.
 
 ## Play it
 
@@ -436,17 +436,17 @@ Declaring a binding twice in the same area, giving an area two `on enter` handle
 
 ## Install the compiler
 
-You need the `qvc` compiler. These pages were made from version 0.5.0, which you can download:
+You need the `qvc` compiler. These pages were made from version 0.6.0, which you can download:
 
-* Windows: installer for [64-bit](https://github.com/questive-tools/questive/releases/download/v0.5.0/qvc-v0.5.0-x86_64-pc-windows-msvc-installer.exe) or [32-bit](https://github.com/questive-tools/questive/releases/download/v0.5.0/qvc-v0.5.0-i686-pc-windows-msvc-installer.exe)
-* Debian and Ubuntu: package for [amd64](https://github.com/questive-tools/questive/releases/download/v0.5.0/questive_0.5.0-1_amd64.deb), [arm64](https://github.com/questive-tools/questive/releases/download/v0.5.0/questive_0.5.0-1_arm64.deb) or [i386](https://github.com/questive-tools/questive/releases/download/v0.5.0/questive_0.5.0-1_i386.deb)
-* Other Linux: archive for [x86-64](https://github.com/questive-tools/questive/releases/download/v0.5.0/qvc-v0.5.0-x86_64-unknown-linux-gnu.tar.gz), [ARM64](https://github.com/questive-tools/questive/releases/download/v0.5.0/qvc-v0.5.0-aarch64-unknown-linux-gnu.tar.gz) or [32-bit x86](https://github.com/questive-tools/questive/releases/download/v0.5.0/qvc-v0.5.0-i686-unknown-linux-gnu.tar.gz); unpack it and put `qvc` on your `PATH`
-* [Everything in this release](https://github.com/questive-tools/questive/releases/tag/v0.5.0)
+* Windows: installer for [64-bit](https://github.com/questive-tools/questive/releases/download/v0.6.0/qvc-v0.6.0-x86_64-pc-windows-msvc-installer.exe) or [32-bit](https://github.com/questive-tools/questive/releases/download/v0.6.0/qvc-v0.6.0-i686-pc-windows-msvc-installer.exe)
+* Debian and Ubuntu: package for [amd64](https://github.com/questive-tools/questive/releases/download/v0.6.0/questive_0.6.0-1_amd64.deb), [arm64](https://github.com/questive-tools/questive/releases/download/v0.6.0/questive_0.6.0-1_arm64.deb) or [i386](https://github.com/questive-tools/questive/releases/download/v0.6.0/questive_0.6.0-1_i386.deb)
+* Other Linux: archive for [x86-64](https://github.com/questive-tools/questive/releases/download/v0.6.0/qvc-v0.6.0-x86_64-unknown-linux-gnu.tar.gz), [ARM64](https://github.com/questive-tools/questive/releases/download/v0.6.0/qvc-v0.6.0-aarch64-unknown-linux-gnu.tar.gz) or [32-bit x86](https://github.com/questive-tools/questive/releases/download/v0.6.0/qvc-v0.6.0-i686-unknown-linux-gnu.tar.gz); unpack it and put `qvc` on your `PATH`
+* [Everything in this release](https://github.com/questive-tools/questive/releases/tag/v0.6.0)
 
 On other systems, such as macOS, or to build it yourself, use [Rust](https://www.rust-lang.org/tools/install) and Git. This does not need a checkout of the Questive repository, and can be run from any directory:
 
 ```sh
-cargo install --git https://github.com/questive-tools/questive --rev ee99de39ecf547362cf38eab6d89f076dca8d879 --locked
+cargo install --git https://github.com/questive-tools/questive --rev 9f867b5d48a0cea7c283176f2914695dc2d1d7f2 --locked
 ```
 
 ## Project files
@@ -475,4 +475,4 @@ The files are:
 * [art/underground\_pool.py](/tutorial/07-into-the-caves/art/underground_pool.py)
 * [island.qv](/tutorial/07-into-the-caves/island.qv)
 
-Generated from [Questive v0.5.0](https://github.com/questive-tools/questive/tree/v0.5.0/docs/tutorial/07-into-the-caves).
+Generated from [Questive v0.6.0](https://github.com/questive-tools/questive/tree/v0.6.0/docs/tutorial/07-into-the-caves).

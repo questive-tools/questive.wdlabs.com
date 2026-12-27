@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A walkthrough of A Light on Gull Island</title>
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" href="/images/lighthouse-16.png" sizes="16x16" />
+    <link rel="icon" type="image/png" href="/images/lighthouse-32.png" sizes="32x32" />
+    <link rel="icon" type="image/png" href="/images/lighthouse-48.png" sizes="48x48" />
+    <script type="text/javascript" src="https://shjs.wdlabs.com/sh_main.min.js"></script>
+    <script type="text/javascript" src="https://shjs.wdlabs.com/lang/sh_perl.min.js"></script>
+    <script type="text/javascript" src="/js/sh_questive.js"></script>
+    <link type="text/css" rel="stylesheet" href="https://shjs.wdlabs.com/css/sh_acid.css">
+    <link type="text/css" rel="stylesheet" href="https://hatch.wdlabs.com/css/default.css">
+    <style>
+      html { scroll-padding-top: 70px; }
+      .nx-header-title img { vertical-align: -6px; image-rendering: pixelated; }
+      div.nx-content { max-width: 820px; margin: 0 auto; }
+      div.nx-content img { max-width: 100%; height: auto; }
+      div.nx-content pre { overflow-x: auto; }
+      div.nx-nav { text-align: center; margin-bottom: 16px; }
+      div.nx-banner { display: flex; justify-content: center; margin: 0 11.5px; }
+      div.nx-banner figure { margin: 0; min-width: 0; }
+      div.nx-banner figcaption { font-size: 0.8em; text-align: center; color: #666666; }
+      div.qv-table { overflow-x: auto; }
+      div.nx-content code { overflow-wrap: anywhere; }
+      div.nx-content pre code { overflow-wrap: normal; }
+      .qv-games li { margin-bottom: 12px; }
+      .qv-games li div { font-size: 0.9em; }
+      .qv-links { text-align: center; }
+      .qv-play { text-align: center; }
+      .qv-play button { font: inherit; padding: 6px 16px; cursor: pointer; }
+      .qv-edit { text-align: left; margin-bottom: 16px; }
+      .qv-edit select { font: inherit; padding: 4px; max-width: 100%; }
+      .qv-edit textarea { box-sizing: border-box; width: 100%; height: 26em; resize: vertical; font: 14px/1.4 monospace; tab-size: 4; }
+      .qv-edit pre { margin: 8px 0; }
+      .qv-edit [role=status] { scroll-margin-bottom: 80px; }
+      .qv-play .qv-edit pre button { font: inherit; padding: 0; border: 0; background: none; color: inherit; text-decoration: underline; }
+      .qv-edit-note { margin: 8px 0; }
+      .qv-edit-note:empty { display: none; }
+      /* fits between the header and footer, which are fixed */
+      .qv-play iframe { display: block; width: 100%; border: 0; height: clamp(420px, min(75vw + 200px, 100vh - 150px), 730px); scroll-margin-bottom: 80px; }
+      .qv-source { font-size: 0.8em; text-align: center; }
+      .qv-pager { display: flex; justify-content: space-between; gap: 16px; margin: 16px 0; }
+      .qv-pager span:last-child { text-align: right; }
+      .qv-frames { display: flex; flex-wrap: wrap; gap: 8px; }
+      div.qv-frames img { height: 48px; width: auto; image-rendering: pixelated; }
+      @media (prefers-color-scheme: dark) { div.nx-banner figcaption { color: #aaaaaa; } }
+    </style>
+  </head>
+  <body onload="sh_highlightDocument();">
+    <div class="nx-header-flag-1"></div>
+    <div class="nx-header-flag-2"></div>
+    <div class="nx-header-title"><a href="/"><img src="/images/lighthouse-48.png" alt="Questive home" width="48" height="48" /></a> <a href="/tutorial/">Tutorial</a></div>
+    <div class="nx-content">
+      <div class="nx-nav">
+        [ <a href="/">home</a> | <a href="/tutorial/">tutorial</a> | <a href="/examples/">examples</a> | <a href="https://github.com/questive-tools/questive/blob/main/docs/DESIGN.md">design</a> | <a href="https://github.com/questive-tools">source</a> ]
+      </div>
+      
+      <h1 id="a-walkthrough-of-a-light-on-gull-island">A walkthrough of A Light on Gull Island</h1>
+
+<p>This is one way from the beach to the ending, step by step. It gives the whole story away. <a href="/tutorial/14-a-light-in-the-dark/">The chapter</a> explains how the game works.</p>
+<p>Type the commands as they are written, and press Enter after each one. Press Enter to close each message too. The last column is how a message that you should see begins. There may be others before and after it.</p>
+<p>To walk, press an arrow key, and press it again to stop. Between the beach and the caves, keep near the bottom of the screen: on the beach, walk down first until you are below the grey rock. Then nothing is in your way, and you can walk straight on.</p>
+<h2 id="the-things-you-need">The things you need</h2>
+<div class="qv-table"><table><thead><tr><th>Step</th><th>Do this</th><th>You see</th></tr></thead><tbody><tr><td>1</td><td><code>take shell</code></td><td>Taken.</td></tr><tr><td>2</td><td><code>examine boat</code></td><td>You look under the seat of the old rowing boat</td></tr><tr><td>3</td><td><code>take key</code></td><td>Taken.</td></tr><tr><td>4</td><td>Walk east</td><td>The tide is out.</td></tr><tr><td>5</td><td><code>take candle</code></td><td>Taken.</td></tr><tr><td>6</td><td>Walk east</td><td>You light your stub of candle</td></tr><tr><td>7</td><td><code>unlock chest with key</code></td><td>The key grates in the lock</td></tr><tr><td>8</td><td><code>open chest</code></td><td>The lid creaks open.</td></tr><tr><td>9</td><td><code>take latchkey</code></td><td>Taken.</td></tr></tbody></table></div><h2 id="the-crab">The crab</h2>
+<p>The crab comes to the rock pool in the cove when the tide goes out. That is on your fourth visit, if you follow these steps.</p>
+<div class="qv-table"><table><thead><tr><th>Step</th><th>Do this</th><th>You see</th></tr></thead><tbody><tr><td>10</td><td>Walk west</td><td>You blow out your candle</td></tr><tr><td>11</td><td>Walk west</td><td>You are back on the beach</td></tr><tr><td>12</td><td>Walk east</td><td>The tide is high.</td></tr><tr><td>13</td><td>Walk west</td><td>You are back on the beach</td></tr><tr><td>14</td><td>Walk east</td><td>Something moves at the edge of the rock pool</td></tr><tr><td>15</td><td><code>talk to crab</code></td><td>&#39;Can&#39;t stop,&#39;</td></tr><tr><td>16</td><td>Walk west</td><td>The crab from the rock pool has got here before you.</td></tr><tr><td>17</td><td><code>give shell to crab</code></td><td>The crab holds the shell up to the light</td></tr><tr><td>18</td><td><code>take oilcan</code></td><td>Taken.</td></tr></tbody></table></div><h2 id="the-light">The light</h2>
+<div class="qv-table"><table><thead><tr><th>Step</th><th>Do this</th><th>You see</th></tr></thead><tbody><tr><td>19</td><td><code>unlock door with latchkey</code></td><td>You unlock it.</td></tr><tr><td>20</td><td><code>open door</code></td><td>You open it.</td></tr><tr><td>21</td><td><code>enter door</code></td><td>You climb the winding stairs</td></tr><tr><td>22</td><td><code>examine lamp</code></td><td>There is no oil left in it.</td></tr><tr><td>23</td><td><code>fill lamp with oil</code></td><td>You pour in the oil</td></tr><tr><td>24</td><td><code>light lamp with candle</code></td><td>Congratulations! You have finished A Light on Gull Island.</td></tr></tbody></table></div><p>You are on the beach at night, and that is the ending. The rest is for the pleasure of it.</p>
+<div class="qv-table"><table><thead><tr><th>Step</th><th>Do this</th><th>You see</th></tr></thead><tbody><tr><td>25</td><td><code>look</code></td><td>The beam turns above you</td></tr><tr><td>26</td><td><code>examine boat</code></td><td>The supply boat has a red hull</td></tr><tr><td>27</td><td><code>talk to crab</code></td><td>&#39;Now that,&#39; says the crab</td></tr><tr><td>28</td><td>Walk west</td><td>It is morning.</td></tr><tr><td>29</td><td><code>talk to crab</code></td><td>&#39;Morning, keeper,&#39; says the crab.</td></tr></tbody></table></div><p>Press Alt+Z to leave the game.</p>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<ul>
+<li>If your candle burns away in the caves, there is a fresh one beside the rock pool the next time you come to the cove.</li>
+<li>If you dropped something, it is still where you left it.</li>
+<li>If the crab is not at the rock pool, go back to the beach and come again.</li>
+</ul>
+<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/blob/v0.6.0/docs/tutorial/14-a-light-in-the-dark/WALKTHROUGH.md">Questive v0.6.0</a>.</p>
+
+
+    </div>
+    <div class="nx-footer">
+      <p>
+        [
+            <a href="https://www.wdlabs.com">wdlabs.com</a> |
+            <a href="https://alienfile.org">alienfile.org</a> |
+            <a href="https://dbxl.org">dbxl.org</a> |
+            <a href="https://perlwasm.org">perlwasm.org</a> |
+            <a href="https://pl.atypus.org">pl.atypus.org</a> |
+            <a href="https://ticoedit.org">ticoedit.org</a> |
+            <a href="https://turboperl.org">turboperl.org</a> |
+            <a href="https://uperl.github.io">uperl</a>
+        ]
+        Copyright &copy; 2026 Graham Ollis
+      </p>
+    </div>
+  </body>
+</html>
