@@ -62,8 +62,8 @@ The compiler builds AGI 2 games with:
 * scripted movement and animation, for `ego` and other characters
 
 A game can also declare typed commands of its own, each with a default
-response. Responses for one object or place, such as to `look at the fish`
-above, are planned.
+response. Objects, rooms and areas can respond in their own way, such as to
+`look at the fish` above.
 
 The games run in ScummVM and on Sierra's original DOS interpreter. Simple
 ones have been run on an XT-class PC.
