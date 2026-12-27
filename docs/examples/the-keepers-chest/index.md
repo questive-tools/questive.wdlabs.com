@@ -1,6 +1,6 @@
 # The keeper's chest: verbs of your own
 
-An old chest lies on the shore, and the player can look at it, and try to unlock it. This example shows `verb`, which adds commands to a game beyond the built-in `take`, `drop` and `inventory`.
+An old chest lies on the shore, and the player can look at it, and unlock it with the right key. This example shows `verb`, which adds commands to a game beyond the built-in `take`, `drop` and `inventory`, and how objects and rooms respond to them.
 
 It stands on its own, outside [the tutorial](/tutorial/), and assumes you can build and play a game as chapter 1 describes, and know objects and their `words` from chapter 9. It uses [the lighthouse keeper](/examples/lighthouse-keeper/)'s frames and beach picture, through `..` in their paths, which are relative to the source file as always.
 
@@ -8,13 +8,14 @@ It stands on its own, outside [the tutorial](/tutorial/), and assumes you can bu
 qvc chest.qv -o build
 ```
 
-Type `look`, `look at chest`, `light lantern`, and, once you have taken the key, `unlock chest with key`. The chest stays shut: for now a verb does the same whatever it is used on, as objects cannot respond to verbs yet.
+Type `look`, `look at chest`, `light lantern`, and, once you have taken the key, `unlock chest with key`. Then try the same on other things, such as `light key` and `unlock chest with lantern`.
 
 ## The game
 
 ```text
-// The keeper's chest: verbs of the author's own, and what they do by
-// default. It uses the lighthouse keeper's frames and beach picture.
+// The keeper's chest: verbs of the author's own, what they do by default,
+// and how objects and rooms respond to them. It uses the lighthouse keeper's
+// frames and beach picture.
 
 object ego {
     location = shore;
@@ -33,12 +34,31 @@ view keeper_view {
 }
 
 var $lit = false;
+var $open = false;
 
 // Scenery: with words and a location, but no name, the chest can be named
 // but not carried.
 object chest {
     words = "chest", "box";
     location = shore;
+
+    on examine {
+        if $open {
+            print("It is full of old charts.");
+        } else {
+            print("It has a brass lock.");
+        }
+    }
+
+    // Only for the key. Anything else gets the verb's default.
+    on unlock(key) {
+        if $open {
+            print("It is open already.");
+        } else {
+            $open = true;
+            print("The lock clicks, and the lid creaks open.");
+        }
+    }
 }
 
 object key {
@@ -52,6 +72,24 @@ object lantern {
     name = "a lantern";
     words = "lantern", "light";
     location = ego;
+
+    // The default, and then more.
+    on examine {
+        default();
+
+        if $lit {
+            print("It burns with a steady flame.");
+        }
+    }
+
+    on light {
+        if $lit {
+            print("It is burning already.");
+        } else {
+            $lit = true;
+            print("You strike a match, and the lantern glows.");
+        }
+    }
 }
 
 // A verb without an object.
@@ -59,7 +97,7 @@ verb look {
     grammar = "look", "look around";
 
     default {
-        print("An old chest lies on the sand, with a brass key beside it.");
+        print("You see nothing special.");
     }
 }
 
@@ -77,14 +115,7 @@ verb light {
     grammar = "light <held>";
 
     default {
-        if $lit {
-            print("You have a light already.");
-        } else if ego.has(lantern) {
-            $lit = true;
-            print("You strike a match.");
-        } else {
-            print("It is too damp to burn.");
-        }
+        print("It doesn't burn.");
     }
 }
 
@@ -97,11 +128,35 @@ verb unlock {
     }
 }
 
+// More ways to say take and drop, which are built in.
+verb take {
+    grammar = "pick up <object>";
+}
+
+verb drop {
+    grammar = "put down <held>";
+}
+
 room shore {
     picture = shore_picture;
 
     on enter {
         print("Try look, look at chest, light lantern, or unlock chest with key.");
+    }
+
+    // What there is to see is the room's to say.
+    on look {
+        if key.is_in(shore) {
+            print("An old chest lies on the sand, with a brass key beside it.");
+        } else {
+            print("An old chest lies on the sand.");
+        }
+    }
+
+    // For anything that has no on drop of its own.
+    on drop {
+        default();
+        print("It sinks a little into the sand.");
     }
 }
 ```
@@ -114,48 +169,80 @@ The player can still add `the`, `a` or `an` anywhere, and type in capitals: `Loo
 
 Before a verb runs, the game checks that each `<object>` is in the room or carried, and that each `<held>` is carried, and otherwise answers `You don't see that here.` or `You aren't carrying that.`
 
+`take` and `drop` can have more sentences too. `verb take` adds `pick up <object>` to the ones that are built in, so `pick up key` does exactly what `take key` does, with the same checks, handlers and responses. A sentence of `take` has one `<object>`, and one of `drop` has one `<held>`. They have a `default` of their own, so they cannot be given another.
+
 ## The default block
 
-`default` is what the verb does. Its statements are those an object's `on take` can have, with the global bindings, so `light` remembers in `$lit` that the lantern burns.
+`default` is what the verb does when the object says nothing of its own: `examine key` is answered `You see nothing special about it.` Its statements are those an object's `on take` can have.
 
 The chest has `words` but no `name`, so it is scenery: it can be looked at, but `take chest` is answered `You can't take that.`
+
+## How objects respond
+
+An object responds to a verb with a handler of its own, as it does to `take` and `drop`. `on light` in `lantern` runs for `light lantern` instead of the verb's `default`, and remembers in the global `$lit` that the lantern burns. The checks still come first, so it runs only while the lantern is carried.
+
+A handler is written in the first object of the sentence, and can name the second: `on unlock(key)` in `chest` runs only for `unlock chest with key`. With the lantern, the chest has nothing to say, and the `default` answers `That doesn't work.` An `on unlock` without an object would respond to everything else the player tries.
+
+`default();` runs the verb's `default` block from a handler. The lantern's `on examine` uses it to say what every object says, and then that it burns.
+
+## How rooms respond
+
+A room can have the same handlers, for whatever the player names. A verb without an object, such as `look`, can only be handled there, since no object is named: `on look` in `shore` says what can be seen on the shore, and another room would say something else.
+
+A room can respond to `take` and `drop` too. `on drop` in `shore` drops the object with `default();`, and adds a line of its own. The usual checks come first, so `drop chest` is still answered `You aren't carrying that.`
+
+An object's own handler comes before the room's, and the room's before one in the area it is in. The verb's `default` is what happens when none of them responds.
 
 ## One meaning for each line
 
 A line can mean only one thing, and `qvc` checks that no two sentences could match the same one. `look around` and `look <object>` are fine together while no object is called `around`. If the chest had that word, `qvc` would point at the second sentence:
 
 ```console
+error: the verb `take` is already declared
+   --> chest.qv:117:6
+    |
+117 | verb take {
+    |      ^^^^
+  = note: adding sentences to it is not supported yet
+
+error: the verb `drop` is already declared
+   --> chest.qv:121:6
+    |
+121 | verb drop {
+    |      ^^^^
+  = note: adding sentences to it is not supported yet
+
 error: `look <object>` can match the same line as `look around`
-  --> chest.qv:53:55
+  --> chest.qv:91:55
    |
-53 |     grammar = "examine <object>", "look at <object>", "look <object>";
+91 |     grammar = "examine <object>", "look at <object>", "look <object>";
    |                                                       ^^^^^^^^^^^^^^^
 note: the first sentence is here
-  --> chest.qv:44:23
+  --> chest.qv:82:23
    |
-44 |     grammar = "look", "look around";
+82 |     grammar = "look", "look around";
    |                       ^^^^^^^^^^^^^
 note: `around` is a word of `chest`
-  --> chest.qv:25:22
+  --> chest.qv:27:22
    |
-25 |     words = "chest", "around";
+27 |     words = "chest", "around";
    |                      ^^^^^^^^
   = note: a line the player types can mean only one thing
 ```
 
 ## Install the compiler
 
-You need the `qvc` compiler. These pages were made from version 0.4.0, which you can download:
+You need the `qvc` compiler. These pages were made from version 0.5.0, which you can download:
 
-* Windows: installer for [64-bit](https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-pc-windows-msvc-installer.exe) or [32-bit](https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-pc-windows-msvc-installer.exe)
-* Debian and Ubuntu: package for [amd64](https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_amd64.deb), [arm64](https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_arm64.deb) or [i386](https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_i386.deb)
-* Other Linux: archive for [x86-64](https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-unknown-linux-gnu.tar.gz), [ARM64](https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-aarch64-unknown-linux-gnu.tar.gz) or [32-bit x86](https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-unknown-linux-gnu.tar.gz); unpack it and put `qvc` on your `PATH`
-* [Everything in this release](https://github.com/questive-tools/questive/releases/tag/v0.4.0)
+* Windows: installer for [64-bit](https://github.com/questive-tools/questive/releases/download/v0.5.0/qvc-v0.5.0-x86_64-pc-windows-msvc-installer.exe) or [32-bit](https://github.com/questive-tools/questive/releases/download/v0.5.0/qvc-v0.5.0-i686-pc-windows-msvc-installer.exe)
+* Debian and Ubuntu: package for [amd64](https://github.com/questive-tools/questive/releases/download/v0.5.0/questive_0.5.0-1_amd64.deb), [arm64](https://github.com/questive-tools/questive/releases/download/v0.5.0/questive_0.5.0-1_arm64.deb) or [i386](https://github.com/questive-tools/questive/releases/download/v0.5.0/questive_0.5.0-1_i386.deb)
+* Other Linux: archive for [x86-64](https://github.com/questive-tools/questive/releases/download/v0.5.0/qvc-v0.5.0-x86_64-unknown-linux-gnu.tar.gz), [ARM64](https://github.com/questive-tools/questive/releases/download/v0.5.0/qvc-v0.5.0-aarch64-unknown-linux-gnu.tar.gz) or [32-bit x86](https://github.com/questive-tools/questive/releases/download/v0.5.0/qvc-v0.5.0-i686-unknown-linux-gnu.tar.gz); unpack it and put `qvc` on your `PATH`
+* [Everything in this release](https://github.com/questive-tools/questive/releases/tag/v0.5.0)
 
 On other systems, such as macOS, or to build it yourself, use [Rust](https://www.rust-lang.org/tools/install) and Git. This does not need a checkout of the Questive repository, and can be run from any directory:
 
 ```sh
-cargo install --git https://github.com/questive-tools/questive --rev afd4f549d34d2a77a581105b969006697cb4630f --locked
+cargo install --git https://github.com/questive-tools/questive --rev ee99de39ecf547362cf38eab6d89f076dca8d879 --locked
 ```
 
 ## Project files
@@ -172,4 +259,4 @@ The files are:
 
 * [chest.qv](/examples/the-keepers-chest/chest.qv)
 
-Generated from [Questive v0.4.0](https://github.com/questive-tools/questive/tree/v0.4.0/docs/examples/the-keepers-chest).
+Generated from [Questive v0.5.0](https://github.com/questive-tools/questive/tree/v0.5.0/docs/examples/the-keepers-chest).

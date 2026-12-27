@@ -64,20 +64,21 @@
 
 
 
-<p class="qv-links">[ <a href="/examples/the-keepers-chest/questive-the-keepers-chest.zip" download>download project</a> | <a href="/examples/the-keepers-chest/questive-the-keepers-chest-agi.zip" download>compiled game</a> | <a href="#install-qvc">install the compiler</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/v0.4.0/docs/examples/the-keepers-chest">source on GitHub</a> ]</p>
+<p class="qv-links">[ <a href="/examples/the-keepers-chest/questive-the-keepers-chest.zip" download>download project</a> | <a href="/examples/the-keepers-chest/questive-the-keepers-chest-agi.zip" download>compiled game</a> | <a href="#install-qvc">install the compiler</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/v0.5.0/docs/examples/the-keepers-chest">source on GitHub</a> ]</p>
 
-<div class="qv-play" data-download="/examples/the-keepers-chest/questive-the-keepers-chest-agi.zip" data-project="/examples/the-keepers-chest/questive-the-keepers-chest.zip" data-commit="afd4f549d34d2a77a581105b969006697cb4630f" hidden>
+<div class="qv-play" data-download="/examples/the-keepers-chest/questive-the-keepers-chest-agi.zip" data-project="/examples/the-keepers-chest/questive-the-keepers-chest.zip" data-commit="ee99de39ecf547362cf38eab6d89f076dca8d879" hidden>
 <p><button type="button" data-agi="/examples/the-keepers-chest/agi/chest/" data-save="examples__the-keepers-chest__agi__chest" data-files="LOGDIR OBJECT PICDIR SNDDIR VIEWDIR VOL.0 WORDS.TOK">Play in your browser</button> <button type="button" data-main="chest.qv" data-save="examples__the-keepers-chest__agi__chest">Edit</button> <span role="status"></span></p>
 </div>
 
-<p>An old chest lies on the shore, and the player can look at it, and try to unlock it. This example shows <code>verb</code>, which adds commands to a game beyond the built-in <code>take</code>, <code>drop</code> and <code>inventory</code>.</p>
+<p>An old chest lies on the shore, and the player can look at it, and unlock it with the right key. This example shows <code>verb</code>, which adds commands to a game beyond the built-in <code>take</code>, <code>drop</code> and <code>inventory</code>, and how objects and rooms respond to them.</p>
 <p>It stands on its own, outside <a href="/tutorial/">the tutorial</a>, and assumes you can build and play a game as chapter 1 describes, and know objects and their <code>words</code> from chapter 9. It uses <a href="/examples/lighthouse-keeper/">the lighthouse keeper</a>&#39;s frames and beach picture, through <code>..</code> in their paths, which are relative to the source file as always.</p>
 <pre><code class="language-sh">qvc chest.qv -o build
 </code></pre>
-<p>Type <code>look</code>, <code>look at chest</code>, <code>light lantern</code>, and, once you have taken the key, <code>unlock chest with key</code>. The chest stays shut: for now a verb does the same whatever it is used on, as objects cannot respond to verbs yet.</p>
+<p>Type <code>look</code>, <code>look at chest</code>, <code>light lantern</code>, and, once you have taken the key, <code>unlock chest with key</code>. Then try the same on other things, such as <code>light key</code> and <code>unlock chest with lantern</code>.</p>
 <h2 id="the-game">The game</h2>
-<pre class="sh_questive">// The keeper&#39;s chest: verbs of the author&#39;s own, and what they do by
-// default. It uses the lighthouse keeper&#39;s frames and beach picture.
+<pre class="sh_questive">// The keeper&#39;s chest: verbs of the author&#39;s own, what they do by default,
+// and how objects and rooms respond to them. It uses the lighthouse keeper&#39;s
+// frames and beach picture.
 
 object ego {
     location = shore;
@@ -96,12 +97,31 @@ view keeper_view {
 }
 
 var $lit = false;
+var $open = false;
 
 // Scenery: with words and a location, but no name, the chest can be named
 // but not carried.
 object chest {
     words = &quot;chest&quot;, &quot;box&quot;;
     location = shore;
+
+    on examine {
+        if $open {
+            print(&quot;It is full of old charts.&quot;);
+        } else {
+            print(&quot;It has a brass lock.&quot;);
+        }
+    }
+
+    // Only for the key. Anything else gets the verb&#39;s default.
+    on unlock(key) {
+        if $open {
+            print(&quot;It is open already.&quot;);
+        } else {
+            $open = true;
+            print(&quot;The lock clicks, and the lid creaks open.&quot;);
+        }
+    }
 }
 
 object key {
@@ -115,6 +135,24 @@ object lantern {
     name = &quot;a lantern&quot;;
     words = &quot;lantern&quot;, &quot;light&quot;;
     location = ego;
+
+    // The default, and then more.
+    on examine {
+        default();
+
+        if $lit {
+            print(&quot;It burns with a steady flame.&quot;);
+        }
+    }
+
+    on light {
+        if $lit {
+            print(&quot;It is burning already.&quot;);
+        } else {
+            $lit = true;
+            print(&quot;You strike a match, and the lantern glows.&quot;);
+        }
+    }
 }
 
 // A verb without an object.
@@ -122,7 +160,7 @@ verb look {
     grammar = &quot;look&quot;, &quot;look around&quot;;
 
     default {
-        print(&quot;An old chest lies on the sand, with a brass key beside it.&quot;);
+        print(&quot;You see nothing special.&quot;);
     }
 }
 
@@ -140,14 +178,7 @@ verb light {
     grammar = &quot;light &lt;held&gt;&quot;;
 
     default {
-        if $lit {
-            print(&quot;You have a light already.&quot;);
-        } else if ego.has(lantern) {
-            $lit = true;
-            print(&quot;You strike a match.&quot;);
-        } else {
-            print(&quot;It is too damp to burn.&quot;);
-        }
+        print(&quot;It doesn&#39;t burn.&quot;);
     }
 }
 
@@ -160,11 +191,35 @@ verb unlock {
     }
 }
 
+// More ways to say take and drop, which are built in.
+verb take {
+    grammar = &quot;pick up &lt;object&gt;&quot;;
+}
+
+verb drop {
+    grammar = &quot;put down &lt;held&gt;&quot;;
+}
+
 room shore {
     picture = shore_picture;
 
     on enter {
         print(&quot;Try look, look at chest, light lantern, or unlock chest with key.&quot;);
+    }
+
+    // What there is to see is the room&#39;s to say.
+    on look {
+        if key.is_in(shore) {
+            print(&quot;An old chest lies on the sand, with a brass key beside it.&quot;);
+        } else {
+            print(&quot;An old chest lies on the sand.&quot;);
+        }
+    }
+
+    // For anything that has no on drop of its own.
+    on drop {
+        default();
+        print(&quot;It sinks a little into the sand.&quot;);
     }
 }
 </pre>
@@ -172,38 +227,61 @@ room shore {
 <p>A verb&#39;s <code>grammar</code> is a list of the sentences that mean it. A sentence is a whole line, so <code>look at chest carefully</code> is not understood. <code>&lt;object&gt;</code> stands for any managed object with <code>words</code>, and <code>&lt;held&gt;</code> for one the player must carry. Every sentence of a verb names the same objects in the same order, so <code>look</code> and <code>look at &lt;object&gt;</code> are two verbs, not one.</p>
 <p>The player can still add <code>the</code>, <code>a</code> or <code>an</code> anywhere, and type in capitals: <code>Look at the chest!</code> is <code>look at chest</code>.</p>
 <p>Before a verb runs, the game checks that each <code>&lt;object&gt;</code> is in the room or carried, and that each <code>&lt;held&gt;</code> is carried, and otherwise answers <code>You don&#39;t see that here.</code> or <code>You aren&#39;t carrying that.</code></p>
+<p><code>take</code> and <code>drop</code> can have more sentences too. <code>verb take</code> adds <code>pick up &lt;object&gt;</code> to the ones that are built in, so <code>pick up key</code> does exactly what <code>take key</code> does, with the same checks, handlers and responses. A sentence of <code>take</code> has one <code>&lt;object&gt;</code>, and one of <code>drop</code> has one <code>&lt;held&gt;</code>. They have a <code>default</code> of their own, so they cannot be given another.</p>
 <h2 id="the-default-block">The default block</h2>
-<p><code>default</code> is what the verb does. Its statements are those an object&#39;s <code>on take</code> can have, with the global bindings, so <code>light</code> remembers in <code>$lit</code> that the lantern burns.</p>
+<p><code>default</code> is what the verb does when the object says nothing of its own: <code>examine key</code> is answered <code>You see nothing special about it.</code> Its statements are those an object&#39;s <code>on take</code> can have.</p>
 <p>The chest has <code>words</code> but no <code>name</code>, so it is scenery: it can be looked at, but <code>take chest</code> is answered <code>You can&#39;t take that.</code></p>
+<h2 id="how-objects-respond">How objects respond</h2>
+<p>An object responds to a verb with a handler of its own, as it does to <code>take</code> and <code>drop</code>. <code>on light</code> in <code>lantern</code> runs for <code>light lantern</code> instead of the verb&#39;s <code>default</code>, and remembers in the global <code>$lit</code> that the lantern burns. The checks still come first, so it runs only while the lantern is carried.</p>
+<p>A handler is written in the first object of the sentence, and can name the second: <code>on unlock(key)</code> in <code>chest</code> runs only for <code>unlock chest with key</code>. With the lantern, the chest has nothing to say, and the <code>default</code> answers <code>That doesn&#39;t work.</code> An <code>on unlock</code> without an object would respond to everything else the player tries.</p>
+<p><code>default();</code> runs the verb&#39;s <code>default</code> block from a handler. The lantern&#39;s <code>on examine</code> uses it to say what every object says, and then that it burns.</p>
+<h2 id="how-rooms-respond">How rooms respond</h2>
+<p>A room can have the same handlers, for whatever the player names. A verb without an object, such as <code>look</code>, can only be handled there, since no object is named: <code>on look</code> in <code>shore</code> says what can be seen on the shore, and another room would say something else.</p>
+<p>A room can respond to <code>take</code> and <code>drop</code> too. <code>on drop</code> in <code>shore</code> drops the object with <code>default();</code>, and adds a line of its own. The usual checks come first, so <code>drop chest</code> is still answered <code>You aren&#39;t carrying that.</code></p>
+<p>An object&#39;s own handler comes before the room&#39;s, and the room&#39;s before one in the area it is in. The verb&#39;s <code>default</code> is what happens when none of them responds.</p>
 <h2 id="one-meaning-for-each-line">One meaning for each line</h2>
 <p>A line can mean only one thing, and <code>qvc</code> checks that no two sentences could match the same one. <code>look around</code> and <code>look &lt;object&gt;</code> are fine together while no object is called <code>around</code>. If the chest had that word, <code>qvc</code> would point at the second sentence:</p>
-<pre><code class="language-console">error: `look &lt;object&gt;` can match the same line as `look around`
-  --&gt; chest.qv:53:55
+<pre><code class="language-console">error: the verb `take` is already declared
+   --&gt; chest.qv:117:6
+    |
+117 | verb take {
+    |      ^^^^
+  = note: adding sentences to it is not supported yet
+
+error: the verb `drop` is already declared
+   --&gt; chest.qv:121:6
+    |
+121 | verb drop {
+    |      ^^^^
+  = note: adding sentences to it is not supported yet
+
+error: `look &lt;object&gt;` can match the same line as `look around`
+  --&gt; chest.qv:91:55
    |
-53 |     grammar = &quot;examine &lt;object&gt;&quot;, &quot;look at &lt;object&gt;&quot;, &quot;look &lt;object&gt;&quot;;
+91 |     grammar = &quot;examine &lt;object&gt;&quot;, &quot;look at &lt;object&gt;&quot;, &quot;look &lt;object&gt;&quot;;
    |                                                       ^^^^^^^^^^^^^^^
 note: the first sentence is here
-  --&gt; chest.qv:44:23
+  --&gt; chest.qv:82:23
    |
-44 |     grammar = &quot;look&quot;, &quot;look around&quot;;
+82 |     grammar = &quot;look&quot;, &quot;look around&quot;;
    |                       ^^^^^^^^^^^^^
 note: `around` is a word of `chest`
-  --&gt; chest.qv:25:22
+  --&gt; chest.qv:27:22
    |
-25 |     words = &quot;chest&quot;, &quot;around&quot;;
+27 |     words = &quot;chest&quot;, &quot;around&quot;;
    |                      ^^^^^^^^
   = note: a line the player types can mean only one thing
 </code></pre>
 <h2 id="install-qvc">Install the compiler</h2>
-<p>You need the <code>qvc</code> compiler. These pages were made from version 0.4.0, which you can download:</p>
+<p>You need the <code>qvc</code> compiler. These pages were made from version 0.5.0, which you can download:</p>
 <ul>
-<li>Windows: installer for <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-pc-windows-msvc-installer.exe">64-bit</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-pc-windows-msvc-installer.exe">32-bit</a></li>
-<li>Debian and Ubuntu: package for <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_amd64.deb">amd64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_arm64.deb">arm64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_i386.deb">i386</a></li>
-<li>Other Linux: archive for <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-unknown-linux-gnu.tar.gz">x86-64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-aarch64-unknown-linux-gnu.tar.gz">ARM64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-unknown-linux-gnu.tar.gz">32-bit x86</a>; unpack it and put <code>qvc</code> on your <code>PATH</code></li>
-<li><a href="https://github.com/questive-tools/questive/releases/tag/v0.4.0">Everything in this release</a></li>
+<li>Windows: installer for <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/qvc-v0.5.0-x86_64-pc-windows-msvc-installer.exe">64-bit</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/qvc-v0.5.0-i686-pc-windows-msvc-installer.exe">32-bit</a></li>
+<li>Debian and Ubuntu: package for <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/questive_0.5.0-1_amd64.deb">amd64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/questive_0.5.0-1_arm64.deb">arm64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/questive_0.5.0-1_i386.deb">i386</a></li>
+<li>Other Linux: archive for <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/qvc-v0.5.0-x86_64-unknown-linux-gnu.tar.gz">x86-64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/qvc-v0.5.0-aarch64-unknown-linux-gnu.tar.gz">ARM64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/qvc-v0.5.0-i686-unknown-linux-gnu.tar.gz">32-bit x86</a>; unpack it and put <code>qvc</code> on your <code>PATH</code></li>
+<li><a href="https://github.com/questive-tools/questive/releases/tag/v0.5.0">Everything in this release</a></li>
 </ul>
 <p>On other systems, such as macOS, or to build it yourself, use <a href="https://www.rust-lang.org/tools/install">Rust</a> and Git. This does not need a checkout of the Questive repository, and can be run from any directory:</p>
-<pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev afd4f549d34d2a77a581105b969006697cb4630f --locked
+<pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev ee99de39ecf547362cf38eab6d89f076dca8d879 --locked
 </code></pre>
 <h2 id="project-files">Project files</h2>
 <p><a download href="/examples/the-keepers-chest/questive-the-keepers-chest.zip">questive-the-keepers-chest.zip</a> has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from <code>questive-the-keepers-chest/docs/examples/the-keepers-chest</code>.</p>
@@ -216,7 +294,7 @@ note: `around` is a word of `chest`
 <ul>
 <li><a download href="/examples/the-keepers-chest/chest.qv">chest.qv</a></li>
 </ul>
-<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.4.0/docs/examples/the-keepers-chest">Questive v0.4.0</a>.</p>
+<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.5.0/docs/examples/the-keepers-chest">Questive v0.5.0</a>.</p>
 
 
 

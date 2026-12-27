@@ -1,0 +1,1099 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>11. Under Lock and Key</title>
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" href="/images/lighthouse-16.png" sizes="16x16" />
+    <link rel="icon" type="image/png" href="/images/lighthouse-32.png" sizes="32x32" />
+    <link rel="icon" type="image/png" href="/images/lighthouse-48.png" sizes="48x48" />
+    <script type="text/javascript" src="https://shjs.wdlabs.com/sh_main.min.js"></script>
+    <script type="text/javascript" src="https://shjs.wdlabs.com/lang/sh_perl.min.js"></script>
+    <script type="text/javascript" src="/js/sh_questive.js"></script>
+    <link type="text/css" rel="stylesheet" href="https://shjs.wdlabs.com/css/sh_acid.css">
+    <link type="text/css" rel="stylesheet" href="https://hatch.wdlabs.com/css/default.css">
+    <style>
+      html { scroll-padding-top: 70px; }
+      .nx-header-title img { vertical-align: -6px; image-rendering: pixelated; }
+      div.nx-content { max-width: 820px; margin: 0 auto; }
+      div.nx-content img { max-width: 100%; height: auto; }
+      div.nx-content pre { overflow-x: auto; }
+      div.nx-nav { text-align: center; margin-bottom: 16px; }
+      div.nx-banner { display: flex; justify-content: center; margin: 0 11.5px; }
+      div.nx-banner figure { margin: 0; min-width: 0; }
+      div.nx-banner figcaption { font-size: 0.8em; text-align: center; color: #666666; }
+      div.qv-table { overflow-x: auto; }
+      div.nx-content code { overflow-wrap: anywhere; }
+      div.nx-content pre code { overflow-wrap: normal; }
+      .qv-games li { margin-bottom: 12px; }
+      .qv-games li div { font-size: 0.9em; }
+      .qv-links { text-align: center; }
+      .qv-play { text-align: center; }
+      .qv-play button { font: inherit; padding: 6px 16px; cursor: pointer; }
+      .qv-edit { text-align: left; margin-bottom: 16px; }
+      .qv-edit select { font: inherit; padding: 4px; max-width: 100%; }
+      .qv-edit textarea { box-sizing: border-box; width: 100%; height: 26em; resize: vertical; font: 14px/1.4 monospace; tab-size: 4; }
+      .qv-edit pre { margin: 8px 0; }
+      .qv-edit [role=status] { scroll-margin-bottom: 80px; }
+      .qv-play .qv-edit pre button { font: inherit; padding: 0; border: 0; background: none; color: inherit; text-decoration: underline; }
+      .qv-edit-note { margin: 8px 0; }
+      .qv-edit-note:empty { display: none; }
+      /* fits between the header and footer, which are fixed */
+      .qv-play iframe { display: block; width: 100%; border: 0; height: clamp(420px, min(75vw + 200px, 100vh - 150px), 730px); scroll-margin-bottom: 80px; }
+      .qv-source { font-size: 0.8em; text-align: center; }
+      .qv-pager { display: flex; justify-content: space-between; gap: 16px; margin: 16px 0; }
+      .qv-pager span:last-child { text-align: right; }
+      .qv-frames { display: flex; flex-wrap: wrap; gap: 8px; }
+      div.qv-frames img { height: 48px; width: auto; image-rendering: pixelated; }
+      @media (prefers-color-scheme: dark) { div.nx-banner figcaption { color: #aaaaaa; } }
+    </style>
+  </head>
+  <body onload="sh_highlightDocument();">
+    <div class="nx-header-flag-1"></div>
+    <div class="nx-header-flag-2"></div>
+    <div class="nx-header-title"><a href="/"><img src="/images/lighthouse-48.png" alt="Questive home" width="48" height="48" /></a> <a href="/tutorial/">Tutorial</a></div>
+    <div class="nx-content">
+      <div class="nx-nav">
+        [ <a href="/">home</a> | <a href="/tutorial/">tutorial</a> | <a href="/examples/">examples</a> | <a href="https://github.com/questive-tools/questive/blob/main/docs/DESIGN.md">design</a> | <a href="https://github.com/questive-tools">source</a> ]
+      </div>
+      
+      
+<article class="qv-game" data-game="/tutorial/11-under-lock-and-key/">
+<h1 id="11-under-lock-and-key">11. Under Lock and Key</h1>
+
+
+<div class="qv-pager">
+  <span><a rel="prev" href="/tutorial/10-the-keepers-logbook/">&larr; 10. The Keeper&#39;s Logbook</a></span>
+  <span><a rel="next" href="/tutorial/12-off-the-shelf/">12. Off the Shelf &rarr;</a></span>
+</div>
+
+
+<p class="qv-links">[ <a href="/tutorial/11-under-lock-and-key/questive-11-under-lock-and-key.zip" download>download project</a> | <a href="/tutorial/11-under-lock-and-key/questive-11-under-lock-and-key-agi.zip" download>compiled game</a> | <a href="#install-qvc">install the compiler</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/v0.5.0/docs/tutorial/11-under-lock-and-key">source on GitHub</a> ]</p>
+
+<div class="qv-play" data-download="/tutorial/11-under-lock-and-key/questive-11-under-lock-and-key-agi.zip" data-project="/tutorial/11-under-lock-and-key/questive-11-under-lock-and-key.zip" data-commit="ee99de39ecf547362cf38eab6d89f076dca8d879" hidden>
+<p><button type="button" data-agi="/tutorial/11-under-lock-and-key/agi/island/" data-save="tutorial__11-under-lock-and-key__agi__island" data-files="LOGDIR OBJECT PICDIR SNDDIR VIEWDIR VOL.0 WORDS.TOK">Play in your browser</button> <button type="button" data-main="island.qv" data-save="tutorial__11-under-lock-and-key__agi__island">Edit</button> <span role="status"></span></p>
+</div>
+
+<p>The keeper&#39;s logbook was not alone in the chest. A brass latchkey falls out after it, and there is one door on Gull Island that it might fit: the lighthouse&#39;s. Behind the door, the stairs climb to the lamp room.</p>
+<p>Now two things on the island have a lock, and they work in the same way. This chapter writes down once what everything with a lock does, as a trait, and gives the trait to the chest and to the door. Each has its own key, its own words for how it looks, and its own state, and the chest does something more when it opens.</p>
+<p>Target: AGI 2.</p>
+<h2 id="the-game">The game</h2>
+<p>The game is in ten files: chapter 10&#39;s eight, with <code>world/locks.qv</code> and <code>world/lighthouse.qv</code> added.</p>
+<div class="qv-table"><table><thead><tr><th>File</th><th>What it holds</th></tr></thead><tbody><tr><td><a href="/tutorial/11-under-lock-and-key/island.qv"><code>island.qv</code></a></td><td>The main file: <code>ego</code>, <code>$stages</code>, and the <code>use</code> lines that import the others</td></tr><tr><td><a href="/tutorial/11-under-lock-and-key/art/resources.qv"><code>art/resources.qv</code></a></td><td>The pictures and views, now with the lamp room&#39;s and the latchkey&#39;s</td></tr><tr><td><a href="/tutorial/11-under-lock-and-key/world/island.qv"><code>world/island.qv</code></a></td><td>The crab and the gulls, and the island with the beach and the cove, unchanged</td></tr><tr><td><a href="/tutorial/11-under-lock-and-key/world/things.qv"><code>world/things.qv</code></a></td><td>The seashell and the candle, unchanged</td></tr><tr><td><a href="/tutorial/11-under-lock-and-key/world/caves.qv"><code>world/caves.qv</code></a></td><td>The caves, unchanged</td></tr><tr><td><a href="/tutorial/11-under-lock-and-key/world/chart.qv"><code>world/chart.qv</code></a></td><td>The chart, unchanged</td></tr><tr><td><a href="/tutorial/11-under-lock-and-key/world/verbs.qv"><code>world/verbs.qv</code></a></td><td>The commands the player can type, now with <code>climb</code></td></tr><tr><td><a href="/tutorial/11-under-lock-and-key/world/locks.qv"><code>world/locks.qv</code></a></td><td>The trait <code>Locked</code>: what everything with a lock does</td></tr><tr><td><a href="/tutorial/11-under-lock-and-key/world/chest.qv"><code>world/chest.qv</code></a></td><td>The boat, the key, the chest and the logbook, and what you see when you look around. The chest now has the trait</td></tr><tr><td><a href="/tutorial/11-under-lock-and-key/world/lighthouse.qv"><code>world/lighthouse.qv</code></a></td><td>The lighthouse&#39;s door, the latchkey and the lamp room</td></tr></tbody></table></div><p><a href="/tutorial/11-under-lock-and-key/island.qv"><code>island.qv</code></a>:</p>
+<pre class="sh_questive">// Chapter 11 of the tutorial: under lock and key. The game of chapter 10,
+// with the lighthouse to open as well as the chest. What the two have in
+// common is a trait, in world/locks.qv.
+// This is the main file, which you give to qvc. It imports the others with
+// use, and each file&#39;s declarations take their place at its first use.
+
+object ego {
+    location = beach;
+    view = ego_view;
+    x = 80;
+    y = 140;
+}
+
+// The pictures and views, in art/resources.qv.
+use art::resources;
+
+// The tide goes round four stages: 0 is low, 1 rising, 2 high and 3
+// falling. This is true everywhere, so it is a global binding. It is
+// declared before the island, which uses it.
+let $stages = 4;
+
+// The island, with the beach and the cove, the things you can carry, and
+// then the caves, which need the candle.
+use world::island;
+use world::things;
+use world::caves;
+
+// The commands the player can type, what everything with a lock does, and
+// the chest and the lighthouse, which have locks.
+use world::verbs;
+use world::locks;
+use world::chest;
+use world::lighthouse;
+
+// The chart, which adds to the island and its rooms.
+use world::chart;
+</pre>
+<p><a href="/tutorial/11-under-lock-and-key/world/locks.qv"><code>world/locks.qv</code></a>:</p>
+<pre class="sh_questive">// What everything with a lock does. A trait is not an object, and is nowhere
+// in the game by itself: an object has it by naming it, as the chest does
+// with object chest : Locked, and then has everything that is in here.
+trait Locked {
+    // What differs from one object to the next. Each object must give the
+    // first two, and can leave the last as it is.
+    property opened_by : object;
+    property shut_text : string;
+    property open_text : string = &quot;It stands open.&quot;;
+
+    // Every object with the trait has an $open of its own.
+    var $open = false;
+
+    on examine {
+        if $open {
+            print(self.open_text);
+        } else {
+            print(self.shut_text);
+        }
+    }
+
+    // self is the object that has the trait, so this is only for that
+    // object&#39;s own key. With anything else, the verb&#39;s default runs.
+    on unlock(self.opened_by) {
+        if $open {
+            print(&quot;It is open already.&quot;);
+        } else {
+            self.open();
+        }
+    }
+
+    // What happens when it opens, and nothing if it is open already, so that
+    // anything can call it. An object can replace this with an open() of its
+    // own.
+    method open() {
+        if !$open {
+            $open = true;
+            print(&quot;The key grates in the lock, and turns.&quot;);
+        }
+    }
+}
+</pre>
+<p><a href="/tutorial/11-under-lock-and-key/world/chest.qv"><code>world/chest.qv</code></a>:</p>
+<pre class="sh_questive">// The keeper&#39;s chest in the mouth of the cave, the key that opens it, and the
+// logbook inside. This file also says what you see when you look at things.
+
+// Scenery: these have words, so you can name them, but no name, so you
+// cannot take them. The beach&#39;s picture shows them already, so they need no
+// view.
+object lighthouse {
+    words = &quot;lighthouse&quot;, &quot;tower&quot;;
+    location = beach;
+
+    on examine {
+        print(&quot;Its red and white paint is peeling, and its lamp is dark. Nobody has kept it for years.&quot;);
+    }
+}
+
+object boat {
+    words = &quot;boat&quot;, &quot;rowboat&quot;;
+    location = beach;
+
+    // The key is nowhere until you find it.
+    on examine {
+        if key.is_nowhere() {
+            key.move_to(beach);
+            print(&quot;You look under the seat of the old rowing boat, and an iron key drops out onto the sand.&quot;);
+        } else {
+            print(&quot;It is an old rowing boat, and it has not been to sea for years.&quot;);
+        }
+    }
+}
+
+// It has no location, so it starts nowhere. Its x and y are where it is
+// drawn when the boat&#39;s handler moves it to the beach.
+object key {
+    name = &quot;an iron key&quot;;
+    words = &quot;key&quot;;
+    view = key_view;
+    x = 64;
+    y = 154;
+
+    on examine {
+        print(&quot;It is heavy and rusty. A small anchor is stamped on it.&quot;);
+    }
+}
+
+// The chest you can name. The two objects after it draw it. It has the trait
+// Locked, from world/locks.qv, so it has that trait&#39;s $open, on examine and
+// on unlock, and gives values to its properties.
+object chest : Locked {
+    words = &quot;chest&quot;, &quot;box&quot;;
+    location = cave_mouth;
+    opened_by = key;
+    shut_text = &quot;It is an old sea chest, bound with iron. A small anchor is stamped on its brass lock.&quot;;
+    open_text = &quot;Its lid is up. A small anchor is carved inside it.&quot;;
+
+    // Replaces the trait&#39;s open(). It does what every lock does first, with
+    // Locked::open(), and then what only the chest does. Without the if, a
+    // second call would bring the book and the latchkey back to the cave from
+    // wherever you had taken them.
+    method open() {
+        if !$open {
+            Locked::open();
+            shut_chest.remove();
+            open_chest.move_to(cave_mouth);
+            logbook.move_to(cave_mouth);
+            latchkey.move_to(cave_mouth);
+            print(&quot;The lid creaks open. A book slides out onto the floor of the cave, and a brass latchkey after it.&quot;);
+        }
+    }
+}
+
+// The chest as it is drawn, shut and then open. They have no words, so the
+// player cannot name them.
+object shut_chest {
+    location = cave_mouth;
+    view = shut_chest_view;
+    x = 46;
+    y = 136;
+}
+
+object open_chest {
+    view = open_chest_view;
+    x = 46;
+    y = 136;
+}
+
+object logbook {
+    name = &quot;an old logbook&quot;;
+    words = &quot;logbook&quot;, &quot;book&quot;;
+    view = logbook_view;
+    x = 64;
+    y = 142;
+
+    // The verb&#39;s default, and then more.
+    on examine {
+        default();
+        print(&quot;Its pages are full of neat writing, though. You could read it.&quot;);
+    }
+
+    on read {
+        print(&quot;The last page says: No oil left for the lamp, and no sign of the supply boat. I have locked this book away, with the latchkey to the door, for whoever keeps the light next.&quot;);
+        print(&quot;For whoever keeps the light next. You look up towards the headland.&quot;);
+    }
+}
+
+// The shell was declared in world/things.qv. This adds to it.
+object shell {
+    on examine {
+        print(&quot;You hold it to your ear, and hear the sea. Or perhaps it is only the shell.&quot;);
+    }
+}
+
+// What you see when you look around. A room&#39;s handler runs instead of its
+// area&#39;s, and an area&#39;s instead of the verb&#39;s default.
+area island {
+    room beach {
+        on look {
+            print(&quot;The sand curves round to the headland, where a path climbs to the door of the old lighthouse. A rowing boat lies on the beach, with an oar beside it.&quot;);
+        }
+    }
+
+    // A room&#39;s handlers can use the bindings of the room and its areas.
+    room cove {
+        on look {
+            if $pool_covered {
+                print(&quot;Cliffs shelter the cove. The sea has covered the rock pool, and a cave opens in the rock to the east.&quot;);
+            } else {
+                print(&quot;Cliffs shelter the cove. There is a rock pool in the sand, and a cave opens in the rock to the east.&quot;);
+            }
+        }
+    }
+
+    area caves {
+        // For every room in the caves without an on look of its own.
+        on look {
+            print(&quot;You are under the headland, with rock on every side. Somewhere, water is dripping.&quot;);
+        }
+
+        room cave_mouth {
+            on look {
+                // The chest&#39;s own $open.
+                if chest.$open {
+                    print(&quot;An old sea chest stands open where the daylight reaches into the cave.&quot;);
+                } else {
+                    print(&quot;An old sea chest stands where the daylight reaches into the cave.&quot;);
+                }
+            }
+        }
+
+        // A room can respond to take and drop as well.
+        room underground_pool {
+            on drop {
+                default();
+                print(&quot;The sound echoes round the cavern.&quot;);
+            }
+        }
+    }
+}
+</pre>
+<p><a href="/tutorial/11-under-lock-and-key/world/lighthouse.qv"><code>world/lighthouse.qv</code></a>:</p>
+<pre class="sh_questive">// The lighthouse: its door, the latchkey that opens it, and the lamp room at
+// the top of the stairs.
+
+// The beach&#39;s picture shows the door, so it needs no view. It opens as the
+// trait says, so all it has of its own is what lies behind it.
+object door : Locked {
+    words = &quot;door&quot;;
+    location = beach;
+    opened_by = latchkey;
+    shut_text = &quot;It is a stout oak door, at the top of the path. A small anchor is stamped on its brass lock.&quot;;
+
+    method go_in() {
+        if $open {
+            ego.move_to(lamp_room, 46, 146);
+        } else {
+            print(&quot;You climb the path to the lighthouse, but its door is locked. You come back down to the beach.&quot;);
+        }
+    }
+
+    on climb {
+        self.go_in();
+    }
+}
+
+// The lighthouse was declared in world/chest.qv. Climbing it means going in
+// by its door.
+object lighthouse {
+    on climb {
+        door.go_in();
+    }
+}
+
+// It is in the chest, so it is nowhere until the chest is opened.
+object latchkey {
+    name = &quot;a brass latchkey&quot;;
+    words = &quot;latchkey&quot;;
+    view = latchkey_view;
+    x = 84;
+    y = 148;
+
+    on examine {
+        print(&quot;It is small and bright. The keeper must have polished it every day.&quot;);
+    }
+}
+
+// Scenery in the lamp room.
+object lamp {
+    words = &quot;lamp&quot;, &quot;light&quot;;
+    location = lamp_room;
+
+    on examine {
+        print(&quot;There is no oil left in it, but the great glass is whole, and somebody has trimmed the wick. It is ready for the next keeper.&quot;);
+    }
+}
+
+object stairs {
+    words = &quot;stairs&quot;, &quot;steps&quot;;
+    location = lamp_room;
+
+    on examine {
+        print(&quot;They wind down inside the wall, all the way to the door.&quot;);
+    }
+
+    on climb {
+        ego.move_to(beach, 138, 126);
+    }
+}
+
+// The lamp room is on the island, so it can use the island&#39;s bindings.
+area island {
+    room lamp_room {
+        picture = lamp_room_picture;
+
+        on enter {
+            print(&quot;You climb the winding stairs, round and round, and come out beside the great lamp.&quot;);
+        }
+
+        on look {
+            print(&quot;You can see the whole of Gull Island from up here, and the sea all round it. You count $gulls gulls below you.&quot;);
+        }
+    }
+}
+</pre>
+<p>The other files are chapter 10&#39;s, except that <code>world/verbs.qv</code> has the verb <code>climb</code>, and <code>art/resources.qv</code> has another picture and another view.</p>
+<p><a href="/tutorial/11-under-lock-and-key/world/verbs.qv"><code>world/verbs.qv</code></a>:</p>
+<pre class="sh_questive">// The commands of this game, besides take, drop and inventory, which every
+// game has. Each verb has the sentences the player can type for it, and what
+// it does by default, when nothing in the game responds in its own way.
+
+// Rooms and areas respond to this one, as it names no object.
+verb look {
+    grammar = &quot;look&quot;, &quot;look around&quot;;
+
+    default {
+        print(&quot;You see nothing unusual.&quot;);
+    }
+}
+
+// &lt;object&gt; is any object that is here, or that you carry.
+verb examine {
+    grammar = &quot;examine &lt;object&gt;&quot;, &quot;look at &lt;object&gt;&quot;;
+
+    default {
+        print(&quot;You see nothing special about it.&quot;);
+    }
+}
+
+// &lt;held&gt; is an object you must be carrying.
+verb read {
+    grammar = &quot;read &lt;held&gt;&quot;;
+
+    default {
+        print(&quot;There is nothing written on it.&quot;);
+    }
+}
+
+// Two objects: what to unlock, and what to unlock it with.
+verb unlock {
+    grammar = &quot;unlock &lt;object&gt; with &lt;held&gt;&quot;, &quot;open &lt;object&gt; with &lt;held&gt;&quot;;
+
+    default {
+        print(&quot;That doesn&#39;t work.&quot;);
+    }
+}
+
+// All of these are the same command, so that you need not guess the word.
+verb climb {
+    grammar =
+        &quot;climb &lt;object&gt;&quot;,
+        &quot;enter &lt;object&gt;&quot;,
+        &quot;go up &lt;object&gt;&quot;,
+        &quot;go down &lt;object&gt;&quot;;
+
+    default {
+        print(&quot;You can&#39;t go there.&quot;);
+    }
+}
+
+// More ways to say take and drop. They have a default already.
+verb take {
+    grammar = &quot;pick up &lt;object&gt;&quot;;
+}
+
+verb drop {
+    grammar = &quot;put down &lt;held&gt;&quot;;
+}
+</pre>
+<p><a href="/tutorial/11-under-lock-and-key/art/resources.qv"><code>art/resources.qv</code></a>:</p>
+<pre class="sh_questive">// The pictures and views of Gull Island. Each file is in this directory,
+// beside this file: a resource&#39;s file is found relative to the source file
+// that declares it.
+
+picture beach_picture {
+    file = &quot;beach.agp&quot;;
+}
+
+picture cove_picture {
+    file = &quot;cove.agp&quot;;
+}
+
+picture cave_mouth_picture {
+    file = &quot;cave_mouth.agp&quot;;
+}
+
+picture dark_cave_mouth_picture {
+    file = &quot;dark_cave_mouth.agp&quot;;
+}
+
+picture pool_picture {
+    file = &quot;underground_pool.agp&quot;;
+}
+
+picture dark_pool_picture {
+    file = &quot;dark_underground_pool.agp&quot;;
+}
+
+picture lamp_room_picture {
+    file = &quot;lamp_room.agp&quot;;
+}
+
+view ego_view {
+    file = &quot;ego.agv&quot;;
+}
+
+view crab_view {
+    file = &quot;crab.agv&quot;;
+}
+
+view gull_view {
+    file = &quot;gull.agv&quot;;
+}
+
+view shell_view {
+    file = &quot;shell.agv&quot;;
+}
+
+view candle_view {
+    file = &quot;candle.agv&quot;;
+}
+
+view key_view {
+    file = &quot;key.agv&quot;;
+}
+
+view shut_chest_view {
+    file = &quot;shut_chest.agv&quot;;
+}
+
+view open_chest_view {
+    file = &quot;open_chest.agv&quot;;
+}
+
+view logbook_view {
+    file = &quot;logbook.agv&quot;;
+}
+
+view latchkey_view {
+    file = &quot;latchkey.agv&quot;;
+}
+</pre>
+<p><a href="/tutorial/11-under-lock-and-key/world/island.qv"><code>world/island.qv</code></a>:</p>
+<pre class="sh_questive">// Gull Island: its creatures, and the beach and the cove. The tide uses
+// $stages, which is declared in island.qv before this file is imported.
+
+// The crab in the rock pool. It is only shown when it is found.
+unmanaged object crab {
+    view = crab_view;
+}
+
+// Gulls in the sky. They share a view, and start their flapping at
+// different points, so the flock does not flap in unison.
+unmanaged object gull_1 {
+    view = gull_view;
+}
+
+unmanaged object gull_2 {
+    view = gull_view;
+}
+
+unmanaged object gull_3 {
+    view = gull_view;
+}
+
+unmanaged object gull_4 {
+    view = gull_view;
+}
+
+unmanaged object gull_5 {
+    view = gull_view;
+}
+
+unmanaged object gull_6 {
+    view = gull_view;
+}
+
+// Gull Island. Its bindings are kept while you are anywhere on the island.
+area island {
+    var $tide = 0;
+    var $beach_visits = 0;
+    var $found_crab = false;
+
+    // The gulls nesting on the headland.
+    var $gulls = 3;
+
+    // How many times you have been into the caves.
+    var $cave_trips = 0;
+
+    room beach {
+        picture = beach_picture;
+        east = cove;
+
+        on enter {
+            $beach_visits += 1;
+
+            // A few more gulls come back to the headland each time, up to
+            // 20. $returning is only needed here, so it lives in a block of
+            // its own.
+            {
+                let $returning = $beach_visits % 3 + 1;
+                if $gulls &lt; 18 {
+                    $gulls += $returning;
+                }
+            }
+
+            // The more gulls there are, the more you see over the headland.
+            // They are shown before any message, so that they are there as
+            // soon as you arrive.
+            gull_1.show(110, 28);
+            gull_2.show(148, 20);
+            if $gulls &gt;= 6 {
+                gull_3.show(96, 16);
+                gull_4.show(116, 10);
+            }
+            if $gulls &gt;= 12 {
+                gull_5.show(100, 38);
+                gull_6.show(147, 34);
+            }
+
+            if $beach_visits == 1 {
+                print(&quot;You are on a sandy beach on Gull Island. Above you, the old lighthouse stands on its headland.&quot;);
+            } else {
+                print(&quot;You are back on the beach, for visit number $beach_visits. Above you, the lighthouse keeps watch from its headland.&quot;);
+            }
+
+            // At high tide the waves drive the gulls up onto the headland, and
+            // they make twice the noise.
+            var $noise = $gulls;
+            if $tide == 2 {
+                $noise *= 2;
+            }
+            if $noise &lt; 6 {
+                print(&quot;A few gulls wheel over the headland: you count $gulls.&quot;);
+            } else if $noise &lt; 12 {
+                print(&quot;Gulls crowd the ledges of the headland, calling to each other. You count $gulls.&quot;);
+            } else {
+                print(&quot;The headland is white with $gulls gulls, and their cries drown out the sea.&quot;);
+            }
+        }
+    }
+
+    room cove {
+        picture = cove_picture;
+        west = beach;
+        east = cave_mouth;
+
+        // The cliff hides half of the headland from the cove. In the cove,
+        // $gulls means the gulls you can see from here: this binding hides
+        // the island&#39;s $gulls, which its initializer uses and does not
+        // change.
+        let $gulls = $gulls / 2;
+
+        // Worked out afresh each time you come into the cove.
+        var $pool_covered = $tide == 2;
+        let $crab_appears = $tide == 3 &amp;&amp; !$found_crab;
+
+        on enter {
+            // The crab and the gulls are shown first, so that they are there
+            // as soon as you arrive, before any message.
+            if $crab_appears {
+                $found_crab = true;
+                crab.show(104, 128);
+            }
+
+            // The same gulls as on the beach, over the cliff. Here, $gulls is
+            // the cove&#39;s: the ones you can see from the cove.
+            gull_1.show(30, 26);
+            if $gulls &gt;= 3 {
+                gull_2.show(60, 16);
+            }
+            if $gulls &gt;= 6 {
+                gull_3.show(80, 30);
+            }
+
+            if $tide == 0 {
+                print(&quot;The tide is out. The cove is wide and quiet, and the rock pool is full and still.&quot;);
+            } else if $tide == 1 {
+                print(&quot;The tide is coming in. Waves run up the sand towards the rock pool.&quot;);
+            } else if $pool_covered {
+                print(&quot;The tide is high. The sea has covered the rock pool, and laps at the foot of the steps.&quot;);
+            } else {
+                print(&quot;The tide is going out. The rock pool shows again, brimming with fresh water.&quot;);
+            }
+
+            if $crab_appears {
+                print(&quot;Something moves at the edge of the rock pool: a small crab, waving its claws.&quot;);
+            }
+
+            if $gulls &lt; 3 {
+                print(&quot;A gull drifts over the top of the cliff.&quot;);
+            } else if $gulls &lt; 6 {
+                print(&quot;Gulls glide over the top of the cliff, from the headland beyond: you can see $gulls of them from here.&quot;);
+            } else {
+                print(&quot;Gulls stream over the top of the cliff in a noisy cloud: you can see $gulls of them from here.&quot;);
+            }
+
+            $tide = ($tide + 1) % $stages;
+        }
+    }
+}
+</pre>
+<p><a href="/tutorial/11-under-lock-and-key/world/things.qv"><code>world/things.qv</code></a>:</p>
+<pre class="sh_questive">// The things you can carry on Gull Island: a seashell on the beach, and a
+// stub of candle in the cove, which lights your way in the caves.
+
+// A seashell, lying on the beach. Its name is what the inventory shows, its
+// words are what you can type for it, and its view, x and y draw it on the
+// sand.
+object shell {
+    name = &quot;a seashell&quot;;
+    words = &quot;shell&quot;, &quot;seashell&quot;;
+    location = beach;
+    view = shell_view;
+    x = 40;
+    y = 150;
+
+    // Taking the shell does what take always does, and then says more.
+    on take {
+        default();
+        print(&quot;You turn the shell over in your hand, and wonder what lived inside it.&quot;);
+    }
+}
+
+// A stub of candle beside the rock pool in the cove. The caves are dark
+// unless you carry it into them.
+object candle {
+    name = &quot;a stub of candle&quot;;
+    words = &quot;candle&quot;, &quot;stub&quot;;
+    location = cove;
+    view = candle_view;
+    x = 128;
+    y = 152;
+}
+
+// The candle burns down in the caves, and when it is gone, the sea brings
+// another.
+area island {
+    // How many more visits to the underground pool the candle will last.
+    var $candle_left = 3;
+
+    room cove {
+        // Runs after the cove&#39;s on enter in world/island.qv. The new candle
+        // is put beside the rock pool again: move_to(cove) alone would keep
+        // the position the last one had, wherever you dropped it.
+        on enter {
+            if candle.is_nowhere() {
+                $candle_left = 3;
+                candle.move_to(cove, 128, 152);
+                print(&quot;A fresh stub of candle has washed up beside the rock pool.&quot;);
+            }
+        }
+    }
+}
+</pre>
+<p><a href="/tutorial/11-under-lock-and-key/world/caves.qv"><code>world/caves.qv</code></a>:</p>
+<pre class="sh_questive">// The caves under the headland. They use the island&#39;s bindings, so this
+// file imports the island first, and the things, for the candle and how
+// long it will last. A use path starts from the directory of the main file,
+// island.qv, so it is world::island here too, not island. The main file has
+// imported both already, so these uses add nothing.
+use world::island;
+use world::things;
+
+// The caves are in the island, so this declares the island again, which
+// reopens it: it is the same island as in world/island.qv, with the same
+// bindings.
+area island {
+    // The caves under the headland, reached from the cove. They are in the
+    // island, so they can use its bindings. Each cave is lit if you carry
+    // the candle when you come into it: ego.has(candle) tests whether you
+    // do. Dropping the candle, or taking it, in a cave changes nothing until
+    // you next come into one; only the candle going out darkens the pool at
+    // once.
+    area caves {
+        // Runs each time you go into the caves from the cove, before the
+        // room&#39;s own on enter.
+        on enter {
+            $cave_trips += 1;
+            if !ego.has(candle) {
+                print(&quot;You step into the dark, with nothing to light your way.&quot;);
+            } else if $cave_trips == 1 {
+                print(&quot;You light your stub of candle, and step into the dark.&quot;);
+            } else {
+                print(&quot;You light your candle for trip $cave_trips into the caves, and step into the dark again.&quot;);
+            }
+        }
+
+        // Runs each time you leave the caves, while you are still in the
+        // cave.
+        on exit {
+            if ego.has(candle) {
+                print(&quot;You blow out your candle, and step out into the daylight.&quot;);
+            } else {
+                print(&quot;You stumble out into the daylight, blinking.&quot;);
+            }
+        }
+
+        room cave_mouth {
+            west = cove;
+            east = underground_pool;
+
+            // Chooses the picture before the cave mouth is shown: lit by the
+            // candle, or only by the daylight from the cove.
+            on draw {
+                if ego.has(candle) {
+                    picture = cave_mouth_picture;
+                } else {
+                    picture = dark_cave_mouth_picture;
+                }
+            }
+
+            on enter {
+                if ego.has(candle) {
+                    print(&quot;Daylight from the cove falls on the walls of the cave. A passage leads on into the dark.&quot;);
+                } else {
+                    print(&quot;Without a light, only the daylight from the cove shows you the way out.&quot;);
+                }
+            }
+        }
+
+        room underground_pool {
+            picture = pool_picture;
+            west = cave_mouth;
+
+            // The pool is dark from the start if you have no candle.
+            on draw {
+                if !ego.has(candle) {
+                    picture = dark_pool_picture;
+                }
+            }
+
+            on enter {
+                // Whether the candle was lighting your way when you came in.
+                let $was_lit = ego.has(candle);
+
+                // The candle burns down each time you come to the pool, and
+                // when it has burned away, it is gone: remove() takes it out
+                // of the game, and out of your inventory.
+                if $was_lit {
+                    $candle_left -= 1;
+                    if $candle_left == 0 {
+                        candle.remove();
+                    }
+                }
+
+                if !ego.has(candle) {
+                    if $was_lit {
+                        // The pool goes dark in front of you.
+                        picture = dark_pool_picture;
+                        print(&quot;Your candle gutters and goes out, and nothing is left of it but a puddle of wax. In the dark, you hear water lapping.&quot;);
+                    } else {
+                        print(&quot;It is pitch dark. Somewhere in front of you, water laps against the rock.&quot;);
+                    }
+                } else {
+                    // The pool is joined to the sea, and rises with the tide.
+                    if $tide == 2 {
+                        print(&quot;The sea has found a way in: the pool is brimming, and rises and falls with the waves.&quot;);
+                    } else {
+                        print(&quot;A still, black pool fills the cavern. Drops of water fall into it from the roof.&quot;);
+                    }
+                    if $candle_left == 1 {
+                        print(&quot;Your candle is burning low.&quot;);
+                    }
+                }
+            }
+        }
+    }
+}
+</pre>
+<p><a href="/tutorial/11-under-lock-and-key/world/chart.qv"><code>world/chart.qv</code></a>:</p>
+<pre class="sh_questive">// The chart of Gull Island that you draw as you explore it. This file adds
+// to the island, its caves and their rooms, which are declared in the other
+// files in world: declaring an area or a room again reopens it. A handler
+// here runs after the one declared before it for the same room or area, so
+// you chart a place after it has been described.
+
+area island {
+    // The places you have charted, and how many.
+    var $charted = 0;
+    var $beach_charted = false;
+    var $cove_charted = false;
+    var $cave_mouth_charted = false;
+    var $pool_charted = false;
+    var $chart_done = false;
+
+    room beach {
+        on enter {
+            if !$beach_charted {
+                $beach_charted = true;
+                $charted += 1;
+                print(&quot;You sketch the beach and the headland on your chart. Places charted: $charted of 4.&quot;);
+            }
+        }
+    }
+
+    room cove {
+        on enter {
+            if !$cove_charted {
+                $cove_charted = true;
+                $charted += 1;
+                print(&quot;You add the cove and its rock pool to your chart. Places charted: $charted of 4.&quot;);
+            }
+        }
+    }
+
+    // The caves are reopened inside the island, where they were first
+    // declared.
+    area caves {
+        // Runs when you leave the caves, after the on exit in
+        // world/caves.qv.
+        on exit {
+            if $charted == 4 &amp;&amp; !$chart_done {
+                $chart_done = true;
+                print(&quot;Back in the daylight, you look over your chart. Gull Island is charted, from the beach to the underground pool.&quot;);
+            }
+        }
+
+        // You can only chart the caves by the light of your candle.
+        room cave_mouth {
+            on enter {
+                if !$cave_mouth_charted &amp;&amp; ego.has(candle) {
+                    $cave_mouth_charted = true;
+                    $charted += 1;
+                    print(&quot;By the light of your candle, you draw the mouth of the cave on your chart. Places charted: $charted of 4.&quot;);
+                }
+            }
+        }
+
+        room underground_pool {
+            on enter {
+                if !$pool_charted &amp;&amp; ego.has(candle) {
+                    $pool_charted = true;
+                    $charted += 1;
+                    print(&quot;You mark the underground pool on your chart, deep under the headland. Places charted: $charted of 4.&quot;);
+                }
+            }
+        }
+    }
+}
+</pre>
+<h2 id="whats-new">What&#39;s new</h2>
+<h3 id="traits">Traits</h3>
+<p><code>trait Locked { ... }</code> declares a trait: a set of bindings, handlers and methods that objects can share. It is not an object. The player cannot see it or name it, and it does nothing by itself.</p>
+<p><code>object chest : Locked</code> gives the trait to the chest, and <code>object door : Locked</code> gives it to the door. Each then has everything in the trait, as if it were written in the object. That is why <code>examine door</code> and <code>unlock door with latchkey</code> work, though <code>door</code> has no <code>on examine</code> and no <code>on unlock</code>.</p>
+<p>An object can still have handlers of its own, such as the door&#39;s <code>on climb</code>. One for the same event as the trait&#39;s, such as an <code>on examine</code> in the chest, would replace the trait&#39;s.</p>
+<h3 id="state-of-its-own">State of its own</h3>
+<p><code>var $open = false;</code> in the trait gives each object that has it an <code>$open</code> of its own, so opening the chest does not open the door. In the object&#39;s handlers and methods it is just <code>$open</code>. From anywhere else it is written with the object&#39;s name: the mouth of the cave tests <code>chest.$open</code> to describe the chest.</p>
+<p>Chapter 10 kept this in a global binding, <code>$chest_open</code>. A second lock would have needed a second one, and the same handlers again to use it. Like a global binding, an object&#39;s lasts for the whole game, and is saved and restored with it.</p>
+<h3 id="properties-to-fill-in">Properties to fill in</h3>
+<p>The chest and the door do not have the same key. <code>property opened_by : object;</code> says that every object with the trait must say which object opens it. The chest has <code>opened_by = key;</code>, and the door has <code>opened_by = latchkey;</code>. A property has a type: <code>opened_by</code> is an <code>object</code>, and the two texts are each a <code>string</code>.</p>
+<p><code>open_text</code> has a value in the trait, so an object may leave it out. The door does, and says &quot;It stands open.&quot; The chest gives its own.</p>
+<p>In the trait, <code>self</code> is the object that has it, and <code>self.opened_by</code> is what that object gave. So <code>on unlock(self.opened_by)</code> is <code>on unlock(key)</code> for the chest, and <code>on unlock(latchkey)</code> for the door. A property never changes as the game runs. What changes is state, in a <code>var</code>.</p>
+<h3 id="methods">Methods</h3>
+<p><code>method open() { ... }</code> is code with a name. <code>self.open();</code> runs it for the object itself, and <code>door.go_in();</code> runs the door&#39;s <code>go_in()</code> from the lighthouse, so that <code>climb lighthouse</code> and <code>climb door</code> do the same.</p>
+<p>A handler says when something happens, and a method says what. The trait&#39;s <code>on unlock</code> answers the player, and leaves what happens when the lock opens to <code>open()</code>, which an object can replace:</p>
+<ul>
+<li>The door has no <code>open()</code>, so it gets the trait&#39;s.</li>
+<li>The chest has its own, which runs instead. It calls <code>Locked::open();</code> first, which does what the trait&#39;s does, and the rest is only for the chest: it changes how the chest looks, and lets the book and the latchkey out.</li>
+</ul>
+<p>The trait calls <code>self.open()</code> without knowing which of the two will run.</p>
+<p>Other code can assign <code>chest.$open</code> as well as read it, but <code>chest.$open = true;</code> would leave the chest looking shut, with the book still inside. <code>chest.open();</code> does everything that opening it means, so it is the better way to open it from elsewhere. That is also why each <code>open()</code> tests <code>$open</code> itself, and does not count on <code>on unlock</code> having done so: a second call does nothing, and leaves the book and the latchkey where they are.</p>
+<p><code>go_in()</code> moves <code>ego</code> to the lamp room with <code>ego.move_to</code>, and whatever called it stops there, as a handler does.</p>
+<h2 id="build-it">Build it</h2>
+<p>From the root of the repository:</p>
+<pre><code class="language-sh">cd docs/tutorial/11-under-lock-and-key
+qvc island.qv -o island
+</code></pre>
+<p><a href="https://github.com/questive-tools/questive/tree/v0.5.0/docs/tutorial/11-under-lock-and-key/art"><code>art</code></a> holds chapter 10&#39;s pictures and views, with their scripts, a new picture, drawn by <a href="/tutorial/11-under-lock-and-key/art/lamp_room.py"><code>art/lamp_room.py</code></a>, and a new view, drawn by <a href="/tutorial/11-under-lock-and-key/art/latchkey.py"><code>art/latchkey.py</code></a>.</p>
+<h2 id="play-it">Play it</h2>
+<p>Run the directory in ScummVM:</p>
+<pre><code class="language-sh">scummvm --savepath=island-saves -p island agi-fanmade
+</code></pre>
+<p>after creating the <code>island-saves</code> directory, or copy the interpreter files of an AGI 2 game you own into <code>island</code> and run <code>SIERRA.COM</code>, as <a href="/tutorial/01-hello-world/#play-it">chapter 1</a> describes.</p>
+<h2 id="what-happens">What happens</h2>
+<p>On the beach, <code>examine door</code>, and then <code>climb lighthouse</code>: it is locked. <code>examine boat</code> for the iron key, <code>take key</code>, and try <code>unlock door with key</code>. That doesn&#39;t work, as the door has another key.</p>
+<p>Walk east through the cove to the caves, and <code>unlock chest with key</code>. The key turns, the lid creaks open, and the logbook and the latchkey fall out. <code>take book</code>, <code>read book</code>, and <code>take latchkey</code>.</p>
+<p>Back on the beach, <code>unlock door with latchkey</code>. The lock prints the same message as the chest&#39;s did, as both come from the trait. <code>examine door</code> says that it stands open. <code>climb lighthouse</code> takes you to the lamp room, where you can <code>look</code> and <code>examine lamp</code>, walk behind the lamp, and <code>climb stairs</code> to go back down.</p>
+<p>The chest and the door stay open when you come back, and saving and restoring keep each as it was. Press Alt+Z to leave.</p>
+<h2 id="mistakes">Mistakes</h2>
+<p>Leave out the door&#39;s key, in <code>world/lighthouse.qv</code>:</p>
+<pre class="sh_questive">object door : Locked {
+    words = &quot;door&quot;;
+    location = beach;
+    shut_text = &quot;It is a stout oak door, at the top of the path. A small anchor is stamped on its brass lock.&quot;;
+</pre>
+<p>The trait has no value to use instead, so <code>qvc</code> asks for one:</p>
+<pre><code class="language-text">error: object `door` has no value for `opened_by`
+ --&gt; world/lighthouse.qv:6:8
+  |
+6 | object door : Locked {
+  |        ^^^^
+note: trait `Locked` declares it here, as an object
+ --&gt; world/locks.qv:7:14
+  |
+7 |     property opened_by : object;
+  |              ^^^^^^^^^
+  = note: give it one, as in `opened_by = VALUE;`
+</code></pre>
+<p>A value of the wrong type is an error too, such as <code>opened_by = &quot;key&quot;;</code>, and so is giving a value to a property that the object&#39;s traits do not have, or calling a method that it does not have.</p>
+<h2 id="exercises">Exercises</h2>
+<ol>
+<li>Give the door an <code>open_text</code> of its own.</li>
+<li>Let <code>lock chest with key</code> lock the chest again. Declare the verb, then give the trait an <code>on lock(self.opened_by)</code> and a method <code>shut()</code>. What must the chest&#39;s <code>shut()</code> do as well? By the time the chest is opened again, you may be carrying the book and the latchkey. What must its <code>open()</code> test before it moves them?</li>
+<li>Put a locked cupboard in the lamp room, with one of the two keys. How little do you have to write?</li>
+<li>Add a property to the trait for what is printed when the lock turns, with a value that keeps the chest and the door as they are.</li>
+<li>Give the door an <code>on examine</code>. Which of the trait&#39;s texts does it still use?</li>
+</ol>
+<h2 id="install-qvc">Install the compiler</h2>
+<p>You need the <code>qvc</code> compiler. These pages were made from version 0.5.0, which you can download:</p>
+<ul>
+<li>Windows: installer for <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/qvc-v0.5.0-x86_64-pc-windows-msvc-installer.exe">64-bit</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/qvc-v0.5.0-i686-pc-windows-msvc-installer.exe">32-bit</a></li>
+<li>Debian and Ubuntu: package for <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/questive_0.5.0-1_amd64.deb">amd64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/questive_0.5.0-1_arm64.deb">arm64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/questive_0.5.0-1_i386.deb">i386</a></li>
+<li>Other Linux: archive for <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/qvc-v0.5.0-x86_64-unknown-linux-gnu.tar.gz">x86-64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/qvc-v0.5.0-aarch64-unknown-linux-gnu.tar.gz">ARM64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/qvc-v0.5.0-i686-unknown-linux-gnu.tar.gz">32-bit x86</a>; unpack it and put <code>qvc</code> on your <code>PATH</code></li>
+<li><a href="https://github.com/questive-tools/questive/releases/tag/v0.5.0">Everything in this release</a></li>
+</ul>
+<p>On other systems, such as macOS, or to build it yourself, use <a href="https://www.rust-lang.org/tools/install">Rust</a> and Git. This does not need a checkout of the Questive repository, and can be run from any directory:</p>
+<pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev ee99de39ecf547362cf38eab6d89f076dca8d879 --locked
+</code></pre>
+<h2 id="project-files">Project files</h2>
+<p><a download href="/tutorial/11-under-lock-and-key/questive-11-under-lock-and-key.zip">questive-11-under-lock-and-key.zip</a> has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from <code>questive-11-under-lock-and-key/docs/tutorial/11-under-lock-and-key</code>.</p>
+<p><a download href="/tutorial/11-under-lock-and-key/questive-11-under-lock-and-key-agi.zip">questive-11-under-lock-and-key-agi.zip</a> has the compiled game, to play without installing the compiler. Unpack it, and add <code>questive-11-under-lock-and-key-agi/island</code> to <a href="https://www.scummvm.org/">ScummVM</a>.</p>
+<p>The files are:</p>
+<ul>
+<li><a download href="/tutorial/11-under-lock-and-key/art/beach.agp">art/beach.agp</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/beach.py">art/beach.py</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/candle.agv">art/candle.agv</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/candle.py">art/candle.py</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/cave_mouth.agp">art/cave_mouth.agp</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/cave_mouth.py">art/cave_mouth.py</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/cove.agp">art/cove.agp</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/cove.py">art/cove.py</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/crab.agv">art/crab.agv</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/crab.py">art/crab.py</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/dark_cave_mouth.agp">art/dark_cave_mouth.agp</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/dark_underground_pool.agp">art/dark_underground_pool.agp</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/ego.agv">art/ego.agv</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/ego.py">art/ego.py</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/gull.agv">art/gull.agv</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/gull.py">art/gull.py</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/key.agv">art/key.agv</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/key.py">art/key.py</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/lamp_room.agp">art/lamp_room.agp</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/lamp_room.py">art/lamp_room.py</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/latchkey.agv">art/latchkey.agv</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/latchkey.py">art/latchkey.py</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/logbook.agv">art/logbook.agv</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/logbook.py">art/logbook.py</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/open_chest.agv">art/open_chest.agv</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/open_chest.py">art/open_chest.py</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/resources.qv">art/resources.qv</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/shell.agv">art/shell.agv</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/shell.py">art/shell.py</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/shut_chest.agv">art/shut_chest.agv</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/shut_chest.py">art/shut_chest.py</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/underground_pool.agp">art/underground_pool.agp</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/art/underground_pool.py">art/underground_pool.py</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/island.qv">island.qv</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/world/caves.qv">world/caves.qv</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/world/chart.qv">world/chart.qv</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/world/chest.qv">world/chest.qv</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/world/island.qv">world/island.qv</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/world/lighthouse.qv">world/lighthouse.qv</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/world/locks.qv">world/locks.qv</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/world/things.qv">world/things.qv</a></li>
+<li><a download href="/tutorial/11-under-lock-and-key/world/verbs.qv">world/verbs.qv</a></li>
+</ul>
+<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.5.0/docs/tutorial/11-under-lock-and-key">Questive v0.5.0</a>.</p>
+
+
+
+<div class="qv-pager">
+  <span><a rel="prev" href="/tutorial/10-the-keepers-logbook/">&larr; 10. The Keeper&#39;s Logbook</a></span>
+  <span><a rel="next" href="/tutorial/12-off-the-shelf/">12. Off the Shelf &rarr;</a></span>
+</div>
+
+
+</article>
+<script src="/js/play.js"></script>
+
+    </div>
+    <div class="nx-footer">
+      <p>
+        [
+            <a href="https://www.wdlabs.com">wdlabs.com</a> |
+            <a href="https://alienfile.org">alienfile.org</a> |
+            <a href="https://dbxl.org">dbxl.org</a> |
+            <a href="https://perlwasm.org">perlwasm.org</a> |
+            <a href="https://pl.atypus.org">pl.atypus.org</a> |
+            <a href="https://ticoedit.org">ticoedit.org</a> |
+            <a href="https://turboperl.org">turboperl.org</a> |
+            <a href="https://uperl.github.io">uperl</a>
+        ]
+        Copyright &copy; 2026 Graham Ollis
+      </p>
+    </div>
+  </body>
+</html>

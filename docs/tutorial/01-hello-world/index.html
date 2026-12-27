@@ -69,9 +69,9 @@
 </div>
 
 
-<p class="qv-links">[ <a href="/tutorial/01-hello-world/questive-01-hello-world.zip" download>download project</a> | <a href="/tutorial/01-hello-world/questive-01-hello-world-agi.zip" download>compiled game</a> | <a href="#install-qvc">install the compiler</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/v0.4.0/docs/tutorial/01-hello-world">source on GitHub</a> ]</p>
+<p class="qv-links">[ <a href="/tutorial/01-hello-world/questive-01-hello-world.zip" download>download project</a> | <a href="/tutorial/01-hello-world/questive-01-hello-world-agi.zip" download>compiled game</a> | <a href="#install-qvc">install the compiler</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/v0.5.0/docs/tutorial/01-hello-world">source on GitHub</a> ]</p>
 
-<div class="qv-play" data-download="/tutorial/01-hello-world/questive-01-hello-world-agi.zip" data-project="/tutorial/01-hello-world/questive-01-hello-world.zip" data-commit="afd4f549d34d2a77a581105b969006697cb4630f" hidden>
+<div class="qv-play" data-download="/tutorial/01-hello-world/questive-01-hello-world-agi.zip" data-project="/tutorial/01-hello-world/questive-01-hello-world.zip" data-commit="ee99de39ecf547362cf38eab6d89f076dca8d879" hidden>
 <p><button type="button" data-agi="/tutorial/01-hello-world/agi/hello/" data-save="tutorial__01-hello-world__agi__hello" data-files="LOGDIR OBJECT PICDIR SNDDIR VIEWDIR VOL.0 WORDS.TOK">Play in your browser</button> <button type="button" data-main="hello.qv" data-save="tutorial__01-hello-world__agi__hello">Edit</button> <span role="status"></span></p>
 </div>
 
@@ -135,15 +135,15 @@ qvc hello.qv -o hello
 <li>Declare <code>room hello</code> twice, or leave out <code>ego</code>, and read the errors.</li>
 </ol>
 <h2 id="install-qvc">Install the compiler</h2>
-<p>You need the <code>qvc</code> compiler. These pages were made from version 0.4.0, which you can download:</p>
+<p>You need the <code>qvc</code> compiler. These pages were made from version 0.5.0, which you can download:</p>
 <ul>
-<li>Windows: installer for <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-pc-windows-msvc-installer.exe">64-bit</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-pc-windows-msvc-installer.exe">32-bit</a></li>
-<li>Debian and Ubuntu: package for <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_amd64.deb">amd64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_arm64.deb">arm64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/questive_0.4.0-1_i386.deb">i386</a></li>
-<li>Other Linux: archive for <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-x86_64-unknown-linux-gnu.tar.gz">x86-64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-aarch64-unknown-linux-gnu.tar.gz">ARM64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.4.0/qvc-v0.4.0-i686-unknown-linux-gnu.tar.gz">32-bit x86</a>; unpack it and put <code>qvc</code> on your <code>PATH</code></li>
-<li><a href="https://github.com/questive-tools/questive/releases/tag/v0.4.0">Everything in this release</a></li>
+<li>Windows: installer for <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/qvc-v0.5.0-x86_64-pc-windows-msvc-installer.exe">64-bit</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/qvc-v0.5.0-i686-pc-windows-msvc-installer.exe">32-bit</a></li>
+<li>Debian and Ubuntu: package for <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/questive_0.5.0-1_amd64.deb">amd64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/questive_0.5.0-1_arm64.deb">arm64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/questive_0.5.0-1_i386.deb">i386</a></li>
+<li>Other Linux: archive for <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/qvc-v0.5.0-x86_64-unknown-linux-gnu.tar.gz">x86-64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/qvc-v0.5.0-aarch64-unknown-linux-gnu.tar.gz">ARM64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/qvc-v0.5.0-i686-unknown-linux-gnu.tar.gz">32-bit x86</a>; unpack it and put <code>qvc</code> on your <code>PATH</code></li>
+<li><a href="https://github.com/questive-tools/questive/releases/tag/v0.5.0">Everything in this release</a></li>
 </ul>
 <p>On other systems, such as macOS, or to build it yourself, use <a href="https://www.rust-lang.org/tools/install">Rust</a> and Git. This does not need a checkout of the Questive repository, and can be run from any directory:</p>
-<pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev afd4f549d34d2a77a581105b969006697cb4630f --locked
+<pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev ee99de39ecf547362cf38eab6d89f076dca8d879 --locked
 </code></pre>
 <h2 id="project-files">Project files</h2>
 <p><a download href="/tutorial/01-hello-world/questive-01-hello-world.zip">questive-01-hello-world.zip</a> has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from <code>questive-01-hello-world/docs/tutorial/01-hello-world</code>.</p>
@@ -152,7 +152,7 @@ qvc hello.qv -o hello
 <ul>
 <li><a download href="/tutorial/01-hello-world/hello.qv">hello.qv</a></li>
 </ul>
-<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.4.0/docs/tutorial/01-hello-world">Questive v0.4.0</a>.</p>
+<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.5.0/docs/tutorial/01-hello-world">Questive v0.5.0</a>.</p>
 
 
 

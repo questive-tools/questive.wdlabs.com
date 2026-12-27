@@ -1,5 +1,5 @@
 {
-   "commit" : "afd4f549d34d2a77a581105b969006697cb4630f",
+   "commit" : "ee99de39ecf547362cf38eab6d89f076dca8d879",
    "examples" : [
       {
          "agi" : {
@@ -177,6 +177,39 @@
       },
       {
          "agi" : {
+            "download" : "/examples/the-lamplighter/questive-the-lamplighter-agi.zip",
+            "games" : [
+               {
+                  "files" : [
+                     "LOGDIR",
+                     "OBJECT",
+                     "PICDIR",
+                     "SNDDIR",
+                     "VIEWDIR",
+                     "VOL.0",
+                     "WORDS.TOK"
+                  ],
+                  "save" : "examples__the-lamplighter__agi__lamplighter",
+                  "source" : "lamplighter.qv",
+                  "url" : "/examples/the-lamplighter/agi/lamplighter/"
+               }
+            ]
+         },
+         "download" : "/examples/the-lamplighter/questive-the-lamplighter.zip",
+         "files" : [
+            "lamplighter.qv"
+         ],
+         "main" : [
+            "lamplighter.qv"
+         ],
+         "shared" : [
+            "/examples/lighthouse-keeper/"
+         ],
+         "title" : "The lamplighter: methods",
+         "url" : "/examples/the-lamplighter/"
+      },
+      {
+         "agi" : {
             "download" : "/examples/lighthouse-keeper/questive-lighthouse-keeper-agi.zip",
             "games" : [
                {
@@ -228,6 +261,72 @@
          "shared" : [],
          "title" : "The lighthouse keeper: views drawn as PNG frames",
          "url" : "/examples/lighthouse-keeper/"
+      },
+      {
+         "agi" : {
+            "download" : "/examples/the-lighthouse-stores/questive-the-lighthouse-stores-agi.zip",
+            "games" : [
+               {
+                  "files" : [
+                     "LOGDIR",
+                     "OBJECT",
+                     "PICDIR",
+                     "SNDDIR",
+                     "VIEWDIR",
+                     "VOL.0",
+                     "WORDS.TOK"
+                  ],
+                  "save" : "examples__the-lighthouse-stores__agi__stores",
+                  "source" : "stores.qv",
+                  "url" : "/examples/the-lighthouse-stores/agi/stores/"
+               }
+            ]
+         },
+         "download" : "/examples/the-lighthouse-stores/questive-the-lighthouse-stores.zip",
+         "files" : [
+            "stores.qv"
+         ],
+         "main" : [
+            "stores.qv"
+         ],
+         "shared" : [
+            "/examples/lighthouse-keeper/"
+         ],
+         "title" : "The lighthouse stores: properties for objects to fill in",
+         "url" : "/examples/the-lighthouse-stores/"
+      },
+      {
+         "agi" : {
+            "download" : "/examples/the-night-watch/questive-the-night-watch-agi.zip",
+            "games" : [
+               {
+                  "files" : [
+                     "LOGDIR",
+                     "OBJECT",
+                     "PICDIR",
+                     "SNDDIR",
+                     "VIEWDIR",
+                     "VOL.0",
+                     "WORDS.TOK"
+                  ],
+                  "save" : "examples__the-night-watch__agi__watch",
+                  "source" : "watch.qv",
+                  "url" : "/examples/the-night-watch/agi/watch/"
+               }
+            ]
+         },
+         "download" : "/examples/the-night-watch/questive-the-night-watch.zip",
+         "files" : [
+            "watch.qv"
+         ],
+         "main" : [
+            "watch.qv"
+         ],
+         "shared" : [
+            "/examples/lighthouse-keeper/"
+         ],
+         "title" : "The night watch: objects with traits",
+         "url" : "/examples/the-night-watch/"
       },
       {
          "agi" : {
@@ -347,14 +446,47 @@
          ],
          "title" : "The stowaway: a standing pose outside the walk",
          "url" : "/examples/the-stowaway/"
+      },
+      {
+         "agi" : {
+            "download" : "/examples/the-two-lamps/questive-the-two-lamps-agi.zip",
+            "games" : [
+               {
+                  "files" : [
+                     "LOGDIR",
+                     "OBJECT",
+                     "PICDIR",
+                     "SNDDIR",
+                     "VIEWDIR",
+                     "VOL.0",
+                     "WORDS.TOK"
+                  ],
+                  "save" : "examples__the-two-lamps__agi__lamps",
+                  "source" : "lamps.qv",
+                  "url" : "/examples/the-two-lamps/agi/lamps/"
+               }
+            ]
+         },
+         "download" : "/examples/the-two-lamps/questive-the-two-lamps.zip",
+         "files" : [
+            "lamps.qv"
+         ],
+         "main" : [
+            "lamps.qv"
+         ],
+         "shared" : [
+            "/examples/lighthouse-keeper/"
+         ],
+         "title" : "The two lamps: objects with state of their own",
+         "url" : "/examples/the-two-lamps/"
       }
    ],
    "qvc" : {
       "rust" : "1.99.1",
-      "url" : "/qvc/afd4f549d34d2a77a581105b969006697cb4630f/"
+      "url" : "/qvc/ee99de39ecf547362cf38eab6d89f076dca8d879/"
    },
    "repository" : "https://github.com/questive-tools/questive",
-   "tag" : "v0.4.0",
+   "tag" : "v0.5.0",
    "tutorial" : [
       {
          "agi" : {
@@ -725,6 +857,215 @@
          "shared" : [],
          "title" : "9. A Light to Carry",
          "url" : "/tutorial/09-a-light-to-carry/"
+      },
+      {
+         "agi" : {
+            "download" : "/tutorial/10-the-keepers-logbook/questive-10-the-keepers-logbook-agi.zip",
+            "games" : [
+               {
+                  "files" : [
+                     "LOGDIR",
+                     "OBJECT",
+                     "PICDIR",
+                     "SNDDIR",
+                     "VIEWDIR",
+                     "VOL.0",
+                     "WORDS.TOK"
+                  ],
+                  "save" : "tutorial__10-the-keepers-logbook__agi__island",
+                  "source" : "island.qv",
+                  "url" : "/tutorial/10-the-keepers-logbook/agi/island/"
+               }
+            ]
+         },
+         "download" : "/tutorial/10-the-keepers-logbook/questive-10-the-keepers-logbook.zip",
+         "files" : [
+            "art/beach.agp",
+            "art/beach.py",
+            "art/candle.agv",
+            "art/candle.py",
+            "art/cave_mouth.agp",
+            "art/cave_mouth.py",
+            "art/cove.agp",
+            "art/cove.py",
+            "art/crab.agv",
+            "art/crab.py",
+            "art/dark_cave_mouth.agp",
+            "art/dark_underground_pool.agp",
+            "art/ego.agv",
+            "art/ego.py",
+            "art/gull.agv",
+            "art/gull.py",
+            "art/key.agv",
+            "art/key.py",
+            "art/logbook.agv",
+            "art/logbook.py",
+            "art/open_chest.agv",
+            "art/open_chest.py",
+            "art/resources.qv",
+            "art/shell.agv",
+            "art/shell.py",
+            "art/shut_chest.agv",
+            "art/shut_chest.py",
+            "art/underground_pool.agp",
+            "art/underground_pool.py",
+            "island.qv",
+            "world/caves.qv",
+            "world/chart.qv",
+            "world/chest.qv",
+            "world/island.qv",
+            "world/things.qv",
+            "world/verbs.qv"
+         ],
+         "main" : [
+            "island.qv"
+         ],
+         "shared" : [],
+         "title" : "10. The Keeper's Logbook",
+         "url" : "/tutorial/10-the-keepers-logbook/"
+      },
+      {
+         "agi" : {
+            "download" : "/tutorial/11-under-lock-and-key/questive-11-under-lock-and-key-agi.zip",
+            "games" : [
+               {
+                  "files" : [
+                     "LOGDIR",
+                     "OBJECT",
+                     "PICDIR",
+                     "SNDDIR",
+                     "VIEWDIR",
+                     "VOL.0",
+                     "WORDS.TOK"
+                  ],
+                  "save" : "tutorial__11-under-lock-and-key__agi__island",
+                  "source" : "island.qv",
+                  "url" : "/tutorial/11-under-lock-and-key/agi/island/"
+               }
+            ]
+         },
+         "download" : "/tutorial/11-under-lock-and-key/questive-11-under-lock-and-key.zip",
+         "files" : [
+            "art/beach.agp",
+            "art/beach.py",
+            "art/candle.agv",
+            "art/candle.py",
+            "art/cave_mouth.agp",
+            "art/cave_mouth.py",
+            "art/cove.agp",
+            "art/cove.py",
+            "art/crab.agv",
+            "art/crab.py",
+            "art/dark_cave_mouth.agp",
+            "art/dark_underground_pool.agp",
+            "art/ego.agv",
+            "art/ego.py",
+            "art/gull.agv",
+            "art/gull.py",
+            "art/key.agv",
+            "art/key.py",
+            "art/lamp_room.agp",
+            "art/lamp_room.py",
+            "art/latchkey.agv",
+            "art/latchkey.py",
+            "art/logbook.agv",
+            "art/logbook.py",
+            "art/open_chest.agv",
+            "art/open_chest.py",
+            "art/resources.qv",
+            "art/shell.agv",
+            "art/shell.py",
+            "art/shut_chest.agv",
+            "art/shut_chest.py",
+            "art/underground_pool.agp",
+            "art/underground_pool.py",
+            "island.qv",
+            "world/caves.qv",
+            "world/chart.qv",
+            "world/chest.qv",
+            "world/island.qv",
+            "world/lighthouse.qv",
+            "world/locks.qv",
+            "world/things.qv",
+            "world/verbs.qv"
+         ],
+         "main" : [
+            "island.qv"
+         ],
+         "shared" : [],
+         "title" : "11. Under Lock and Key",
+         "url" : "/tutorial/11-under-lock-and-key/"
+      },
+      {
+         "agi" : {
+            "download" : "/tutorial/12-off-the-shelf/questive-12-off-the-shelf-agi.zip",
+            "games" : [
+               {
+                  "files" : [
+                     "LOGDIR",
+                     "OBJECT",
+                     "PICDIR",
+                     "SNDDIR",
+                     "VIEWDIR",
+                     "VOL.0",
+                     "WORDS.TOK"
+                  ],
+                  "save" : "tutorial__12-off-the-shelf__agi__island",
+                  "source" : "island.qv",
+                  "url" : "/tutorial/12-off-the-shelf/agi/island/"
+               }
+            ]
+         },
+         "download" : "/tutorial/12-off-the-shelf/questive-12-off-the-shelf.zip",
+         "files" : [
+            "art/beach.agp",
+            "art/beach.py",
+            "art/candle.agv",
+            "art/candle.py",
+            "art/cave_mouth.agp",
+            "art/cave_mouth.py",
+            "art/cove.agp",
+            "art/cove.py",
+            "art/crab.agv",
+            "art/crab.py",
+            "art/dark_cave_mouth.agp",
+            "art/dark_underground_pool.agp",
+            "art/ego.agv",
+            "art/ego.py",
+            "art/gull.agv",
+            "art/gull.py",
+            "art/key.agv",
+            "art/key.py",
+            "art/lamp_room.agp",
+            "art/lamp_room.py",
+            "art/latchkey.agv",
+            "art/latchkey.py",
+            "art/logbook.agv",
+            "art/logbook.py",
+            "art/open_chest.agv",
+            "art/open_chest.py",
+            "art/resources.qv",
+            "art/shell.agv",
+            "art/shell.py",
+            "art/shut_chest.agv",
+            "art/shut_chest.py",
+            "art/underground_pool.agp",
+            "art/underground_pool.py",
+            "island.qv",
+            "world/caves.qv",
+            "world/chart.qv",
+            "world/chest.qv",
+            "world/island.qv",
+            "world/lighthouse.qv",
+            "world/things.qv",
+            "world/verbs.qv"
+         ],
+         "main" : [
+            "island.qv"
+         ],
+         "shared" : [],
+         "title" : "12. Off the Shelf",
+         "url" : "/tutorial/12-off-the-shelf/"
       }
    ]
 }
