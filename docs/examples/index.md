@@ -15,4 +15,4 @@ Small, complete games which each show one thing. They stand on their own, but as
 * [The stowaway: a standing pose outside the walk](/examples/the-stowaway/): A sailor slips ashore. He walks with a swing of his arms, stands with his hands on his hips, and hides in a barrel. This example shows walk\_from, which keeps the pose ego stands in out of its walk.
 * [The two lamps: objects with state of their own](/examples/the-two-lamps/): A lantern and a torch, each of which can be lit, and a wind that puts them both out. This example shows variables declared in objects: each object has its own, and the rest of the game uses them through the object's name.
 
-Generated from [Questive v0.5.0](https://github.com/questive-tools/questive/tree/v0.5.0/docs/examples).
+Generated from [Questive v0.6.0](https://github.com/questive-tools/questive/tree/v0.6.0/docs/examples).

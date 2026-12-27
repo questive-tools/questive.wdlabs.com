@@ -1,5 +1,5 @@
 {
-   "commit" : "ee99de39ecf547362cf38eab6d89f076dca8d879",
+   "commit" : "9f867b5d48a0cea7c283176f2914695dc2d1d7f2",
    "examples" : [
       {
          "agi" : {
@@ -483,10 +483,10 @@
    ],
    "qvc" : {
       "rust" : "1.99.1",
-      "url" : "/qvc/ee99de39ecf547362cf38eab6d89f076dca8d879/"
+      "url" : "/qvc/9f867b5d48a0cea7c283176f2914695dc2d1d7f2/"
    },
    "repository" : "https://github.com/questive-tools/questive",
-   "tag" : "v0.5.0",
+   "tag" : "v0.6.0",
    "tutorial" : [
       {
          "agi" : {
@@ -1066,6 +1066,157 @@
          "shared" : [],
          "title" : "12. Off the Shelf",
          "url" : "/tutorial/12-off-the-shelf/"
+      },
+      {
+         "agi" : {
+            "download" : "/tutorial/13-a-word-with-the-locals/questive-13-a-word-with-the-locals-agi.zip",
+            "games" : [
+               {
+                  "files" : [
+                     "LOGDIR",
+                     "OBJECT",
+                     "PICDIR",
+                     "SNDDIR",
+                     "VIEWDIR",
+                     "VOL.0",
+                     "WORDS.TOK"
+                  ],
+                  "save" : "tutorial__13-a-word-with-the-locals__agi__island",
+                  "source" : "island.qv",
+                  "url" : "/tutorial/13-a-word-with-the-locals/agi/island/"
+               }
+            ]
+         },
+         "download" : "/tutorial/13-a-word-with-the-locals/questive-13-a-word-with-the-locals.zip",
+         "files" : [
+            "art/beach.agp",
+            "art/beach.py",
+            "art/candle.agv",
+            "art/candle.py",
+            "art/cave_mouth.agp",
+            "art/cave_mouth.py",
+            "art/cove.agp",
+            "art/cove.py",
+            "art/crab.agv",
+            "art/crab.py",
+            "art/dark_cave_mouth.agp",
+            "art/dark_underground_pool.agp",
+            "art/ego.agv",
+            "art/ego.py",
+            "art/gull.agv",
+            "art/gull.py",
+            "art/key.agv",
+            "art/key.py",
+            "art/lamp_room.agp",
+            "art/lamp_room.py",
+            "art/latchkey.agv",
+            "art/latchkey.py",
+            "art/logbook.agv",
+            "art/logbook.py",
+            "art/oilcan.agv",
+            "art/oilcan.py",
+            "art/open_chest.agv",
+            "art/open_chest.py",
+            "art/resources.qv",
+            "art/shell.agv",
+            "art/shell.py",
+            "art/shut_chest.agv",
+            "art/shut_chest.py",
+            "art/underground_pool.agp",
+            "art/underground_pool.py",
+            "island.qv",
+            "world/caves.qv",
+            "world/chart.qv",
+            "world/chest.qv",
+            "world/crab.qv",
+            "world/island.qv",
+            "world/lighthouse.qv",
+            "world/things.qv",
+            "world/verbs.qv"
+         ],
+         "main" : [
+            "island.qv"
+         ],
+         "shared" : [],
+         "title" : "13. A Word with the Locals",
+         "url" : "/tutorial/13-a-word-with-the-locals/"
+      },
+      {
+         "agi" : {
+            "download" : "/tutorial/14-a-light-in-the-dark/questive-14-a-light-in-the-dark-agi.zip",
+            "games" : [
+               {
+                  "files" : [
+                     "LOGDIR",
+                     "OBJECT",
+                     "PICDIR",
+                     "SNDDIR",
+                     "VIEWDIR",
+                     "VOL.0",
+                     "WORDS.TOK"
+                  ],
+                  "save" : "tutorial__14-a-light-in-the-dark__agi__island",
+                  "source" : "island.qv",
+                  "url" : "/tutorial/14-a-light-in-the-dark/agi/island/"
+               }
+            ]
+         },
+         "download" : "/tutorial/14-a-light-in-the-dark/questive-14-a-light-in-the-dark.zip",
+         "files" : [
+            "art/beach.agp",
+            "art/beach.py",
+            "art/candle.agv",
+            "art/candle.py",
+            "art/cave_mouth.agp",
+            "art/cave_mouth.py",
+            "art/cove.agp",
+            "art/cove.py",
+            "art/crab.agv",
+            "art/crab.py",
+            "art/dark_cave_mouth.agp",
+            "art/dark_underground_pool.agp",
+            "art/ego.agv",
+            "art/ego.py",
+            "art/gull.agv",
+            "art/gull.py",
+            "art/key.agv",
+            "art/key.py",
+            "art/lamp_room.agp",
+            "art/lamp_room.py",
+            "art/latchkey.agv",
+            "art/latchkey.py",
+            "art/logbook.agv",
+            "art/logbook.py",
+            "art/night.agp",
+            "art/night.py",
+            "art/oilcan.agv",
+            "art/oilcan.py",
+            "art/open_chest.agv",
+            "art/open_chest.py",
+            "art/resources.qv",
+            "art/shell.agv",
+            "art/shell.py",
+            "art/shut_chest.agv",
+            "art/shut_chest.py",
+            "art/underground_pool.agp",
+            "art/underground_pool.py",
+            "island.qv",
+            "world/caves.qv",
+            "world/chart.qv",
+            "world/chest.qv",
+            "world/crab.qv",
+            "world/island.qv",
+            "world/light.qv",
+            "world/lighthouse.qv",
+            "world/things.qv",
+            "world/verbs.qv"
+         ],
+         "main" : [
+            "island.qv"
+         ],
+         "shared" : [],
+         "title" : "14. A Light in the Dark",
+         "url" : "/tutorial/14-a-light-in-the-dark/"
       }
    ]
 }

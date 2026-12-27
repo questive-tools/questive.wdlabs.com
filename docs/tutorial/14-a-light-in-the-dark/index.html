@@ -1,0 +1,1413 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>14. A Light in the Dark</title>
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/png" href="/images/lighthouse-16.png" sizes="16x16" />
+    <link rel="icon" type="image/png" href="/images/lighthouse-32.png" sizes="32x32" />
+    <link rel="icon" type="image/png" href="/images/lighthouse-48.png" sizes="48x48" />
+    <script type="text/javascript" src="https://shjs.wdlabs.com/sh_main.min.js"></script>
+    <script type="text/javascript" src="https://shjs.wdlabs.com/lang/sh_perl.min.js"></script>
+    <script type="text/javascript" src="/js/sh_questive.js"></script>
+    <link type="text/css" rel="stylesheet" href="https://shjs.wdlabs.com/css/sh_acid.css">
+    <link type="text/css" rel="stylesheet" href="https://hatch.wdlabs.com/css/default.css">
+    <style>
+      html { scroll-padding-top: 70px; }
+      .nx-header-title img { vertical-align: -6px; image-rendering: pixelated; }
+      div.nx-content { max-width: 820px; margin: 0 auto; }
+      div.nx-content img { max-width: 100%; height: auto; }
+      div.nx-content pre { overflow-x: auto; }
+      div.nx-nav { text-align: center; margin-bottom: 16px; }
+      div.nx-banner { display: flex; justify-content: center; margin: 0 11.5px; }
+      div.nx-banner figure { margin: 0; min-width: 0; }
+      div.nx-banner figcaption { font-size: 0.8em; text-align: center; color: #666666; }
+      div.qv-table { overflow-x: auto; }
+      div.nx-content code { overflow-wrap: anywhere; }
+      div.nx-content pre code { overflow-wrap: normal; }
+      .qv-games li { margin-bottom: 12px; }
+      .qv-games li div { font-size: 0.9em; }
+      .qv-links { text-align: center; }
+      .qv-play { text-align: center; }
+      .qv-play button { font: inherit; padding: 6px 16px; cursor: pointer; }
+      .qv-edit { text-align: left; margin-bottom: 16px; }
+      .qv-edit select { font: inherit; padding: 4px; max-width: 100%; }
+      .qv-edit textarea { box-sizing: border-box; width: 100%; height: 26em; resize: vertical; font: 14px/1.4 monospace; tab-size: 4; }
+      .qv-edit pre { margin: 8px 0; }
+      .qv-edit [role=status] { scroll-margin-bottom: 80px; }
+      .qv-play .qv-edit pre button { font: inherit; padding: 0; border: 0; background: none; color: inherit; text-decoration: underline; }
+      .qv-edit-note { margin: 8px 0; }
+      .qv-edit-note:empty { display: none; }
+      /* fits between the header and footer, which are fixed */
+      .qv-play iframe { display: block; width: 100%; border: 0; height: clamp(420px, min(75vw + 200px, 100vh - 150px), 730px); scroll-margin-bottom: 80px; }
+      .qv-source { font-size: 0.8em; text-align: center; }
+      .qv-pager { display: flex; justify-content: space-between; gap: 16px; margin: 16px 0; }
+      .qv-pager span:last-child { text-align: right; }
+      .qv-frames { display: flex; flex-wrap: wrap; gap: 8px; }
+      div.qv-frames img { height: 48px; width: auto; image-rendering: pixelated; }
+      @media (prefers-color-scheme: dark) { div.nx-banner figcaption { color: #aaaaaa; } }
+    </style>
+  </head>
+  <body onload="sh_highlightDocument();">
+    <div class="nx-header-flag-1"></div>
+    <div class="nx-header-flag-2"></div>
+    <div class="nx-header-title"><a href="/"><img src="/images/lighthouse-48.png" alt="Questive home" width="48" height="48" /></a> <a href="/tutorial/">Tutorial</a></div>
+    <div class="nx-content">
+      <div class="nx-nav">
+        [ <a href="/">home</a> | <a href="/tutorial/">tutorial</a> | <a href="/examples/">examples</a> | <a href="https://github.com/questive-tools/questive/blob/main/docs/DESIGN.md">design</a> | <a href="https://github.com/questive-tools">source</a> ]
+      </div>
+      
+      
+<article class="qv-game" data-game="/tutorial/14-a-light-in-the-dark/">
+<h1 id="14-a-light-in-the-dark">14. A Light in the Dark</h1>
+
+
+<div class="qv-pager">
+  <span><a rel="prev" href="/tutorial/13-a-word-with-the-locals/">&larr; 13. A Word with the Locals</a></span>
+  <span></span>
+</div>
+
+
+<p class="qv-links">[ <a href="/tutorial/14-a-light-in-the-dark/questive-14-a-light-in-the-dark.zip" download>download project</a> | <a href="/tutorial/14-a-light-in-the-dark/questive-14-a-light-in-the-dark-agi.zip" download>compiled game</a> | <a href="#install-qvc">install the compiler</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/v0.6.0/docs/tutorial/14-a-light-in-the-dark">source on GitHub</a> ]</p>
+
+<div class="qv-play" data-download="/tutorial/14-a-light-in-the-dark/questive-14-a-light-in-the-dark-agi.zip" data-project="/tutorial/14-a-light-in-the-dark/questive-14-a-light-in-the-dark.zip" data-commit="9f867b5d48a0cea7c283176f2914695dc2d1d7f2" hidden>
+<p><button type="button" data-agi="/tutorial/14-a-light-in-the-dark/agi/island/" data-save="tutorial__14-a-light-in-the-dark__agi__island" data-files="LOGDIR OBJECT PICDIR SNDDIR VIEWDIR VOL.0 WORDS.TOK">Play in your browser</button> <button type="button" data-main="island.qv" data-save="tutorial__14-a-light-in-the-dark__agi__island">Edit</button> <span role="status"></span></p>
+</div>
+
+<p>You have a lamp without oil, a can of oil, and a candle. This chapter puts them together, and lets the story end: the light goes on, and somebody sees it.</p>
+<p>There is nothing new in the language this time. The chapter is about finishing a game: a puzzle with several steps that a player can try in any order, things that are used up, and an ending that is worth getting to. When you are done, Gull Island is a whole adventure, from the first beach to the last.</p>
+<p>Target: AGI 2.</p>
+<h2 id="the-game">The game</h2>
+<p>The game is in eleven files: chapter 13&#39;s ten, and <a href="/tutorial/14-a-light-in-the-dark/world/light.qv"><code>world/light.qv</code></a>.</p>
+<div class="qv-table"><table><thead><tr><th>File</th><th>What it holds</th></tr></thead><tbody><tr><td><a href="/tutorial/14-a-light-in-the-dark/island.qv"><code>island.qv</code></a></td><td>The main file: <code>ego</code>, <code>$stages</code>, and the <code>use</code> lines that import the others</td></tr><tr><td><a href="/tutorial/14-a-light-in-the-dark/art/resources.qv"><code>art/resources.qv</code></a></td><td>The pictures and views, now with the closing picture</td></tr><tr><td><a href="/tutorial/14-a-light-in-the-dark/world/island.qv"><code>world/island.qv</code></a></td><td>The gulls, the crab as it is drawn, and the island with the beach and the cove, unchanged</td></tr><tr><td><a href="/tutorial/14-a-light-in-the-dark/world/things.qv"><code>world/things.qv</code></a></td><td>The seashell and the candle, unchanged</td></tr><tr><td><a href="/tutorial/14-a-light-in-the-dark/world/caves.qv"><code>world/caves.qv</code></a></td><td>The caves, unchanged</td></tr><tr><td><a href="/tutorial/14-a-light-in-the-dark/world/chart.qv"><code>world/chart.qv</code></a></td><td>The chart, unchanged</td></tr><tr><td><a href="/tutorial/14-a-light-in-the-dark/world/verbs.qv"><code>world/verbs.qv</code></a></td><td>The game&#39;s own commands, now with <code>fill</code> and <code>light</code></td></tr><tr><td><a href="/tutorial/14-a-light-in-the-dark/world/chest.qv"><code>world/chest.qv</code></a></td><td>The boat, the key, the chest and the logbook, and what you see when you look around. The lighthouse and the boat now have something to show in the closing room, and the lighthouse once it is lit</td></tr><tr><td><a href="/tutorial/14-a-light-in-the-dark/world/lighthouse.qv"><code>world/lighthouse.qv</code></a></td><td>The lighthouse&#39;s door, the latchkey and the lamp room. The lamp has moved to <code>world/light.qv</code>, and there is no going in from the closing room</td></tr><tr><td><a href="/tutorial/14-a-light-in-the-dark/world/crab.qv"><code>world/crab.qv</code></a></td><td>The crab, the rock pool, the oilcan and the trade. The crab has something to say about the light</td></tr><tr><td><a href="/tutorial/14-a-light-in-the-dark/world/light.qv"><code>world/light.qv</code></a></td><td>The lamp, the closing room, and the morning after</td></tr></tbody></table></div><p><a href="/tutorial/14-a-light-in-the-dark/island.qv"><code>island.qv</code></a>:</p>
+<pre class="sh_questive">// Chapter 14 of the tutorial: a light in the dark. The game of chapter 13,
+// with a lamp to light, and an ending. This is the whole of A Light on Gull
+// Island.
+// This is the main file, which you give to qvc. It imports the others with
+// use, and each file&#39;s declarations take their place at its first use.
+
+object ego {
+    location = beach;
+    view = ego_view;
+    x = 80;
+    y = 140;
+}
+
+// The pictures and views, in art/resources.qv.
+use art::resources;
+
+// The tide goes round four stages: 0 is low, 1 rising, 2 high and 3
+// falling. This is true everywhere, so it is a global binding. It is
+// declared before the island, which uses it.
+let $stages = 4;
+
+// The island, with the beach and the cove, the things you can carry, and
+// then the caves, which need the candle.
+use world::island;
+use world::things;
+use world::caves;
+
+// What this game takes from the library. A path that starts with std is a
+// module of the library, not a file of the game. Each trait brings the verbs
+// that it responds to, such as open and lock, so only look is imported by
+// itself.
+use std::verbs::look;
+use std::traits::lockable;
+use std::traits::locked_door;
+
+// The game&#39;s own commands, and the chest and the lighthouse, which have the
+// library&#39;s traits.
+use world::verbs;
+use world::chest;
+use world::lighthouse;
+
+// The crab, which has something to say about the things and the rooms above.
+use world::crab;
+
+// The lamp, and the end of the story.
+use world::light;
+
+// The chart, which adds to the island and its rooms.
+use world::chart;
+</pre>
+<p><a href="/tutorial/14-a-light-in-the-dark/world/light.qv"><code>world/light.qv</code></a>:</p>
+<pre class="sh_questive">// The great lamp, what it takes to light it, and the end of the story.
+
+// The lamp in the lamp room. It has the library&#39;s Described, and two bindings
+// that say how far you have come.
+object lamp : Described {
+    words = &quot;lamp&quot;, &quot;light&quot;;
+    location = lamp_room;
+    description = &quot;The great glass is whole, and somebody has trimmed the wick.&quot;;
+
+    var $full = false;
+    var $lit = false;
+
+    // What Described says, and then what has changed. Described calls this
+    // when the lamp is examined.
+    method describe() {
+        Described::describe();
+        if $lit {
+            print(&quot;It burns with a clear, steady flame.&quot;);
+        } else if $full {
+            print(&quot;It is full of oil, and ready to light.&quot;);
+        } else {
+            print(&quot;There is no oil left in it.&quot;);
+        }
+    }
+
+    // Without this, the library&#39;s verb would say that you can&#39;t open it.
+    on open {
+        if $lit {
+            print(&quot;It is much too hot to touch.&quot;);
+        } else {
+            print(&quot;You swing the great glass open on its hinge, and find not a speck of dust inside. You close it again with care.&quot;);
+        }
+    }
+
+    // The oil is used up here, and nowhere else. The oilcan goes with it, so
+    // the lamp can only be filled once.
+    on fill(oilcan) {
+        oilcan.remove();
+        $full = true;
+        print(&quot;You pour in the oil, down to the last drop, and put the empty can away under the stairs.&quot;);
+    }
+
+    // Everything that could be wrong comes first, and changes nothing. Only
+    // the last case does something.
+    on light(candle) {
+        if $lit {
+            print(&quot;It is burning already.&quot;);
+        } else if !$full {
+            print(&quot;You hold your candle to the wick. It smokes a little, and goes out. There is no oil in the lamp.&quot;);
+        } else {
+            $lit = true;
+            print(&quot;You hold your candle to the wick. A small blue flame runs round it, and then the whole lamp room fills with light.&quot;);
+            print(&quot;You run down the stairs and out onto the beach to see.&quot;);
+            // Between the rowing boat and the rock, with a clear way to both
+            // sides.
+            ego.move_to(night, 80, 142);
+        }
+    }
+
+    // The shorter sentences ask for what is missing.
+    on fill_alone {
+        if $full {
+            print(&quot;It is full already.&quot;);
+        } else {
+            print(&quot;What do you want to fill it with?&quot;);
+        }
+    }
+
+    on light_alone {
+        if $lit {
+            print(&quot;It is burning already.&quot;);
+        } else {
+            print(&quot;What do you want to light it with?&quot;);
+        }
+    }
+}
+
+// The candle needs no lighting of its own.
+object candle {
+    on light_alone {
+        print(&quot;You will light it when you step into the dark.&quot;);
+    }
+}
+
+area island {
+    // Whether you have seen the morning after.
+    var $morning = false;
+
+    // The closing room. Nothing here ends the game: the player can look at it
+    // for as long as they like, and then leave, by either side.
+    room night {
+        picture = night_picture;
+        west = beach;
+        east = beach;
+
+        on enter {
+            // The crab has come out to look as well.
+            crab.move_to(night);
+            drawn_crab.show(92, 158);
+            // A word names one object in the whole game, so the lighthouse
+            // and the boat come along too. In this room, the boat is the
+            // supply boat. What they do here is in world/chest.qv and
+            // world/lighthouse.qv.
+            lighthouse.move_to(night);
+            boat.move_to(night);
+            print(&quot;The light sweeps out over the dark sea, further than you can follow it. Then, far out, a horn answers.&quot;);
+            print(&quot;It is the supply boat. It has found the island again, because you keep the light.&quot;);
+            print(&quot;Congratulations! You have finished A Light on Gull Island. Stay on the beach for as long as you like. Walk on, and it will be morning. Alt+Z leaves the game.&quot;);
+        }
+
+        on look {
+            print(&quot;The beam turns above you, and the supply boat rides at anchor in its light. All along the headland, the gulls are complaining.&quot;);
+        }
+
+        // You can&#39;t come back to this room, so nothing may be left in it.
+        on drop {
+            print(&quot;You would never find it again in the dark.&quot;);
+        }
+    }
+
+    // The first time you come back to the beach after that. This runs after
+    // the beach&#39;s other on enter handlers.
+    room beach {
+        on enter {
+            if lamp.$lit &amp;&amp; !$morning {
+                $morning = true;
+                lighthouse.move_to(beach);
+                boat.move_to(beach);
+                print(&quot;It is morning. The supply boat came in at first light with oil enough for the winter, and had put out to sea again before you woke.&quot;);
+            }
+        }
+    }
+}
+</pre>
+<p><a href="/tutorial/14-a-light-in-the-dark/world/verbs.qv"><code>world/verbs.qv</code></a>:</p>
+<pre class="sh_questive">// The commands that this game adds to those of the library, and to take, drop
+// and inventory, which every game has.
+
+// &lt;held&gt; is an object you must be carrying.
+verb read {
+    grammar = &quot;read &lt;held&gt;&quot;;
+
+    default {
+        print(&quot;There is nothing written on it.&quot;);
+    }
+}
+
+// Talking to somebody, or trying to.
+verb talk {
+    grammar = &quot;talk to &lt;object&gt;&quot;, &quot;speak to &lt;object&gt;&quot;;
+
+    default {
+        print(&quot;There is no answer.&quot;);
+    }
+}
+
+// Two objects: something you are carrying, and whoever you give it to.
+verb give {
+    grammar = &quot;give &lt;held&gt; to &lt;object&gt;&quot;;
+
+    default {
+        print(&quot;There is nobody there to take it.&quot;);
+    }
+}
+
+// The last two steps of the story. Each verb names two objects.
+verb fill {
+    grammar = &quot;fill &lt;object&gt; with &lt;held&gt;&quot;;
+
+    default {
+        print(&quot;That doesn&#39;t work.&quot;);
+    }
+}
+
+verb light {
+    grammar = &quot;light &lt;object&gt; with &lt;held&gt;&quot;;
+
+    default {
+        print(&quot;That doesn&#39;t work.&quot;);
+    }
+}
+
+// The same with only one object, for a player who does not say what with. All
+// the sentences of a verb name the same objects, so these are verbs of their
+// own.
+verb fill_alone {
+    grammar = &quot;fill &lt;object&gt;&quot;;
+
+    default {
+        print(&quot;You can&#39;t fill that.&quot;);
+    }
+}
+
+verb light_alone {
+    grammar = &quot;light &lt;object&gt;&quot;;
+
+    default {
+        print(&quot;You can&#39;t light that.&quot;);
+    }
+}
+
+// More ways to go through something. The library declares this verb, in
+// std::verbs::traverse, with &quot;enter&quot; and &quot;go through&quot;. Declaring it again adds
+// sentences to it. It has a default already, so this has none.
+verb traverse {
+    grammar = &quot;climb &lt;object&gt;&quot;, &quot;go up &lt;object&gt;&quot;, &quot;go down &lt;object&gt;&quot;;
+}
+
+// More ways to say take and drop. They have a default already.
+verb take {
+    grammar = &quot;pick up &lt;object&gt;&quot;;
+}
+
+verb drop {
+    grammar = &quot;put down &lt;held&gt;&quot;;
+}
+</pre>
+<p><a href="/tutorial/14-a-light-in-the-dark/world/crab.qv"><code>world/crab.qv</code></a>:</p>
+<pre class="sh_questive">// The crab, who lives in the rock pool, and has found something on the beach.
+//
+// The crab is two objects, as the chest is. This one can be named, talked to
+// and given things, and knows what has happened. drawn_crab, in
+// world/island.qv, is the one you see, and it can walk. Where this one is
+// says where the crab is: a room that moves it there shows the other in the
+// same handler, so you can never see a crab that does not answer, or talk to
+// one that you cannot see.
+object crab {
+    words = &quot;crab&quot;;
+
+    // Whether it has the shell, and so no longer minds about the oilcan.
+    var $traded = false;
+
+    // Whether it has come to the beach, and brought the oilcan.
+    var $came = false;
+
+    on examine {
+        if crab.is_in(cove) {
+            print(&quot;It is a small red crab, waving its claws at you from the edge of the rock pool.&quot;);
+        } else if $traded {
+            print(&quot;It is a small red crab. It looks pleased with itself.&quot;);
+        } else {
+            print(&quot;It is a small red crab, marching up and down in front of the oilcan like a sentry.&quot;);
+        }
+    }
+
+    // What it says depends on where it is, on what has happened, and on what
+    // you have with you. The first that fits is the one it says.
+    on talk {
+        if crab.is_in(cove) {
+            print(&quot;&#39;Can&#39;t stop,&#39; says the crab. &#39;Tide&#39;s going out, and there are things to be found on the beach. Come and see me there.&#39;&quot;);
+        } else if crab.is_in(night) {
+            print(&quot;&#39;Now that,&#39; says the crab, &#39;is a nice evening.&#39;&quot;);
+        } else if lamp.$lit {
+            print(&quot;&#39;Morning, keeper,&#39; says the crab. &#39;Did you see the boat? That was my oil, that was.&#39; It thinks about this. &#39;Our oil.&#39;&quot;);
+        } else if $traded {
+            print(&quot;&#39;No returns,&#39; says the crab. Then it nods at the headland. &#39;You could do something about that lamp, now. We used to have such nice evenings.&#39;&quot;);
+        } else if ego.has(shell) {
+            print(&quot;&#39;That shell,&#39; says the crab, and can&#39;t take its eyes off it. &#39;I&#39;d give anything for a shell like that. I&#39;d give an oilcan.&#39;&quot;);
+        } else {
+            print(&quot;&#39;My oilcan,&#39; says the crab. &#39;I found it. I don&#39;t know what it&#39;s for, but it&#39;s mine. Now, if you had a nice shell, we could talk.&#39;&quot;);
+        }
+    }
+}
+
+// The rock pool, which the cove&#39;s picture shows. The crab is nowhere until
+// you have seen it, then here, and then on the beach.
+object pool {
+    words = &quot;pool&quot;;
+    location = cove;
+
+    on examine {
+        if crab.is_nowhere() {
+            print(&quot;Small claw marks go down into it. Somebody lives here, and is waiting for the tide to turn and go out.&quot;);
+        } else if crab.is_in(cove) {
+            print(&quot;The crab is sitting at the edge of it, looking at you.&quot;);
+        } else {
+            print(&quot;It is quiet, now that the crab has gone to the beach.&quot;);
+        }
+    }
+}
+
+// It is nowhere until the crab brings it to the beach.
+object oilcan {
+    name = &quot;an oilcan&quot;;
+    words = &quot;oilcan&quot;, &quot;oil&quot;, &quot;can&quot;;
+    view = oilcan_view;
+    x = 112;
+    y = 151;
+
+    on examine {
+        print(&quot;It is heavy, and something sloshes about inside. It says LAMP OIL on the side.&quot;);
+    }
+
+    // The crab lets nobody have it before the trade.
+    on take {
+        if crab.$traded {
+            default();
+        } else {
+            print(&quot;The crab gets there first, and raises its claws. &#39;Mine,&#39; it says.&quot;);
+        }
+    }
+}
+
+// The trade. The shell was declared in world/things.qv. on give(crab) runs
+// only when the crab is the second object of the command, the one that you
+// give it to. The crab has nothing to trade until it is on the beach, so in
+// the cove you keep the shell. After the trade the shell is gone, so this can
+// only happen once.
+object shell {
+    on give(crab) {
+        if crab.is_in(cove) {
+            print(&quot;&#39;Not now,&#39; says the crab, though it looks at the shell for a long time. &#39;Bring it to the beach. I may have something for you.&#39;&quot;);
+        } else {
+            shell.remove();
+            crab.$traded = true;
+            print(&quot;The crab holds the shell up to the light, turns it over twice, and hides it under the old boat.&quot;);
+            print(&quot;&#39;Done,&#39; it says. &#39;The oilcan&#39;s yours.&#39;&quot;);
+        }
+    }
+}
+
+// What the crab says to everything else you could give it. You keep the
+// thing, as nothing here moves it.
+trait Unwanted {
+    on give(crab) {
+        print(&quot;The crab looks it over, and pushes it back to you. &#39;Very nice,&#39; it says. &#39;Not for me.&#39;&quot;);
+    }
+}
+
+object candle : Unwanted {}
+object iron_key : Unwanted {}
+object latchkey : Unwanted {}
+object logbook : Unwanted {}
+object oilcan : Unwanted {}
+
+area island {
+    room beach {
+        // Runs after the beach&#39;s on enter in world/island.qv. The crab is on
+        // the beach whenever you come back, once you have seen it.
+        on enter {
+            if !crab.is_nowhere() {
+                // The can comes with it, the first time. After that, the can
+                // is wherever you have put it.
+                let $first = !crab.$came;
+                crab.$came = true;
+                crab.move_to(beach);
+                drawn_crab.show(92, 158);
+                drawn_crab.walk_to(132, 158);
+                if $first {
+                    oilcan.move_to(beach);
+                    print(&quot;The crab from the rock pool has got here before you. It is marching up and down in front of an oilcan.&quot;);
+                }
+            }
+        }
+
+        // At each end of its march, the crab turns round.
+        on walk_end(drawn_crab) {
+            if drawn_crab.is_facing(east) {
+                drawn_crab.walk_to(92, 158);
+            } else {
+                drawn_crab.walk_to(132, 158);
+            }
+        }
+    }
+}
+</pre>
+<p><a href="/tutorial/14-a-light-in-the-dark/world/lighthouse.qv"><code>world/lighthouse.qv</code></a>:</p>
+<pre class="sh_questive">// The lighthouse: its door, the latchkey that opens it, and the lamp room at
+// the top of the stairs.
+
+// The beach&#39;s picture shows the door, so it needs no view. LockedDoor is a
+// door with a lock, so it does all that the chest does, and it leads somewhere
+// when it is open.
+object door : LockedDoor {
+    words = &quot;door&quot;;
+    location = beach;
+    key = latchkey;
+    description = &quot;It is a stout oak door, at the top of the path. A small anchor is stamped on its brass lock.&quot;;
+    shut_text = &quot;The door is shut.&quot;;
+    open_text = &quot;The door stands open.&quot;;
+    locked_text = &quot;The door is locked.&quot;;
+    leads_to = lamp_room;
+    arrive_x = 46;
+    arrive_y = 146;
+}
+
+// The lighthouse was declared in world/chest.qv. Going into it means going in
+// by its door, and so does opening it. These do what the player&#39;s own command
+// for the door would do, but only on the beach: the closing room shows the
+// lighthouse too, and there is no way in from there.
+object lighthouse {
+    on traverse {
+        if lighthouse.is_in(night) {
+            print(&quot;You have only just come down. Look at it from here for a while.&quot;);
+        } else {
+            door.try_traverse();
+        }
+    }
+
+    on open {
+        if lighthouse.is_in(night) {
+            print(&quot;You left the door open behind you. Look at the light from here for a while.&quot;);
+        } else {
+            door.try_open();
+        }
+    }
+}
+
+// It is in the chest, so it is nowhere until the chest is opened.
+object latchkey {
+    name = &quot;a brass latchkey&quot;;
+    words = &quot;latchkey&quot;;
+    view = latchkey_view;
+    x = 84;
+    y = 148;
+
+    on examine {
+        print(&quot;It is small and bright. The keeper must have polished it every day.&quot;);
+    }
+}
+
+// Scenery in the lamp room. Described is all that most scenery needs. The lamp
+// is in world/light.qv.
+object stairs : Described {
+    words = &quot;stairs&quot;, &quot;steps&quot;;
+    location = lamp_room;
+    description = &quot;They wind down inside the wall, all the way to the door.&quot;;
+
+    // The way back. A door from the library leads one way only.
+    on traverse {
+        ego.move_to(beach, 138, 126);
+    }
+}
+
+// The lamp room is on the island, so it can use the island&#39;s bindings.
+area island {
+    room lamp_room {
+        picture = lamp_room_picture;
+
+        on enter {
+            print(&quot;You climb the winding stairs, round and round, and come out beside the great lamp.&quot;);
+        }
+
+        on look {
+            print(&quot;You can see the whole of Gull Island from up here, and the sea all round it. You count $gulls gulls below you.&quot;);
+        }
+    }
+}
+</pre>
+<p><a href="/tutorial/14-a-light-in-the-dark/world/chest.qv"><code>world/chest.qv</code></a>:</p>
+<pre class="sh_questive">// The keeper&#39;s chest in the mouth of the cave, the key that opens it, and the
+// logbook inside. This file also says what you see when you look at things.
+
+// Scenery: these have words, so you can name them, but no name, so you
+// cannot take them. The beach&#39;s picture shows them already, so they need no
+// view.
+object lighthouse {
+    words = &quot;lighthouse&quot;, &quot;tower&quot;;
+    location = beach;
+
+    on examine {
+        if lighthouse.is_in(night) {
+            print(&quot;The lamp room blazes at the top of the tower, and the beam reaches out from it over the sea. You did that.&quot;);
+        } else if lamp.$lit {
+            print(&quot;Its red and white paint is peeling, but somebody keeps it again. It is you.&quot;);
+        } else {
+            print(&quot;Its red and white paint is peeling, and its lamp is dark. Nobody has kept it for years.&quot;);
+        }
+    }
+}
+
+object boat {
+    words = &quot;boat&quot;, &quot;rowboat&quot;, &quot;ship&quot;;
+    location = beach;
+
+    // The key is nowhere until you find it. In the closing room, this is the
+    // supply boat: see world/light.qv.
+    on examine {
+        if boat.is_in(night) {
+            print(&quot;The supply boat has a red hull, a white cabin and a lantern at her masthead. Somebody on deck is waving.&quot;);
+        } else if iron_key.is_nowhere() {
+            iron_key.move_to(beach);
+            print(&quot;You look under the seat of the old rowing boat, and an iron key drops out onto the sand.&quot;);
+        } else {
+            print(&quot;It is an old rowing boat, and it has not been to sea for years.&quot;);
+        }
+    }
+}
+
+// It has no location, so it starts nowhere. Its x and y are where it is
+// drawn when the boat&#39;s handler moves it to the beach.
+object iron_key {
+    name = &quot;an iron key&quot;;
+    words = &quot;key&quot;;
+    view = key_view;
+    x = 64;
+    y = 154;
+
+    on examine {
+        print(&quot;It is heavy and rusty. A small anchor is stamped on it.&quot;);
+    }
+}
+
+// The chest you can name. The two objects after it draw it. It has the
+// library&#39;s trait Lockable, so it can be examined, opened, closed, locked and
+// unlocked, and it starts shut and locked.
+object chest : Lockable {
+    words = &quot;chest&quot;, &quot;box&quot;;
+    location = cave_mouth;
+    key = iron_key;
+    description = &quot;It is an old sea chest, bound with iron. A small anchor is stamped on its brass lock.&quot;;
+
+    // The trait has a text of its own for each of these. These replace some
+    // of them.
+    shut_text = &quot;Its lid is down.&quot;;
+    open_text = &quot;Its lid is up. A small anchor is carved inside it.&quot;;
+    opens_text = &quot;The lid creaks open.&quot;;
+    unlocks_text = &quot;The key grates in the lock, and turns.&quot;;
+
+    // The trait calls this each time the chest has been opened, whoever opens
+    // it. The book and the latchkey fall out only the first time.
+    method opened() {
+        shut_chest.remove();
+        open_chest.move_to(cave_mouth);
+        if logbook.is_nowhere() {
+            logbook.move_to(cave_mouth);
+            latchkey.move_to(cave_mouth);
+            print(&quot;A book slides out onto the floor of the cave, and a brass latchkey after it.&quot;);
+        }
+    }
+
+    // And this each time it has been closed.
+    method closed() {
+        open_chest.remove();
+        shut_chest.move_to(cave_mouth);
+    }
+}
+
+// The chest as it is drawn, shut and then open. They have no words, so the
+// player cannot name them.
+object shut_chest {
+    location = cave_mouth;
+    view = shut_chest_view;
+    x = 46;
+    y = 136;
+}
+
+object open_chest {
+    view = open_chest_view;
+    x = 46;
+    y = 136;
+}
+
+object logbook {
+    name = &quot;an old logbook&quot;;
+    words = &quot;logbook&quot;, &quot;book&quot;;
+    view = logbook_view;
+    x = 64;
+    y = 142;
+
+    // The verb&#39;s default, and then more.
+    on examine {
+        default();
+        print(&quot;Its pages are full of neat writing, though. You could read it.&quot;);
+    }
+
+    on read {
+        print(&quot;The last page says: No oil left for the lamp, and no sign of the supply boat. I have locked this book away, with the latchkey to the door, for whoever keeps the light next.&quot;);
+        print(&quot;For whoever keeps the light next. You look up towards the headland.&quot;);
+    }
+}
+
+// The shell was declared in world/things.qv. This adds to it.
+object shell {
+    on examine {
+        print(&quot;You hold it to your ear, and hear the sea. Or perhaps it is only the shell.&quot;);
+    }
+}
+
+// What you see when you look around. A room&#39;s handler runs instead of its
+// area&#39;s, and an area&#39;s instead of the verb&#39;s default.
+area island {
+    room beach {
+        on look {
+            print(&quot;The sand curves round to the headland, where a path climbs to the door of the old lighthouse. A rowing boat lies on the beach, with an oar beside it.&quot;);
+        }
+    }
+
+    // A room&#39;s handlers can use the bindings of the room and its areas.
+    room cove {
+        on look {
+            if $pool_covered {
+                print(&quot;Cliffs shelter the cove. The sea has covered the rock pool, and a cave opens in the rock to the east.&quot;);
+            } else {
+                print(&quot;Cliffs shelter the cove. There is a rock pool in the sand, and a cave opens in the rock to the east.&quot;);
+            }
+        }
+    }
+
+    area caves {
+        // For every room in the caves without an on look of its own.
+        on look {
+            print(&quot;You are under the headland, with rock on every side. Somewhere, water is dripping.&quot;);
+        }
+
+        room cave_mouth {
+            on look {
+                // The chest&#39;s $open, which it has from Openable.
+                if chest.$open {
+                    print(&quot;An old sea chest stands open where the daylight reaches into the cave.&quot;);
+                } else {
+                    print(&quot;An old sea chest stands where the daylight reaches into the cave.&quot;);
+                }
+            }
+        }
+
+        // A room can respond to take and drop as well.
+        room underground_pool {
+            on drop {
+                default();
+                print(&quot;The sound echoes round the cavern.&quot;);
+            }
+        }
+    }
+}
+</pre>
+<p><a href="/tutorial/14-a-light-in-the-dark/art/resources.qv"><code>art/resources.qv</code></a>:</p>
+<pre class="sh_questive">// The pictures and views of Gull Island. Each file is in this directory,
+// beside this file: a resource&#39;s file is found relative to the source file
+// that declares it.
+
+picture beach_picture {
+    file = &quot;beach.agp&quot;;
+}
+
+picture cove_picture {
+    file = &quot;cove.agp&quot;;
+}
+
+picture cave_mouth_picture {
+    file = &quot;cave_mouth.agp&quot;;
+}
+
+picture dark_cave_mouth_picture {
+    file = &quot;dark_cave_mouth.agp&quot;;
+}
+
+picture pool_picture {
+    file = &quot;underground_pool.agp&quot;;
+}
+
+picture dark_pool_picture {
+    file = &quot;dark_underground_pool.agp&quot;;
+}
+
+picture lamp_room_picture {
+    file = &quot;lamp_room.agp&quot;;
+}
+
+picture night_picture {
+    file = &quot;night.agp&quot;;
+}
+
+view ego_view {
+    file = &quot;ego.agv&quot;;
+}
+
+view crab_view {
+    file = &quot;crab.agv&quot;;
+}
+
+view gull_view {
+    file = &quot;gull.agv&quot;;
+}
+
+view shell_view {
+    file = &quot;shell.agv&quot;;
+}
+
+view candle_view {
+    file = &quot;candle.agv&quot;;
+}
+
+view key_view {
+    file = &quot;key.agv&quot;;
+}
+
+view shut_chest_view {
+    file = &quot;shut_chest.agv&quot;;
+}
+
+view open_chest_view {
+    file = &quot;open_chest.agv&quot;;
+}
+
+view logbook_view {
+    file = &quot;logbook.agv&quot;;
+}
+
+view latchkey_view {
+    file = &quot;latchkey.agv&quot;;
+}
+
+view oilcan_view {
+    file = &quot;oilcan.agv&quot;;
+}
+</pre>
+<p>The other files are the same as chapter 13&#39;s.</p>
+<p><a href="/tutorial/14-a-light-in-the-dark/world/island.qv"><code>world/island.qv</code></a>:</p>
+<pre class="sh_questive">// Gull Island: its creatures, and the beach and the cove. The tide uses
+// $stages, which is declared in island.qv before this file is imported.
+
+// The crab as it is drawn, in the cove and on the beach. The crab that the
+// player can name is in world/crab.qv.
+unmanaged object drawn_crab {
+    view = crab_view;
+}
+
+// Gulls in the sky. They share a view, and start their flapping at
+// different points, so the flock does not flap in unison.
+unmanaged object gull_1 {
+    view = gull_view;
+}
+
+unmanaged object gull_2 {
+    view = gull_view;
+}
+
+unmanaged object gull_3 {
+    view = gull_view;
+}
+
+unmanaged object gull_4 {
+    view = gull_view;
+}
+
+unmanaged object gull_5 {
+    view = gull_view;
+}
+
+unmanaged object gull_6 {
+    view = gull_view;
+}
+
+// Gull Island. Its bindings are kept while you are anywhere on the island.
+area island {
+    var $tide = 0;
+    var $beach_visits = 0;
+
+    // The gulls nesting on the headland.
+    var $gulls = 3;
+
+    // How many times you have been into the caves.
+    var $cave_trips = 0;
+
+    room beach {
+        picture = beach_picture;
+        east = cove;
+
+        on enter {
+            $beach_visits += 1;
+
+            // A few more gulls come back to the headland each time, up to
+            // 20. $returning is only needed here, so it lives in a block of
+            // its own.
+            {
+                let $returning = $beach_visits % 3 + 1;
+                if $gulls &lt; 18 {
+                    $gulls += $returning;
+                }
+            }
+
+            // The more gulls there are, the more you see over the headland.
+            // They are shown before any message, so that they are there as
+            // soon as you arrive.
+            gull_1.show(110, 28);
+            gull_2.show(148, 20);
+            if $gulls &gt;= 6 {
+                gull_3.show(96, 16);
+                gull_4.show(116, 10);
+            }
+            if $gulls &gt;= 12 {
+                gull_5.show(100, 38);
+                gull_6.show(147, 34);
+            }
+
+            if $beach_visits == 1 {
+                print(&quot;You are on a sandy beach on Gull Island. Above you, the old lighthouse stands on its headland.&quot;);
+            } else {
+                print(&quot;You are back on the beach, for visit number $beach_visits. Above you, the lighthouse keeps watch from its headland.&quot;);
+            }
+
+            // At high tide the waves drive the gulls up onto the headland, and
+            // they make twice the noise.
+            var $noise = $gulls;
+            if $tide == 2 {
+                $noise *= 2;
+            }
+            if $noise &lt; 6 {
+                print(&quot;A few gulls wheel over the headland: you count $gulls.&quot;);
+            } else if $noise &lt; 12 {
+                print(&quot;Gulls crowd the ledges of the headland, calling to each other. You count $gulls.&quot;);
+            } else {
+                print(&quot;The headland is white with $gulls gulls, and their cries drown out the sea.&quot;);
+            }
+        }
+    }
+
+    room cove {
+        picture = cove_picture;
+        west = beach;
+        east = cave_mouth;
+
+        // The cliff hides half of the headland from the cove. In the cove,
+        // $gulls means the gulls you can see from here: this binding hides
+        // the island&#39;s $gulls, which its initializer uses and does not
+        // change.
+        let $gulls = $gulls / 2;
+
+        // Worked out afresh each time you come into the cove.
+        var $pool_covered = $tide == 2;
+        let $crab_appears = $tide == 3 &amp;&amp; crab.is_nowhere();
+
+        on enter {
+            // The crab and the gulls are shown first, so that they are there
+            // as soon as you arrive, before any message.
+            if $crab_appears {
+                crab.move_to(cove);
+                drawn_crab.show(104, 128);
+            } else if crab.is_in(cove) {
+                // You have been in the caves, and it did not wait.
+                crab.move_to(beach);
+            }
+
+            // The same gulls as on the beach, over the cliff. Here, $gulls is
+            // the cove&#39;s: the ones you can see from the cove.
+            gull_1.show(30, 26);
+            if $gulls &gt;= 3 {
+                gull_2.show(60, 16);
+            }
+            if $gulls &gt;= 6 {
+                gull_3.show(80, 30);
+            }
+
+            if $tide == 0 {
+                print(&quot;The tide is out. The cove is wide and quiet, and the rock pool is full and still.&quot;);
+            } else if $tide == 1 {
+                print(&quot;The tide is coming in. Waves run up the sand towards the rock pool.&quot;);
+            } else if $pool_covered {
+                print(&quot;The tide is high. The sea has covered the rock pool, and laps at the foot of the steps.&quot;);
+            } else {
+                print(&quot;The tide is going out. The rock pool shows again, brimming with fresh water.&quot;);
+            }
+
+            if $crab_appears {
+                print(&quot;Something moves at the edge of the rock pool: a small crab, waving its claws.&quot;);
+            }
+
+            if $gulls &lt; 3 {
+                print(&quot;A gull drifts over the top of the cliff.&quot;);
+            } else if $gulls &lt; 6 {
+                print(&quot;Gulls glide over the top of the cliff, from the headland beyond: you can see $gulls of them from here.&quot;);
+            } else {
+                print(&quot;Gulls stream over the top of the cliff in a noisy cloud: you can see $gulls of them from here.&quot;);
+            }
+
+            $tide = ($tide + 1) % $stages;
+        }
+    }
+}
+</pre>
+<p><a href="/tutorial/14-a-light-in-the-dark/world/things.qv"><code>world/things.qv</code></a>:</p>
+<pre class="sh_questive">// The things you can carry on Gull Island: a seashell on the beach, and a
+// stub of candle in the cove, which lights your way in the caves.
+
+// A seashell, lying on the beach. Its name is what the inventory shows, its
+// words are what you can type for it, and its view, x and y draw it on the
+// sand.
+object shell {
+    name = &quot;a seashell&quot;;
+    words = &quot;shell&quot;, &quot;seashell&quot;;
+    location = beach;
+    view = shell_view;
+    x = 40;
+    y = 150;
+
+    // Taking the shell does what take always does, and then says more.
+    on take {
+        default();
+        print(&quot;You turn the shell over in your hand, and wonder what lived inside it.&quot;);
+    }
+}
+
+// A stub of candle beside the rock pool in the cove. The caves are dark
+// unless you carry it into them.
+object candle {
+    name = &quot;a stub of candle&quot;;
+    words = &quot;candle&quot;, &quot;stub&quot;;
+    location = cove;
+    view = candle_view;
+    x = 128;
+    y = 152;
+}
+
+// The candle burns down in the caves, and when it is gone, the sea brings
+// another.
+area island {
+    // How many more visits to the underground pool the candle will last.
+    var $candle_left = 3;
+
+    room cove {
+        // Runs after the cove&#39;s on enter in world/island.qv. The new candle
+        // is put beside the rock pool again: move_to(cove) alone would keep
+        // the position the last one had, wherever you dropped it.
+        on enter {
+            if candle.is_nowhere() {
+                $candle_left = 3;
+                candle.move_to(cove, 128, 152);
+                print(&quot;A fresh stub of candle has washed up beside the rock pool.&quot;);
+            }
+        }
+    }
+}
+</pre>
+<p><a href="/tutorial/14-a-light-in-the-dark/world/caves.qv"><code>world/caves.qv</code></a>:</p>
+<pre class="sh_questive">// The caves under the headland. They use the island&#39;s bindings, so this
+// file imports the island first, and the things, for the candle and how
+// long it will last. A use path starts from the directory of the main file,
+// island.qv, so it is world::island here too, not island. The main file has
+// imported both already, so these uses add nothing.
+use world::island;
+use world::things;
+
+// The caves are in the island, so this declares the island again, which
+// reopens it: it is the same island as in world/island.qv, with the same
+// bindings.
+area island {
+    // The caves under the headland, reached from the cove. They are in the
+    // island, so they can use its bindings. Each cave is lit if you carry
+    // the candle when you come into it: ego.has(candle) tests whether you
+    // do. Dropping the candle, or taking it, in a cave changes nothing until
+    // you next come into one; only the candle going out darkens the pool at
+    // once.
+    area caves {
+        // Runs each time you go into the caves from the cove, before the
+        // room&#39;s own on enter.
+        on enter {
+            $cave_trips += 1;
+            if !ego.has(candle) {
+                print(&quot;You step into the dark, with nothing to light your way.&quot;);
+            } else if $cave_trips == 1 {
+                print(&quot;You light your stub of candle, and step into the dark.&quot;);
+            } else {
+                print(&quot;You light your candle for trip $cave_trips into the caves, and step into the dark again.&quot;);
+            }
+        }
+
+        // Runs each time you leave the caves, while you are still in the
+        // cave.
+        on exit {
+            if ego.has(candle) {
+                print(&quot;You blow out your candle, and step out into the daylight.&quot;);
+            } else {
+                print(&quot;You stumble out into the daylight, blinking.&quot;);
+            }
+        }
+
+        room cave_mouth {
+            west = cove;
+            east = underground_pool;
+
+            // Chooses the picture before the cave mouth is shown: lit by the
+            // candle, or only by the daylight from the cove.
+            on draw {
+                if ego.has(candle) {
+                    picture = cave_mouth_picture;
+                } else {
+                    picture = dark_cave_mouth_picture;
+                }
+            }
+
+            on enter {
+                if ego.has(candle) {
+                    print(&quot;Daylight from the cove falls on the walls of the cave. A passage leads on into the dark.&quot;);
+                } else {
+                    print(&quot;Without a light, only the daylight from the cove shows you the way out.&quot;);
+                }
+            }
+        }
+
+        room underground_pool {
+            picture = pool_picture;
+            west = cave_mouth;
+
+            // The pool is dark from the start if you have no candle.
+            on draw {
+                if !ego.has(candle) {
+                    picture = dark_pool_picture;
+                }
+            }
+
+            on enter {
+                // Whether the candle was lighting your way when you came in.
+                let $was_lit = ego.has(candle);
+
+                // The candle burns down each time you come to the pool, and
+                // when it has burned away, it is gone: remove() takes it out
+                // of the game, and out of your inventory.
+                if $was_lit {
+                    $candle_left -= 1;
+                    if $candle_left == 0 {
+                        candle.remove();
+                    }
+                }
+
+                if !ego.has(candle) {
+                    if $was_lit {
+                        // The pool goes dark in front of you.
+                        picture = dark_pool_picture;
+                        print(&quot;Your candle gutters and goes out, and nothing is left of it but a puddle of wax. In the dark, you hear water lapping.&quot;);
+                    } else {
+                        print(&quot;It is pitch dark. Somewhere in front of you, water laps against the rock.&quot;);
+                    }
+                } else {
+                    // The pool is joined to the sea, and rises with the tide.
+                    if $tide == 2 {
+                        print(&quot;The sea has found a way in: the pool is brimming, and rises and falls with the waves.&quot;);
+                    } else {
+                        print(&quot;A still, black pool fills the cavern. Drops of water fall into it from the roof.&quot;);
+                    }
+                    if $candle_left == 1 {
+                        print(&quot;Your candle is burning low.&quot;);
+                    }
+                }
+            }
+        }
+    }
+}
+</pre>
+<p><a href="/tutorial/14-a-light-in-the-dark/world/chart.qv"><code>world/chart.qv</code></a>:</p>
+<pre class="sh_questive">// The chart of Gull Island that you draw as you explore it. This file adds
+// to the island, its caves and their rooms, which are declared in the other
+// files in world: declaring an area or a room again reopens it. A handler
+// here runs after the one declared before it for the same room or area, so
+// you chart a place after it has been described.
+
+area island {
+    // The places you have charted, and how many.
+    var $charted = 0;
+    var $beach_charted = false;
+    var $cove_charted = false;
+    var $cave_mouth_charted = false;
+    var $pool_charted = false;
+    var $chart_done = false;
+
+    room beach {
+        on enter {
+            if !$beach_charted {
+                $beach_charted = true;
+                $charted += 1;
+                print(&quot;You sketch the beach and the headland on your chart. Places charted: $charted of 4.&quot;);
+            }
+        }
+    }
+
+    room cove {
+        on enter {
+            if !$cove_charted {
+                $cove_charted = true;
+                $charted += 1;
+                print(&quot;You add the cove and its rock pool to your chart. Places charted: $charted of 4.&quot;);
+            }
+        }
+    }
+
+    // The caves are reopened inside the island, where they were first
+    // declared.
+    area caves {
+        // Runs when you leave the caves, after the on exit in
+        // world/caves.qv.
+        on exit {
+            if $charted == 4 &amp;&amp; !$chart_done {
+                $chart_done = true;
+                print(&quot;Back in the daylight, you look over your chart. Gull Island is charted, from the beach to the underground pool.&quot;);
+            }
+        }
+
+        // You can only chart the caves by the light of your candle.
+        room cave_mouth {
+            on enter {
+                if !$cave_mouth_charted &amp;&amp; ego.has(candle) {
+                    $cave_mouth_charted = true;
+                    $charted += 1;
+                    print(&quot;By the light of your candle, you draw the mouth of the cave on your chart. Places charted: $charted of 4.&quot;);
+                }
+            }
+        }
+
+        room underground_pool {
+            on enter {
+                if !$pool_charted &amp;&amp; ego.has(candle) {
+                    $pool_charted = true;
+                    $charted += 1;
+                    print(&quot;You mark the underground pool on your chart, deep under the headland. Places charted: $charted of 4.&quot;);
+                }
+            }
+        }
+    }
+}
+</pre>
+<h2 id="whats-new">What&#39;s new</h2>
+<h3 id="a-puzzle-of-several-steps">A puzzle of several steps</h3>
+<p>Lighting the lamp needs a good deal: the iron key, the chest, the latchkey, the door, the shell, the crab, the oil and the candle. Nothing in the game lists them in order. Each step only asks for what it needs itself: the door needs the latchkey, and the lamp needs the oil. So the player can find the key first or meet the crab first, and the game doesn&#39;t have to know.</p>
+<p>The lamp remembers two things, <code>$full</code> and <code>$lit</code>. They are the lamp&#39;s own, and the crab and the lighthouse read them as <code>lamp.$lit</code> when they have something to say about it.</p>
+<h3 id="check-everything-then-use-it-up">Check everything, then use it up</h3>
+<p>A player tries things in the wrong order. That is what puzzles are for. Look at <code>on light(candle)</code>: each <code>if</code> is something that could be wrong, and says so, and changes nothing. Only the last branch changes anything.</p>
+<p>It matters most where something is used up. If lighting an empty lamp burned the candle away for good, the player could lose the game without knowing it, and go on playing for an hour. So for everything that can be used up, ask what happens if it goes too soon:</p>
+<ul>
+<li><strong>The oil</strong> is only used by filling the lamp, which can always be done, and lasts.</li>
+<li><strong>The candle</strong> burns away in the caves, but the sea brings another.</li>
+<li><strong>The shell</strong> is only taken by the crab when it has the oilcan to give.</li>
+<li><strong>The keys</strong> are never used up, and the crab gives them back.</li>
+</ul>
+<h3 id="things-left-behind">Things left behind</h3>
+<p>A thing can be dropped in any room, and fetched from there, as long as the player can go back to that room. You can go back to every room on the island but one: the closing room. So <code>on drop</code> in that room does not call <code>default()</code>, and nothing can be left there.</p>
+<h3 id="the-shorter-sentence">The shorter sentence</h3>
+<p>Many players will type <code>light lamp</code>. All the sentences of a verb name the same objects, so <code>light &lt;object&gt;</code> needs a verb of its own, <code>light_alone</code>. It does nothing but ask what with, which is a hint as well as an answer.</p>
+<h3 id="an-ending">An ending</h3>
+<p><code>quit();</code> would end the game as soon as the last message is gone. That is no way to treat somebody who has just lit a lighthouse. The ending here is a room like any other, with a picture, something to look at and somebody to talk to. <code>ego.move_to(night, 80, 142);</code> takes the player there, and nothing hurries them out again.</p>
+<p>Choose where <code>ego</code> arrives with the picture in mind. An earlier version of this game used row 140, level with the rowing boat, and <code>ego</code> could not walk past it to the left.</p>
+<p>The message tells them what they can do: stay, walk on, or leave with Alt+Z. Walking on leads back to the beach, the next morning, and the game goes on. The beach&#39;s <code>on enter</code> in <code>world/light.qv</code> says so once, and <code>$morning</code> remembers that it has.</p>
+<p>A world that knows what you did is a good reward. It takes little: <code>examine lighthouse</code>, <code>examine lamp</code> and <code>talk to crab</code> have one more case each.</p>
+<p>The player will want to look at the lighthouse and the boat in the picture. A word names one object in the whole game, so there can&#39;t be a second <code>lighthouse</code>. Instead, the closing room&#39;s <code>on enter</code> moves the beach&#39;s lighthouse and boat there, as it does the crab, and the next morning moves them back.</p>
+<p>An object that is moved brings everything it does with it. <code>enter lighthouse</code> would lead from the ending straight back up the stairs. So look at each handler of a thing that you move, and decide what it should do in the new place: here, they ask <code>lighthouse.is_in(night)</code> first.</p>
+<h3 id="try-to-break-it">Try to break it</h3>
+<p>Before you give a game to anybody, try to lose it. Take each thing that matters, drop it in each room, and see if you can still finish. Let the candle burn away just before you need it. Do everything twice. Save at each step, and restore. Gull Island is tested this way each time <code>qvc</code> changes.</p>
+<h2 id="build-it">Build it</h2>
+<p>From the root of the repository:</p>
+<pre><code class="language-sh">cd docs/tutorial/14-a-light-in-the-dark
+qvc island.qv -o island
+</code></pre>
+<p><a href="https://github.com/questive-tools/questive/tree/v0.6.0/docs/tutorial/14-a-light-in-the-dark/art"><code>art</code></a> holds chapter 13&#39;s pictures and views and the closing picture, with their scripts.</p>
+<h2 id="play-it">Play it</h2>
+<p>Run the directory in ScummVM:</p>
+<pre><code class="language-sh">scummvm --savepath=island-saves -p island agi-fanmade
+</code></pre>
+<p>after creating the <code>island-saves</code> directory, or copy the interpreter files of an AGI 2 game you own into <code>island</code> and run <code>SIERRA.COM</code>, as <a href="/tutorial/01-hello-world/#play-it">chapter 1</a> describes.</p>
+<h2 id="what-happens">What happens</h2>
+<p>This gives the whole story away. You may want to play it first. If you get lost, <a href="/tutorial/14-a-light-in-the-dark/WALKTHROUGH.html">the walkthrough</a> lists every step.</p>
+<p>On the beach, <code>take shell</code>, <code>examine boat</code> and <code>take key</code>. Walk east through the cove to the caves, <code>unlock chest with key</code>, <code>open chest</code> and <code>take latchkey</code>.</p>
+<p>Go to and fro between the cove and the beach until the crab is at the rock pool, and <code>take candle</code> while you are there. Meet the crab on the beach, <code>give shell to crab</code>, and <code>take oilcan</code>.</p>
+<p><code>unlock door with latchkey</code>, <code>open door</code> and <code>enter door</code>. In the lamp room, <code>light lamp with candle</code>: it only smokes, as there is no oil. <code>fill lamp with oil</code>, and <code>light lamp with candle</code> once more.</p>
+<p>It is night, and the lighthouse shines over the sea. Behind the messages is the supply boat. <code>look</code>, <code>examine lighthouse</code>, <code>examine boat</code> and <code>talk to crab</code>. When you have seen enough, walk off to either side, and it is morning on the beach. The crab has a new name for you.</p>
+<p>If your candle burns away in the caves, there is a fresh one in the cove. Saving and restoring keep how far you have come. Press Alt+Z to leave.</p>
+<h2 id="mistakes">Mistakes</h2>
+<p>Give <code>verb light</code> both sentences, in <code>world/verbs.qv</code>:</p>
+<pre class="sh_questive">verb light {
+    grammar = &quot;light &lt;object&gt; with &lt;held&gt;&quot;, &quot;light &lt;object&gt;&quot;;
+</pre>
+<p>A handler such as <code>on light(candle)</code> relies on there being a second object, so every sentence must have one:</p>
+<pre><code class="language-text">error: every sentence of `light` must name the same objects
+  --&gt; world/verbs.qv:41:45
+   |
+41 |     grammar = &quot;light &lt;object&gt; with &lt;held&gt;&quot;, &quot;light &lt;object&gt;&quot;;
+   |                                             ^^^^^^^^^^^^^^^^ this names `&lt;object&gt;`
+note: this names `&lt;object&gt;` then `&lt;held&gt;`
+  --&gt; world/verbs.qv:41:15
+   |
+41 |     grammar = &quot;light &lt;object&gt; with &lt;held&gt;&quot;, &quot;light &lt;object&gt;&quot;;
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  = note: a verb&#39;s sentences have the same `&lt;object&gt;` and `&lt;held&gt;`, in the same order, so that what responds always means the same thing
+</code></pre>
+<p>Declare a second verb for the shorter sentence, as the game does with <code>light_alone</code>.</p>
+<p>Some mistakes only show when somebody plays. Move <code>$lit = true;</code> below <code>ego.move_to(night, 80, 142);</code>, and the game compiles, but the lamp never counts as lit: moving to another room ends the handler there.</p>
+<h2 id="exercises">Exercises</h2>
+<ol>
+<li>Let the player type <code>pour oil into lamp</code>. Which object responds? Put what filling the lamp does in a method, so that it is written once.</li>
+<li>The logbook still says that there is no oil left. Let the keeper read something else in it once the lamp is lit.</li>
+<li>Show the beach at night with the lighthouse dark, if the player comes back without lighting the lamp after dark. What has to remember what time it is?</li>
+<li>Take away the <code>on drop</code> in the closing room, and find out how to lose something there for good. Does it matter, that late in the game?</li>
+<li>Draw a map of what needs what in this game, from the lamp back to the first beach. Where could you add another step, and which steps can be done in either order?</li>
+</ol>
+<h2 id="where-to-go-from-here">Where to go from here</h2>
+<p>That was the last chapter. You have seen all of the language that this tutorial covers, and a complete game that uses it. <a href="https://github.com/questive-tools/questive/blob/v0.6.0/docs/DESIGN.md">The design document</a> describes everything in detail, <a href="https://github.com/questive-tools/questive/blob/v0.6.0/docs/library.md">the library&#39;s reference</a> lists what you can import, and <a href="/examples/">the examples</a> show features that the island had no use for. The best next chapter is a game of your own.</p>
+<h2 id="install-qvc">Install the compiler</h2>
+<p>You need the <code>qvc</code> compiler. These pages were made from version 0.6.0, which you can download:</p>
+<ul>
+<li>Windows: installer for <a href="https://github.com/questive-tools/questive/releases/download/v0.6.0/qvc-v0.6.0-x86_64-pc-windows-msvc-installer.exe">64-bit</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.6.0/qvc-v0.6.0-i686-pc-windows-msvc-installer.exe">32-bit</a></li>
+<li>Debian and Ubuntu: package for <a href="https://github.com/questive-tools/questive/releases/download/v0.6.0/questive_0.6.0-1_amd64.deb">amd64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.6.0/questive_0.6.0-1_arm64.deb">arm64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.6.0/questive_0.6.0-1_i386.deb">i386</a></li>
+<li>Other Linux: archive for <a href="https://github.com/questive-tools/questive/releases/download/v0.6.0/qvc-v0.6.0-x86_64-unknown-linux-gnu.tar.gz">x86-64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.6.0/qvc-v0.6.0-aarch64-unknown-linux-gnu.tar.gz">ARM64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.6.0/qvc-v0.6.0-i686-unknown-linux-gnu.tar.gz">32-bit x86</a>; unpack it and put <code>qvc</code> on your <code>PATH</code></li>
+<li><a href="https://github.com/questive-tools/questive/releases/tag/v0.6.0">Everything in this release</a></li>
+</ul>
+<p>On other systems, such as macOS, or to build it yourself, use <a href="https://www.rust-lang.org/tools/install">Rust</a> and Git. This does not need a checkout of the Questive repository, and can be run from any directory:</p>
+<pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev 9f867b5d48a0cea7c283176f2914695dc2d1d7f2 --locked
+</code></pre>
+<h2 id="project-files">Project files</h2>
+<p><a download href="/tutorial/14-a-light-in-the-dark/questive-14-a-light-in-the-dark.zip">questive-14-a-light-in-the-dark.zip</a> has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from <code>questive-14-a-light-in-the-dark/docs/tutorial/14-a-light-in-the-dark</code>.</p>
+<p><a download href="/tutorial/14-a-light-in-the-dark/questive-14-a-light-in-the-dark-agi.zip">questive-14-a-light-in-the-dark-agi.zip</a> has the compiled game, to play without installing the compiler. Unpack it, and add <code>questive-14-a-light-in-the-dark-agi/island</code> to <a href="https://www.scummvm.org/">ScummVM</a>.</p>
+<p>The files are:</p>
+<ul>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/beach.agp">art/beach.agp</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/beach.py">art/beach.py</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/candle.agv">art/candle.agv</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/candle.py">art/candle.py</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/cave_mouth.agp">art/cave_mouth.agp</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/cave_mouth.py">art/cave_mouth.py</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/cove.agp">art/cove.agp</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/cove.py">art/cove.py</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/crab.agv">art/crab.agv</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/crab.py">art/crab.py</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/dark_cave_mouth.agp">art/dark_cave_mouth.agp</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/dark_underground_pool.agp">art/dark_underground_pool.agp</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/ego.agv">art/ego.agv</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/ego.py">art/ego.py</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/gull.agv">art/gull.agv</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/gull.py">art/gull.py</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/key.agv">art/key.agv</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/key.py">art/key.py</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/lamp_room.agp">art/lamp_room.agp</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/lamp_room.py">art/lamp_room.py</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/latchkey.agv">art/latchkey.agv</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/latchkey.py">art/latchkey.py</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/logbook.agv">art/logbook.agv</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/logbook.py">art/logbook.py</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/night.agp">art/night.agp</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/night.py">art/night.py</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/oilcan.agv">art/oilcan.agv</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/oilcan.py">art/oilcan.py</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/open_chest.agv">art/open_chest.agv</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/open_chest.py">art/open_chest.py</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/resources.qv">art/resources.qv</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/shell.agv">art/shell.agv</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/shell.py">art/shell.py</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/shut_chest.agv">art/shut_chest.agv</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/shut_chest.py">art/shut_chest.py</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/underground_pool.agp">art/underground_pool.agp</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/art/underground_pool.py">art/underground_pool.py</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/island.qv">island.qv</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/world/caves.qv">world/caves.qv</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/world/chart.qv">world/chart.qv</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/world/chest.qv">world/chest.qv</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/world/crab.qv">world/crab.qv</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/world/island.qv">world/island.qv</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/world/light.qv">world/light.qv</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/world/lighthouse.qv">world/lighthouse.qv</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/world/things.qv">world/things.qv</a></li>
+<li><a download href="/tutorial/14-a-light-in-the-dark/world/verbs.qv">world/verbs.qv</a></li>
+</ul>
+<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.6.0/docs/tutorial/14-a-light-in-the-dark">Questive v0.6.0</a>.</p>
+
+
+
+<div class="qv-pager">
+  <span><a rel="prev" href="/tutorial/13-a-word-with-the-locals/">&larr; 13. A Word with the Locals</a></span>
+  <span></span>
+</div>
+
+
+</article>
+<script src="/js/play.js"></script>
+
+    </div>
+    <div class="nx-footer">
+      <p>
+        [
+            <a href="https://www.wdlabs.com">wdlabs.com</a> |
+            <a href="https://alienfile.org">alienfile.org</a> |
+            <a href="https://dbxl.org">dbxl.org</a> |
+            <a href="https://perlwasm.org">perlwasm.org</a> |
+            <a href="https://pl.atypus.org">pl.atypus.org</a> |
+            <a href="https://ticoedit.org">ticoedit.org</a> |
+            <a href="https://turboperl.org">turboperl.org</a> |
+            <a href="https://uperl.github.io">uperl</a>
+        ]
+        Copyright &copy; 2026 Graham Ollis
+      </p>
+    </div>
+  </body>
+</html>

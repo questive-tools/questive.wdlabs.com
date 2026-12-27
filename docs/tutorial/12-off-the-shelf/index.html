@@ -65,13 +65,13 @@
 
 <div class="qv-pager">
   <span><a rel="prev" href="/tutorial/11-under-lock-and-key/">&larr; 11. Under Lock and Key</a></span>
-  <span></span>
+  <span><a rel="next" href="/tutorial/13-a-word-with-the-locals/">13. A Word with the Locals &rarr;</a></span>
 </div>
 
 
-<p class="qv-links">[ <a href="/tutorial/12-off-the-shelf/questive-12-off-the-shelf.zip" download>download project</a> | <a href="/tutorial/12-off-the-shelf/questive-12-off-the-shelf-agi.zip" download>compiled game</a> | <a href="#install-qvc">install the compiler</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/v0.5.0/docs/tutorial/12-off-the-shelf">source on GitHub</a> ]</p>
+<p class="qv-links">[ <a href="/tutorial/12-off-the-shelf/questive-12-off-the-shelf.zip" download>download project</a> | <a href="/tutorial/12-off-the-shelf/questive-12-off-the-shelf-agi.zip" download>compiled game</a> | <a href="#install-qvc">install the compiler</a> | <a href="#project-files">files</a> | <a href="https://github.com/questive-tools/questive/tree/v0.6.0/docs/tutorial/12-off-the-shelf">source on GitHub</a> ]</p>
 
-<div class="qv-play" data-download="/tutorial/12-off-the-shelf/questive-12-off-the-shelf-agi.zip" data-project="/tutorial/12-off-the-shelf/questive-12-off-the-shelf.zip" data-commit="ee99de39ecf547362cf38eab6d89f076dca8d879" hidden>
+<div class="qv-play" data-download="/tutorial/12-off-the-shelf/questive-12-off-the-shelf-agi.zip" data-project="/tutorial/12-off-the-shelf/questive-12-off-the-shelf.zip" data-commit="9f867b5d48a0cea7c283176f2914695dc2d1d7f2" hidden>
 <p><button type="button" data-agi="/tutorial/12-off-the-shelf/agi/island/" data-save="tutorial__12-off-the-shelf__agi__island" data-files="LOGDIR OBJECT PICDIR SNDDIR VIEWDIR VOL.0 WORDS.TOK">Play in your browser</button> <button type="button" data-main="island.qv" data-save="tutorial__12-off-the-shelf__agi__island">Edit</button> <span role="status"></span></p>
 </div>
 
@@ -897,7 +897,7 @@ area island {
         }
     }
 </pre>
-<p><a href="https://github.com/questive-tools/questive/blob/v0.5.0/docs/library.md">The library&#39;s reference</a> describes every module: its sentences, properties, methods, and what each does when you leave it alone.</p>
+<p><a href="https://github.com/questive-tools/questive/blob/v0.6.0/docs/library.md">The library&#39;s reference</a> describes every module: its sentences, properties, methods, and what each does when you leave it alone.</p>
 <h3 id="filling-in-a-trait">Filling in a trait</h3>
 <p><code>Lockable</code> needs a <code>key</code> and a <code>description</code> from the chest, and has a text for everything else it says. The chest gives some of its own, such as <code>opens_text = &quot;The lid creaks open.&quot;;</code>. It says nothing about closing, so the player is told &quot;You close it.&quot;</p>
 <p>Open and locked are two different things here. Unlocking the chest doesn&#39;t open it, and it has to be closed before it can be locked.</p>
@@ -930,7 +930,7 @@ area island {
 <pre><code class="language-sh">cd docs/tutorial/12-off-the-shelf
 qvc island.qv -o island
 </code></pre>
-<p><a href="https://github.com/questive-tools/questive/tree/v0.5.0/docs/tutorial/12-off-the-shelf/art"><code>art</code></a> holds chapter 11&#39;s pictures and views, with their scripts.</p>
+<p><a href="https://github.com/questive-tools/questive/tree/v0.6.0/docs/tutorial/12-off-the-shelf/art"><code>art</code></a> holds chapter 11&#39;s pictures and views, with their scripts.</p>
 <h2 id="play-it">Play it</h2>
 <p>Run the directory in ScummVM:</p>
 <pre><code class="language-sh">scummvm --savepath=island-saves -p island agi-fanmade
@@ -976,15 +976,15 @@ note: first block is here
 <li>Print <code>std::traits::lockable</code>, and find what stops you from locking the chest while it is open. What would happen if you gave the chest <code>$open = true;</code> and nothing else?</li>
 </ol>
 <h2 id="install-qvc">Install the compiler</h2>
-<p>You need the <code>qvc</code> compiler. These pages were made from version 0.5.0, which you can download:</p>
+<p>You need the <code>qvc</code> compiler. These pages were made from version 0.6.0, which you can download:</p>
 <ul>
-<li>Windows: installer for <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/qvc-v0.5.0-x86_64-pc-windows-msvc-installer.exe">64-bit</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/qvc-v0.5.0-i686-pc-windows-msvc-installer.exe">32-bit</a></li>
-<li>Debian and Ubuntu: package for <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/questive_0.5.0-1_amd64.deb">amd64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/questive_0.5.0-1_arm64.deb">arm64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/questive_0.5.0-1_i386.deb">i386</a></li>
-<li>Other Linux: archive for <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/qvc-v0.5.0-x86_64-unknown-linux-gnu.tar.gz">x86-64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/qvc-v0.5.0-aarch64-unknown-linux-gnu.tar.gz">ARM64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.5.0/qvc-v0.5.0-i686-unknown-linux-gnu.tar.gz">32-bit x86</a>; unpack it and put <code>qvc</code> on your <code>PATH</code></li>
-<li><a href="https://github.com/questive-tools/questive/releases/tag/v0.5.0">Everything in this release</a></li>
+<li>Windows: installer for <a href="https://github.com/questive-tools/questive/releases/download/v0.6.0/qvc-v0.6.0-x86_64-pc-windows-msvc-installer.exe">64-bit</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.6.0/qvc-v0.6.0-i686-pc-windows-msvc-installer.exe">32-bit</a></li>
+<li>Debian and Ubuntu: package for <a href="https://github.com/questive-tools/questive/releases/download/v0.6.0/questive_0.6.0-1_amd64.deb">amd64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.6.0/questive_0.6.0-1_arm64.deb">arm64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.6.0/questive_0.6.0-1_i386.deb">i386</a></li>
+<li>Other Linux: archive for <a href="https://github.com/questive-tools/questive/releases/download/v0.6.0/qvc-v0.6.0-x86_64-unknown-linux-gnu.tar.gz">x86-64</a>, <a href="https://github.com/questive-tools/questive/releases/download/v0.6.0/qvc-v0.6.0-aarch64-unknown-linux-gnu.tar.gz">ARM64</a> or <a href="https://github.com/questive-tools/questive/releases/download/v0.6.0/qvc-v0.6.0-i686-unknown-linux-gnu.tar.gz">32-bit x86</a>; unpack it and put <code>qvc</code> on your <code>PATH</code></li>
+<li><a href="https://github.com/questive-tools/questive/releases/tag/v0.6.0">Everything in this release</a></li>
 </ul>
 <p>On other systems, such as macOS, or to build it yourself, use <a href="https://www.rust-lang.org/tools/install">Rust</a> and Git. This does not need a checkout of the Questive repository, and can be run from any directory:</p>
-<pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev ee99de39ecf547362cf38eab6d89f076dca8d879 --locked
+<pre><code class="language-sh">cargo install --git https://github.com/questive-tools/questive --rev 9f867b5d48a0cea7c283176f2914695dc2d1d7f2 --locked
 </code></pre>
 <h2 id="project-files">Project files</h2>
 <p><a download href="/tutorial/12-off-the-shelf/questive-12-off-the-shelf.zip">questive-12-off-the-shelf.zip</a> has everything needed to build this game, in the same directories as the Questive repository. Run the commands on this page from <code>questive-12-off-the-shelf/docs/tutorial/12-off-the-shelf</code>.</p>
@@ -1033,13 +1033,13 @@ note: first block is here
 <li><a download href="/tutorial/12-off-the-shelf/world/things.qv">world/things.qv</a></li>
 <li><a download href="/tutorial/12-off-the-shelf/world/verbs.qv">world/verbs.qv</a></li>
 </ul>
-<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.5.0/docs/tutorial/12-off-the-shelf">Questive v0.5.0</a>.</p>
+<p class="qv-source">Generated from <a href="https://github.com/questive-tools/questive/tree/v0.6.0/docs/tutorial/12-off-the-shelf">Questive v0.6.0</a>.</p>
 
 
 
 <div class="qv-pager">
   <span><a rel="prev" href="/tutorial/11-under-lock-and-key/">&larr; 11. Under Lock and Key</a></span>
-  <span></span>
+  <span><a rel="next" href="/tutorial/13-a-word-with-the-locals/">13. A Word with the Locals &rarr;</a></span>
 </div>
 
 
