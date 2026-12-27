@@ -34,7 +34,9 @@ The compiler for web pages is built from the same source, into a directory of
 Every page is made from the `index.md` beside it.  The import writes those first,
 from the upstream `README.md` files and `templates/*.md.tt`, and then makes each
 `index.html` from its `index.md`.  `templates/*.html.tt` only add what is not
-content, such as navigation and the buttons to play and edit.
+content, such as navigation and the buttons to play and edit.  Other Markdown in a
+game's directory, such as `WALKTHROUGH.md`, keeps its name and has a page beside
+it, `WALKTHROUGH.html`.
 
 `docs/import.json` records the imported tag or commit and lists each game's
 files.

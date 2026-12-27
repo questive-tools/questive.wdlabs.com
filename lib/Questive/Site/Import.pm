@@ -178,9 +178,11 @@ package Questive::Site::Import {
 
     # The Markdown is all written first, and then the pages are made from it.
     $self->_write_game_markdown($_) for $self->_games;
+    $self->_write_extra_markdown($_) for $self->_games;
     $self->_write_tutorial_markdown;
     $self->_write_examples_markdown;
     $self->_write_game_page($_) for $self->_games;
+    $self->_write_extra_pages($_) for $self->_games;
     $self->_write_tutorial_page;
     $self->_write_examples_page;
 
@@ -215,6 +217,8 @@ package Questive::Site::Import {
           markdown => $markdown,
           files   => [ sort keys { _files($child, '.') }->%* ],
         );
+        # Other Markdown, such as a walkthrough, has pages of its own.
+        $game{pages} = [ grep { /\.md$/ && !m{(?:^|/)README\.md$} } $game{files}->@* ];
         my $p = $dom->at('p');
         $game{about} = $p ? $p->all_text : '';
         $game{shown} = { map { $_->all_text => 1 } $dom->find('pre.sh_questive')->each };
@@ -403,7 +407,8 @@ package Questive::Site::Import {
       my $local = $1 =~ s{(?:^|/)README\.md$}{}r;
       # sections and games have pages; other directories do not
       return "/$local/$fragment" if $local =~ m{^[^/]+(?:/[^/]+)?$} && -d $self->{src}->child('docs', $local);
-      return "/$local$fragment" if -f $target;
+      # any other Markdown has a page beside it
+      return '/' . ($local =~ s/\.md$/.html/r) . $fragment if -f $target;
     }
 
     return join('/', RAW, $self->_version, $path) if $image;
@@ -411,15 +416,17 @@ package Questive::Site::Import {
   }
 
   # The site has the same layout as the source tree, except that each
-  # README.md is an index.md, and the index.html made from it.
+  # README.md is an index.md, and the index.html made from it.  Other Markdown
+  # keeps its name, and is written with its page.
   sub _copy_files ($self)
   {
+    my %page = map { my $game = $_; map { ("$game->{path}/$_" => 1) } $game->{pages}->@* } $self->_games;
     foreach my $section (SECTIONS)
     {
       my %files = _files($self->{src}->child('docs', $section), '.');
       foreach my $name (sort keys %files)
       {
-        next if $name =~ m{(?:^|/)README\.md$};
+        next if $name =~ m{(?:^|/)README\.md$} || $page{"$section/$name"};
         my $dest = $self->{out}->child($section, $name);
         $dest->parent->mkpath;
         $files{$name}->copy($dest);
@@ -448,6 +455,13 @@ package Questive::Site::Import {
 
   }
 
+  # The files of a game which are published as they are
+  sub _published_files ($game)
+  {
+    my %page = map { $_ => 1 } 'README.md', $game->{pages}->@*;
+    grep { !$page{$_} } $game->{files}->@*;
+  }
+
   sub _write_game_markdown ($self, $game)
   {
     my @unshown = map {
@@ -457,7 +471,7 @@ package Questive::Site::Import {
       { name => $_, text => $text, fence => "$ticks`" };
     } grep { /\.qv$/ && !$game->{shown}->{$self->_source($game, $_)} } $game->{files}->@*;
 
-    my @files = grep { $_ ne 'README.md' } $game->{files}->@*;
+    my @files = _published_files($game);
     $self->_write_markdown($game->{path}, 'game.md.tt', {
       game     => $game,
       content  => $game->{markdown},
@@ -465,6 +479,18 @@ package Questive::Site::Import {
       files    => [ grep { !/\.png$/i } @files ],
       frames   => [ grep {  /\.png$/i } @files ],
     });
+  }
+
+  sub _write_extra_markdown ($self, $game)
+  {
+    foreach my $name ($game->{pages}->@*)
+    {
+      my $file = "docs/$game->{path}/$name";
+      $self->_write_markdown($game->{path}, 'games.md.tt', {
+        content  => $self->_import_markdown($file),
+        upstream => join('/', GITHUB, 'blob', $self->_version, $file),
+      }, $name);
+    }
   }
 
   sub _write_tutorial_markdown ($self)
@@ -483,10 +509,10 @@ package Questive::Site::Import {
   }
 
   # The parts of a page, from the Markdown which has been written for it.
-  sub _read_markdown ($self, $path)
+  sub _read_markdown ($self, $path, $name='index.md')
   {
-    my $dom = _render($self->{out}->child($path, 'index.md')->slurp_utf8);
-    my $h1 = $dom->at('h1') // die "$path/index.md has no title\n";
+    my $dom = _render($self->{out}->child($path, $name)->slurp_utf8);
+    my $h1 = $dom->at('h1') // die "$path/$name has no title\n";
     my %vars = ( title => _escape($h1->all_text), heading => $h1->content, heading_id => $h1->{id} );
     $h1->remove;
     # source.md.tt is at the end
@@ -519,6 +545,15 @@ package Questive::Site::Import {
       install_id => $install->{id},
       files_id   => $files->{id},
     });
+  }
+
+  sub _write_extra_pages ($self, $game)
+  {
+    foreach my $name ($game->{pages}->@*)
+    {
+      my($dom, %vars) = $self->_read_markdown($game->{path}, $name);
+      $self->_page("$game->{path}/" . ($name =~ s/\.md$/.html/r), 'games.html.tt', { %vars, content => $dom->to_string });
+    }
   }
 
   sub _write_tutorial_page ($self)
@@ -581,7 +616,7 @@ package Questive::Site::Import {
               download => $_->{url} . $_->{download},
               agi      => { games => $_->{agi}, download => $_->{url} . $_->{agi_download} },
               main     => $_->{main},
-              files    => [ grep { $_ ne 'README.md' } $_->{files}->@* ],
+              files    => [ _published_files($_) ],
               shared   => [ map { $_->{url} } $_->{shared}->@* ],
             }
           } $self->{games}->{$_}->@*
@@ -640,11 +675,13 @@ package Questive::Site::Import {
     $file->spew_utf8($html);
   }
 
-  # The Markdown of the page in the directory $path.
-  sub _write_markdown ($self, $path, $template, $vars)
+  # The Markdown of a page in the directory $path, which is its main one
+  # unless it has another $name.
+  sub _write_markdown ($self, $path, $template, $vars, $name='index.md')
   {
-    my $file = $self->{out}->child($path, 'index.md');
-    die "$path/index.md would overwrite an upstream file\n" if -e $file;
+    my $file = $self->{out}->child($path, $name);
+    die "$path/$name would overwrite an upstream file\n" if -e $file;
+    $file->parent->mkpath;
     $file->spew_utf8($self->_process($template, {
       upstream => join('/', GITHUB, 'tree', $self->_version, 'docs', $path),
       %$vars,

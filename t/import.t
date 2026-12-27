@@ -272,6 +272,35 @@ sub refused ($name, $error, %files)
   };
 }
 
+subtest 'other markdown in a game' => sub {
+  git('checkout', '-q', '-f', 'v1');
+  put(
+    'docs/examples/bbb/README.md' => "# early\n\n[help](HELP.md#two)\n",
+    'docs/examples/bbb/HELP.md'   => "# Help & hints\n\n[back](README.md)\n\n## Two\n\n| a |\n|---|\n| b |\n",
+    'docs/examples/bbb/more/x.md' => "# More\n\n[help](../HELP.md)\n",
+  );
+  commit();
+  import_site();
+  my $dir = $root->child('docs/examples/bbb');
+  my $has = sub ($dom, $url) { scalar grep { $_ eq $url } links($dom, '')->@* };
+  my $html = sub ($name) { Mojo::DOM58->new($dir->child($name)->slurp_utf8) };
+  ok $has->(dom('examples/bbb'), '/examples/bbb/HELP.html#two'), 'the game links to the page';
+  my $help = $html->('HELP.html');
+  is $help->at('title')->text, 'Help & hints', 'title';
+  ok $has->($help, '/examples/bbb/'), 'which links back';
+  ok $help->at('div.qv-table'), 'and is rendered as others are';
+  my $commit = decode_json($root->child('docs/import.json')->slurp_raw)->{commit};
+  is $help->at('p.qv-source a')->{href}, "https://github.com/questive-tools/questive/blob/$commit/docs/examples/bbb/HELP.md", 'and says where it is from';
+  like $dir->child('HELP.md')->slurp_utf8, qr{^\[back\]\(/examples/bbb/\)$}m, 'links in the Markdown are rewritten';
+  ok $has->($html->('more/x.html'), '/examples/bbb/HELP.html'), 'in a directory';
+  my($game) = grep { $_->{url} eq '/examples/bbb/' } decode_json($root->child('docs/import.json')->slurp_raw)->{examples}->@*;
+  is [ grep { /\.md$/ } $game->{files}->@* ], [], 'it is a page, and not one of the files';
+  ok +Archive::Zip->new($dir->child('questive-bbb.zip')->stringify)->memberNamed('questive-bbb/docs/examples/bbb/HELP.md'), 'and is in the download';
+  import_site( ref => 'v1' );
+};
+
+refused 'other markdown without a title', qr{examples/bbb/HELP\.md has no title}, 'docs/examples/bbb/HELP.md' => "Help.\n";
+refused 'broken link in other markdown', qr{docs/examples/bbb/HELP\.md: broken link gone\.md}, 'docs/examples/bbb/HELP.md' => "# Help\n\n[x](gone.md)\n";
 refused 'broken link', qr/broken link nowhere\.md/, 'docs/examples/bbb/README.md' => "# early\n\n[x](nowhere.md)\n";
 refused 'broken anchor', qr/no such anchor .*#nowhere/, 'docs/examples/bbb/README.md' => "# early\n\n[x](../aaa/README.md#nowhere)\n";
 refused 'link which is not inline', qr{docs/examples/bbb/README\.md: only inline links}, 'docs/examples/bbb/README.md' => "# early\n\n[x][y]\n\n[y]: ../aaa/README.md\n";
